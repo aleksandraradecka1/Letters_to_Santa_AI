@@ -1,0 +1,68 @@
+﻿# Letters to Santa AI
+
+A playful public demo in which a child's letter to Santa is validated, toys and an address are extracted, products are found via product search, and a Santa route from Rovaniemi is mapped.
+
+## Language
+
+### Letters
+
+**Address**:
+A postal delivery address extracted from a **Letter**.
+_Avoid_: Location
+
+**Demo Letter**:
+One of the 10 authored example letters, runnable end-to-end with zero live API calls.
+
+**Letter**:
+A child's message to Santa, entered as text or as an image; it may name several **Toy**s and carry one **Address**.
+_Avoid_: Message, note
+
+**Toy**:
+A children's gift item named in a **Letter**.
+_Avoid_: Present, gift
+
+### Products
+
+**Attribution**:
+The required disclosure shown near **BuyLink**s, saying that the operator may earn a commission when a visitor buys through the link.
+
+**BuyLink**:
+A link, hosted on buy.trychannel3.com, through which a visitor can buy a **ProductMatch**.
+_Avoid_: Purchase link, URL
+
+**Offer**:
+A purchasable offer of a **ProductMatch**, with a price ({price, compare_at_price, currency}) and an availability.
+_Avoid_: Price, sale
+
+**ProductMatch**:
+A purchasable product found for a **Toy** description.
+_Avoid_: Product, match
+
+**ProductSearch**:
+The external service used to turn **Toy** descriptions into purchasable product matches.
+_Avoid_: Search, lookup
+
+**Shopping list**:
+The collection of found products, shown even when no address is found.
+
+### Routing
+
+**Base of Operations**:
+Santa's starting point, defaulting to Rovaniemi, Finland, and changeable via a search box.
+_Avoid_: Starting point
+
+**Geocoding**:
+Resolving an **Address** into map coordinates.
+_Avoid_: Lookup
+
+**Route**:
+The Santa delivery route from the **Base of Operations** to each geocoded **Address**, computed and mapped only when at least one address is found.
+_Avoid_: Path, trajectory
+
+**Sleigh Mode**:
+A routing mode for deliveries whose distance from the **Base of Operations** is 50 km or more, drawn as Great Circle arcs as a flight simulation.
+_Avoid_: Flight
+
+**Xmas Car**:
+A routing mode for deliveries whose distance from the **Base of Operations** is under 50 km, drawn as real road paths.
+_Avoid_: Neighborhood
