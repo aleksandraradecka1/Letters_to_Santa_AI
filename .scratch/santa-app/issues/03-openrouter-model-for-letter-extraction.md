@@ -8,20 +8,29 @@ Assignee: none
 ## Answer
 
 ### 1. Recommendation
-- **Primary Model:** `openai/gpt-6.2-sol` (or `~openai/gpt-sol-latest`). As of December 2026, it is the top-tier choice for reliable multimodal structured extraction, featuring native "strict" schema enforcement and high-resolution vision.
-- **Cheaper Fallback:** `google/gemini-3.5-flash`. It offers nearly the same vision performance at a lower cost ($1.50/$9.00 per 1M tokens) and supports large 1M-token contexts, though schema enforcement is sometimes treated as a "strong hint" rather than a hard guarantee compared to OpenAI's strict mode.
+- **Start with `openai/gpt-6-luna`.** Live OpenRouter data (2026-12-16) confirms it is multimodal (`text + image + file → text`), supports `structured_outputs`, `response_format` and `tools`, has a 1,050,000-token context / 128,000 max output, and costs $0.10 / $0.50 per 1M tokens ($0.01 / $0.125 cache read/write; $0.20 / $0.75 above 272k prompt tokens). The earlier "text-only validator" framing was wrong; Luna is a viable full extraction model and ~20x cheaper than Sol.
+- **Escalate in the app, not via OpenRouter's `models` fallback.** Validate the Pydantic result, then retry with the next tier only if validation fails (or the result is clearly unusable) and the per-letter budget allows:
+  1. `openai/gpt-6-luna` — $0.10 / $0.50
+  2. `google/gemini-3.5-flash` — $1.50 / $9.00
+  3. `openai/gpt-6.2-sol` — $2.00 / $10.00 (premium escalation only)
+- OpenRouter's automatic `models` array fires on API/transport errors (rate limits, downtime, context length), **not** on schema/semantic validation failures, and bills the model actually used — so a fallback chain containing premium models raises the worst-case cost of every call. Keep escalation app-orchestrated with a separate `max_price` and token cap per tier.
+- Vision quality on handwritten letters is not benchmarked here; the starting model is a cost choice to validate against the demo letters. If Luna's handwriting extraction is too weak, drop tier 1 from config rather than changing code.
 
-### 2. Comparison Table (Dec 13, 2026)
+### 2. Verified candidate comparison (live OpenRouter models, 2026-12-16)
 
-| Candidate | Vision Support | Structured Output | Price (In/Out per 1M) | Latency | Context / Image Limit |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **GPT-6.2 Sol** | Excellent | **Strict** JSON Schema | $2.00 / $10.00 | ~1.5s | 1.05M / 2000px side |
-| **Claude 5.5 Sonnet** | Top Tier | JSON Schema | $2.00 / $10.00 | ~1.2s | 1M / 8000px side |
-| **Gemini 3.5 Flash** | High | JSON Schema (Native) | $1.50 / $9.00 | <1s | 1M / 3072px side |
-| **GPT-6 Luna** | Good | JSON Schema | $0.10 / $0.50 | <0.5s | 1.05M / 2000px side |
+| Model ID | Price In/Out ($/1M) | Input modalities | Structured outputs / response_format / tools | Context / max output |
+| :--- | :--- | :--- | :--- | :--- |
+| `openai/gpt-6-luna` | $0.10 / $0.50 | text, image, file | yes / yes / yes | 1.05M / 128k |
+| `google/gemini-3.5-flash` | $1.50 / $9.00 | text, image, video, file, audio | yes / yes / yes | 1.05M / 65,536 |
+| `openai/gpt-6.2-sol` | $2.00 / $10.00 | text, image, file | yes / yes / yes | 1.05M / 128k |
 
-### 3. Integration Snippet (LangChain)
-Using `ChatOpenAI` pointed at OpenRouter. Note the use of `extra_body` to pass `provider` requirements.
+Corrections to the earlier ticket:
+- Removed unverified claims: "2000px side" image limit (not documented by OpenRouter; model pages show `max_tokens_per_image: null`), Claude 5.5 Sonnet row, latency figures, and the wrong Sol source link (pointed at `openai/gpt-4o`).
+- Checked alternatives excluded because they lack structured outputs: `z-ai/glm-4.6v`, `qwen/qwen3.7-flash`, and `:free` endpoints.
+- Reasoning tokens are billed as output and consume the completion budget. `usage.include` is deprecated and has no effect; `usage.cost` is returned automatically.
+
+### 3. Integration (LangChain)
+`ChatOpenAI` against OpenRouter, with completion cap, reasoning cap and price-filtered routing. Verify in a test that `extra_body` fields reach the OpenRouter request payload.
 
 ```python
 from langchain_openai import ChatOpenAI
@@ -32,40 +41,56 @@ class SantaLetter(BaseModel):
     address: str | None = Field(description="Sender's mailing address")
     is_valid_letter: bool = Field(description="True if this is a real letter to Santa")
 
-# Configure for OpenRouter
 model = ChatOpenAI(
-    model="openai/gpt-6.2-sol",
+    model="openai/gpt-6-luna",
     base_url="https://openrouter.ai/api/v1",
-    openai_api_key="sk-or-...",
+    api_key="sk-or-...",
+    max_tokens=1500,
     extra_body={
+        "reasoning": {"effort": "low"},
         "provider": {
-            "require_parameters": True, # Ensure json_schema support
-            "sort": "latency"
-        }
-    }
+            "require_parameters": True,
+            "sort": "price",
+            "max_price": {"prompt": 0.10, "completion": 0.50, "request": 0},
+        },
+    },
 ).with_structured_output(SantaLetter, method="json_schema", strict=True)
-
-# Multimodal Input (Text + Image)
-response = model.invoke([
-    {"role": "user", "content": [
-        {"type": "text", "text": "Extract details from this Santa letter."},
-        {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{base64_image}"}}
-    ]}
-])
 ```
 
-### 4. Failure Handling
-- **429 (Rate Limits):** Implement exponential backoff (e.g., using `tenacity`). OpenRouter returns a `429` status code when a provider is saturated [[429 Source](https://openrouter.ai/openai/gpt-4o/llms.txt)].
-- **Schema Mismatches:** 
-    - Set `strict: True` in `with_structured_output` to use the provider's native strict mode.
-    - If a provider ignores the schema (rare with `require_parameters: True`), OpenRouter's **Response Healing** plugin (enabled by default for non-streamed `json_schema`) will attempt to fix broken JSON syntax [[Response Healing](https://openrouter.ai/docs/guides/features/structured-outputs)].
-    - **Validation Failure:** If extraction fails or `finish_reason` is `"length"`, catch the `ValidationError` (Pydantic) and retry with a larger `max_tokens` or escalate to a more capable model.
+Strict mode is not uniform across providers; the OpenRouter structured-outputs guide warns exact schema compliance is not guaranteed on every endpoint, so keep Pydantic validation and escalate on failure. Response Healing is an opt-in plugin (`plugins: [{"id": "response-healing"}]`), non-streaming only, and cannot repair truncated JSON.
 
-### 5. Sources
-- [OpenRouter Structured Outputs Guide](https://openrouter.ai/docs/guides/features/structured-outputs), 2026-12-13.
-- [OpenRouter Blog: Structured Output Tutorial](https://openrouter.ai/blog/tutorials/structured-output-llm/), 2026-11-10.
-- [OpenRouter Model Index (llms.txt)](https://openrouter.ai/docs/llms.txt), 2026-12-13.
-- [GPT-6.1 Sol Model Page](https://openrouter.ai/openai/gpt-4o), (Updated prices seen 2026-12-13).
-- [Gemini 3.5 Flash Pricing](https://openrouter.ai/google/gemini-3.5-flash), 2026-12-13.
-- [LMArena Vision Rankings](https://www.llmreference.com/best/vision), 2026-12-11.
+### 4. Per-letter price cap
+OpenRouter has **no native per-request total-dollar cap** and no `max_cost` request field. The cap is composed from OpenRouter-enforced request limits plus an app-side per-letter ledger:
 
+- **OpenRouter-enforced request bounds:** send `max_completion_tokens` (e.g. 1,500 — bounds completion + reasoning tokens), cap reasoning (`reasoning.effort: "low"`), `provider.max_price` `{prompt, completion, request: 0}` per tier (filters out endpoints above those per-token rates or with per-request fees; request refuses to run if none qualify), `provider.require_parameters: true`, `provider.sort: "price"`. Check endpoint records for per-image/audio fees before pinning zero; no per-image or per-request fee exists on the four endpoints listed above.
+- **App-enforced bounds:** cap letter text length and resize/re-encode uploaded images to a fixed maximum dimension/byte budget before base64 encoding. Image token counting is provider-specific and undocumented, so calibrate `prompt_tokens_max` from staging `usage.prompt_tokens` with your exact resize pipeline and add headroom. Worst-case per call:
+
+```
+worst_case_usd =
+    prompt_tokens_max * max(prompt_rate, cache_write_rate) / 1_000_000
+  + max_completion_tokens_allowed * max(completion_rate, override_completion_rate) / 1_000_000
+  + num_images * image_fee_usd_per_image
+  + request_fee_usd
+```
+
+- **Per-letter ledger and escalation:** before each call check `spent + tier_worst_case <= cap_per_letter_usd`; after each call read `usage.cost` (always returned) or `GET /api/v1/generation?id=<id>` (`data.total_cost`) and add it. Escalate only if the next tier still fits; count retries against the budget. Example at `prompt_tokens_max = 20,000` and `max_completion_tokens = 1,500` (no image/request fees):
+
+| Tier | Worst-case per call |
+| :--- | :--- |
+| `openai/gpt-6-luna` | $0.00275 (with cache-write rate: $0.00325) |
+| `google/gemini-3.5-flash` | $0.04350 |
+| `openai/gpt-6.2-sol` | $0.05500 |
+
+Full ladder worst case $0.10125 per letter; Luna-only success $0.00275 per letter. The concrete `cap_per_letter_usd` value (e.g. Luna-only ~$0.004 vs. full ladder ~$0.11) is a policy decision owned by ticket 09; this ticket supplies the mechanism.
+- **Aggregate safety net (not per-letter):** dedicated API key with `limit` / `limit_reset` set via `PATCH /api/v1/keys/{hash}` (verify via `GET /api/v1/key`), account credits, workspace/guardrail budgets. The account in-flight budget can return `402` (`in_flight_budget_exhausted`, honor `Retry-After`; `weight_exceeds_budget`, do not retry).
+- **Hard guarantee limits:** `max_completion_tokens` and `max_price` are enforced by OpenRouter per request; the dollar bound is best-effort because it depends on the price snapshot, the calibrated image token bound and the resize pipeline. Recalibrate when the model, provider or resize settings change.
+
+### 5. Failure handling
+- **429 (documented, not personally observed — the previous research made no live API calls):** the citation was OpenRouter's per-model `llms.txt`, not a test result. Authoritative OpenRouter docs state there is no platform-level RPM cap for paid pay-as-you-go models; a 429 on a paid model usually comes from the upstream provider (and default routing can retry another provider). Free models have 20 RPM / 50–1,000 requests per day; new accounts have a temporary per-model RPM limit; key-management endpoints have their own limits.
+- Retry with exponential backoff and jitter (e.g. `tenacity`), honoring `Retry-After` on 429/503 and on 402 `in_flight_budget_exhausted`. Do not retry 400/401/403 or 402 `weight_exceeds_budget`. For persistent 429 on a paid model, relax provider routing or escalate to another model rather than extending backoff indefinitely.
+- **Schema/truncation failures:** validate parsed output; on validation failure or `finish_reason == "length"` (reasoning can consume the whole budget), escalate to the next tier if the per-letter budget allows. Do not simply raise `max_tokens` without recomputing worst-case cost.
+
+### 6. Sources (accessed 2026-12-16)
+- Live API: `GET https://openrouter.ai/api/v1/models`; per-model `/api/v1/models/<author>/<slug>/endpoints`; `https://openrouter.ai/openapi.json`; model pages `https://openrouter.ai/openai/gpt-6-luna`, `.../openai/gpt-6.2-sol`, `.../google/gemini-3.5-flash`.
+- Docs: OpenRouter provider-selection, model-fallbacks, structured-outputs, image-understanding, reasoning-tokens, response-healing, spend-controls, limits, errors-and-debugging, usage-accounting, and API reference for Chat Completions, generations, keys and credits.
+- Full notes and links: [research/03-openrouter-model-for-letter-extraction.md](../research/03-openrouter-model-for-letter-extraction.md).

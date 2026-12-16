@@ -4,7 +4,7 @@
 
 - No constants in Python files: put all domain values and magic numbers — URLs, column names, paths, EPSG codes, thresholds, plot styling, output settings — in a dedicated thematic config
 - Organize large configs into capitalized top-level sections (e.g. `MODEL:`, `WFS:`, `PATHS:`); capitalize sections consistently even in small configs.
-- Load YAML through a single typed loader using dataclasses and `yaml.safe_load`. Do not add a config library dependency.
+- Load YAML through a single typed loader using dataclasses and `yaml.safe_load`. Do not add a config library dependency; loading `.env` files with python-dotenv is the allowed exception.
 - Keep purely structural Python values in code: module loggers, type aliases, the `if __name__ == "__main__":` guard, and control-flow literals such as `0`, `1`, `True`.
 
 ### Structure

@@ -56,7 +56,7 @@ Resolving an **Address** into map coordinates.
 _Avoid_: Lookup
 
 **Route**:
-The Santa delivery route from the **Base of Operations** to each geocoded **Address**, computed and mapped only when at least one address is found.
+The Santa delivery route from the **Base of Operations** to each geocoded **Address** in travel-optimized order, computed and mapped only when at least one address is found.
 _Avoid_: Path, trajectory
 
 **Sleigh Mode**:
@@ -66,3 +66,28 @@ _Avoid_: Flight
 **Xmas Car**:
 A routing mode for deliveries whose distance from the **Base of Operations** is under 50 km, drawn as real road paths.
 _Avoid_: Neighborhood
+
+### People and use
+
+**Fallback**:
+A labelled degraded substitute shown in place of a failed stage's output, never a silent substitution.
+_Avoid_: Offline mode
+
+**Live run**:
+Processing of a **Submission** using live external services.
+
+**Submission**:
+A batch of **Letter**s submitted together for processing.
+_Avoid_: Visit
+
+**Visitor**:
+An anonymous person using the public app.
+_Avoid_: User, child, customer
+
+## Runtime
+
+### Service layer
+
+**Service layer**:
+The in-process Python layer that runs the letter-processing pipeline, independent of the Streamlit UI.
+_Avoid_: HTTP service

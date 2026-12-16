@@ -27,9 +27,10 @@ A decision-complete, build-ready spec for a public Streamlit app where a child's
 
 - Streamlit Community Cloud gives one `streamlit run` process, no public FastAPI port, `uv.lock`-driven deps, ~2 CPU / 2.7 GB RAM / 50 GB ephemeral disk, and 12 h idle sleep — so the demo path must be fully precomputed with zero live API calls. See [02](issues/02-streamlit-cloud-deployment-envelope.md).
 - Channel3 search is fully researched: `POST /v1/search` with `x-api-key` auth (key in `.env` as `CHANNEL3_TOKEN`), offer price is `{price, compare_at_price, currency}`, buy links go through `buy.trychannel3.com`, mandatory commission disclosure, no sandbox, and docs/spec inconsistencies corrected live; see [01](issues/01-channel3-product-search-api.md).
-- Hybrid routing strategy selected: OSRM (street polyline via HTTP) for local deliveries (< 50km) and Great Circle arcs for long-distance "Sleigh Mode" flight. Santa's starting point defaults to Rovaniemi but is changeable via a search box. See [06](issues/06-geocoding-and-sleigh-routing.md).
+- Hybrid routing selected: one continuous route from Base of Operations (default Rovaniemi, searchable) to stops in travel-optimized order (no return). Mode is chosen per route by farthest stop: all < 50 km => Xmas Car via OSRM `/trip` (street polyline, optimized waypoint order); any >= 50 km => whole route Sleigh Mode with locally optimized Great Circle arcs. No-address means no map, shopping list still renders. See [06](issues/06-geocoding-and-sleigh-routing.md) and [research](research/06-geocoding-and-sleigh-routing.md).
 - Channel3 API identified as primary product search provider. Returns canonical products with aggregated merchant offers. Supports semantic search, USD/GBP/EUR regions, and requires FTC disclosure. See [01](issues/01-channel3-product-search-api.md).
-- OpenRouter model selection: Primary `openai/gpt-6.2-sol` (strict JSON schema, high vision reliability) and `google/gemini-3.5-flash` as a cheaper fallback. Using LangChain `with_structured_output` with `strict=True`. See [03](issues/03-openrouter-model-for-letter-extraction.md).
+- OpenRouter model selection: start with cheap multimodal `openai/gpt-6-luna`, app-orchestrated escalation to `google/gemini-3.5-flash` and then `openai/gpt-6.2-sol` only on validation failure. No native per-request dollar cap, so enforce a per-letter budget from `max_completion_tokens`, `provider.max_price`, bounded input tokens and `usage.cost` accounting. See [03](issues/03-openrouter-model-for-letter-extraction.md).
+- Runtime structure decided: Streamlit-only app, no FastAPI and no separately deployed HTTP service; module boundaries are top-level `app.py`, the `services/`, `workflow/`, and `clients/` subpackages, plus top-level `config.yaml`; secrets come from `.env` via python-dotenv locally and from Streamlit Secrets on Cloud. See [04](issues/04-runtime-architecture-fastapi-streamlit.md).
 
 ## Not yet specified
 
@@ -45,7 +46,6 @@ A decision-complete, build-ready spec for a public Streamlit app where a child's
 - Duplicate toys across letters, and behavior when one letter asks for dozens of toys — sharpen after workflow design and safety guardrails.
 - Product-match relevance: when a Channel3 result is "good enough" versus omitted, and how matches are ranked — sharpen after Channel3 research and workflow design.
 - Shareable route links and session replay — sharpen after UI prototype and safety guardrails.
-- Local development story for secrets and API keys — sharpen after deployment and runtime architecture.
 
 ## Out of scope
 
@@ -66,8 +66,8 @@ A decision-complete, build-ready spec for a public Streamlit app where a child's
 | [01](issues/01-channel3-product-search-api.md) | Channel3 product search API capabilities | research | resolved | — |
 | [02](issues/02-streamlit-cloud-deployment-envelope.md) | Streamlit Community Cloud deployment envelope | research | resolved | — |
 | [03](issues/03-openrouter-model-for-letter-extraction.md) | OpenRouter model for letter validation and extraction | research | resolved | — |
-| [04](issues/04-runtime-architecture-fastapi-streamlit.md) | Runtime architecture: FastAPI and Streamlit together | grilling | claimed | 02 |
-| [05](issues/05-langgraph-letter-workflow.md) | LangGraph letter-processing workflow | grilling | claimed | 03 |
+| [04](issues/04-runtime-architecture-fastapi-streamlit.md) | Runtime architecture: FastAPI and Streamlit together | grilling | resolved | 02 |
+| [05](issues/05-langgraph-letter-workflow.md) | LangGraph letter-processing workflow | grilling | resolved | 03 |
 | [06](issues/06-geocoding-and-sleigh-routing.md) | Geocoding and Santa's sleigh routing | grilling | resolved | — |
 | [07](issues/07-demo-letter-catalog-and-artifacts.md) | Demo letter catalog and cached artifacts | grilling | open | 01, 05, 09 |
 | [08](issues/08-ui-prototype.md) | UI prototype: page flow, shopping list, and Santa animation | prototype | claimed | 01, 06 |
@@ -76,4 +76,4 @@ A decision-complete, build-ready spec for a public Streamlit app where a child's
 | [11](issues/11-assemble-build-ready-spec.md) | Assemble the build-ready spec | task | open | 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 12 |
 | [12](issues/12-author-the-10-demo-letters.md) | Author the 10 demo letters | task | open | 07 |
 
-**Current frontier**: none. Open, unblocked tickets take frontier priority, but every open ticket (07, 10, 11, 12) is blocked by claimed-or-unresolved work. Claimed tickets 04, 05, 08, 09 sit on the path to clearing them; once any of 04/05/08/09 resolves, 07 unblocks next.
+**Current frontier**: none. Open, unblocked tickets take frontier priority, but every open ticket (07, 10, 11, 12) is blocked by claimed-or-unresolved work. Claimed tickets 05, 08, 09 sit on the path to clearing them; once any of 05/08/09 resolves, 07 unblocks next.
