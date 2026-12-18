@@ -31,6 +31,8 @@ A decision-complete, build-ready spec for a public Streamlit app where a child's
 - Channel3 API identified as primary product search provider. Returns canonical products with aggregated merchant offers. Supports semantic search, USD/GBP/EUR regions, and requires FTC disclosure. See [01](issues/01-channel3-product-search-api.md).
 - OpenRouter model selection: start with cheap multimodal `openai/gpt-6-luna`, app-orchestrated escalation to `google/gemini-3.5-flash` and then `openai/gpt-6.2-sol` only on validation failure. No native per-request dollar cap, so enforce a per-letter budget from `max_completion_tokens`, `provider.max_price`, bounded input tokens and `usage.cost` accounting. See [03](issues/03-openrouter-model-for-letter-extraction.md).
 - Runtime structure decided: Streamlit-only app, no FastAPI and no separately deployed HTTP service; module boundaries are top-level `app.py`, the `services/`, `workflow/`, and `clients/` subpackages, plus top-level `config.yaml`; secrets come from `.env` via python-dotenv locally and from Streamlit Secrets on Cloud. See [04](issues/04-runtime-architecture-fastapi-streamlit.md).
+- Public safety, cost, and failure UX decided: hard provider ceilings (USD 20 dedicated OpenRouter key, free-tier-only Channel3) behind a $0.11-per-letter app-orchestrated ladder, input caps of 10 Letters/Submission, 5 Toys/Letter, 20 distinct searches/Submission, 4,000 text characters and one ≤10 MB/≤25 MP downscaled EXIF-stripped image per Letter, a process-wide live breaker (300 Letters/hour, $5 spend/day, 2,000 searches/day), an absolute zero-live-call Demo guarantee, labelled per-service fallbacks including sleigh-arc substitution when car routing fails, content-free logging, and warning-only privacy copy placed beside the Letter input. See [09](issues/09-public-safety-cost-and-failure-ux.md).
+- UI decided by prototype: mostly-A "Santa's Toy Factory" flow — landing hero with Single / Batch of letters / Demo choices, sections revealed only as they carry news (Santa-is-reading processing → quoted Wishes → conveyor Shopping list → animated Sleigh Mode arc or Xmas Car OSM-style route, no map without an address → elves finale), theme-named demos that hide outcomes, and two distinct no-toy replies ("Don't mess with the Santa" for non-letters vs the warm magic reply for emotional wishes). See [08](issues/08-ui-prototype.md).
 
 ## Not yet specified
 
@@ -70,10 +72,10 @@ A decision-complete, build-ready spec for a public Streamlit app where a child's
 | [05](issues/05-langgraph-letter-workflow.md) | LangGraph letter-processing workflow | grilling | resolved | 03 |
 | [06](issues/06-geocoding-and-sleigh-routing.md) | Geocoding and Santa's sleigh routing | grilling | resolved | — |
 | [07](issues/07-demo-letter-catalog-and-artifacts.md) | Demo letter catalog and cached artifacts | grilling | open | 01, 05, 09 |
-| [08](issues/08-ui-prototype.md) | UI prototype: page flow, shopping list, and Santa animation | prototype | claimed | 01, 06 |
-| [09](issues/09-public-safety-cost-and-failure-ux.md) | Public-app safety, cost, and failure UX | grilling | claimed | 02 |
+| [08](issues/08-ui-prototype.md) | UI prototype: page flow, shopping list, and Santa animation | prototype | resolved | 01, 06 |
+| [09](issues/09-public-safety-cost-and-failure-ux.md) | Public-app safety, cost, and failure UX | grilling | resolved | 02 |
 | [10](issues/10-verification-and-acceptance.md) | Verification and acceptance strategy | grilling | open | 04, 05, 06, 07, 08, 09 |
 | [11](issues/11-assemble-build-ready-spec.md) | Assemble the build-ready spec | task | open | 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 12 |
 | [12](issues/12-author-the-10-demo-letters.md) | Author the 10 demo letters | task | open | 07 |
 
-**Current frontier**: none. Open, unblocked tickets take frontier priority, but every open ticket (07, 10, 11, 12) is blocked by claimed-or-unresolved work. Claimed tickets 05, 08, 09 sit on the path to clearing them; once any of 05/08/09 resolves, 07 unblocks next.
+**Current frontier**: [07](issues/07-demo-letter-catalog-and-artifacts.md) — open and unblocked now that 01, 05, and 09 are resolved. Ticket 08 is resolved. Tickets 10 and 12 stay blocked pending 07; ticket 11 stays blocked pending 07, 10, and 12.

@@ -60,11 +60,11 @@ The Santa delivery route from the **Base of Operations** to each geocoded **Addr
 _Avoid_: Path, trajectory
 
 **Sleigh Mode**:
-A routing mode for deliveries whose distance from the **Base of Operations** is 50 km or more, drawn as Great Circle arcs as a flight simulation.
+A routing mode, drawn as Great Circle arcs as a flight simulation, usually for deliveries whose distance from the **Base of Operations** is 50 km or more, but sometimes also when the car route does not work.
 _Avoid_: Flight
 
 **Xmas Car**:
-A routing mode for deliveries whose distance from the **Base of Operations** is under 50 km, drawn as real road paths.
+A routing mode for deliveries whose distance from the **Base of Operations** is under 50 km and whose road route can be drawn, drawn as real road paths.
 _Avoid_: Neighborhood
 
 ### People and use

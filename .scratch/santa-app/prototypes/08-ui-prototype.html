@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<!--
+  PROTOTYPE (throwaway) — issue 08, UI prototype, round 2.
+  Verdict applied: a MIX, mostly variant A (workshop bench), re-themed as
+  Santa's toy factory. One flow now: landing hero -> letter/demo choice ->
+  "Santa is reading" processing -> Wishes -> Shopping list -> route ->
+  elves-at-work finale. Sections appear only when they carry news.
+  Assumption: static HTML checks the look/flow; winner is re-implemented
+  in Streamlit later (app.py, issue 04). Uploads/buy links are stubs.
+  Run: uv run python -m http.server 8000 --directory .scratch/santa-app/prototypes
+       then open http://localhost:8000/08-ui-prototype.html
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PROTOTYPE 08 — Letters to Santa AI: Santa's Toy Factory</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif; color: #f7ecd2; min-height: 100%;
+    background:
+      radial-gradient(1100px 500px at 50% -8%, rgba(255,190,90,.22), transparent 60%),
+      repeating-linear-gradient(0deg, #5d2b23 0 26px, #53261e 26px 28px),
+      repeating-linear-gradient(90deg, rgba(0,0,0,.16) 0 54px, transparent 54px 108px),
+      #5d2b23;
+    padding-bottom: 28px;
+  }
+  button { font: inherit; cursor: pointer; }
+  @keyframes bob { 0%,100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-8px) rotate(2deg); } }
+  @keyframes riseIn { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+  @keyframes twinkle { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+  @keyframes beltMove { to { background-position-x: -56px; } }
+  @keyframes spinSlow { to { transform: rotate(360deg); } }
+  .rise { animation: riseIn .55s ease both; }
+  .rise2 { animation: riseIn .55s .15s ease both; } .rise3 { animation: riseIn .55s .3s ease both; }
+  .rise4 { animation: riseIn .55s .5s ease both; } .rise5 { animation: riseIn .55s .7s ease both; }
+
+  /* prototype chrome (checker tool, not part of the design) */
+  #protoBar { position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+    padding: 6px 12px; background: #111; color: #fff; border-bottom: 3px dashed #ffd23f; font-family: system-ui, sans-serif; font-size: 13px; }
+  #protoBar .tag { background: #ffd23f; color: #111; font-weight: 700; padding: 2px 8px; border-radius: 4px; }
+  #protoBar button { background: #2a2a2a; color: #ddd; border: 1px solid #555; border-radius: 20px; padding: 3px 11px; font-size: 12px; }
+  #protoBar button.on { background: #ffd23f; color: #111; border-color: #ffd23f; font-weight: 700; }
+  #protoBar .readout { font-family: ui-monospace, monospace; color: #9be7ff; margin-left: auto; font-size: 12px; }
+
+  /* factory scenery */
+  .lights { display: flex; justify-content: space-between; padding: 10px 26px 0; }
+  .lights span { width: 11px; height: 15px; border-radius: 50% 50% 60% 60%; animation: twinkle 1.6s infinite; box-shadow: 0 0 12px currentColor; }
+  .gear { position: absolute; font-size: 54px; opacity: .14; animation: spinSlow 22s linear infinite; pointer-events: none; }
+  .wood {
+    background: repeating-linear-gradient(0deg, #8a5a2b 0 30px, #7d5124 30px 32px), linear-gradient(#8a5a2b, #7d5124);
+    border: 3px solid #4e2e12; border-radius: 16px; color: #ffe9c4;
+    box-shadow: inset 0 2px 0 rgba(255,255,255,.25), inset 0 -6px 14px rgba(0,0,0,.35), 0 10px 26px rgba(0,0,0,.4);
+  }
+  .panel { position: relative; max-width: 880px; margin: 20px auto; padding: 22px 26px; }
+  .panel h2 { font-size: 23px; margin-bottom: 4px; text-shadow: 0 1px 0 rgba(0,0,0,.4); }
+  .panel .sub { opacity: .8; font-size: 14px; margin-bottom: 14px; font-style: italic; }
+  .badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 10px; border-radius: 999px; letter-spacing: .05em; vertical-align: middle; }
+  .badge.mode { background: #ffd23f; color: #3a2a00; }
+  .badge.shelf { background: #f59e0b; color: #2b1500; }
+
+  /* landing hero */
+  .hero { text-align: center; max-width: 880px; margin: 26px auto 0; padding: 0 20px; position: relative; }
+  .santaSign { display: inline-block; padding: 26px 44px 20px; position: relative; }
+  .santaFace { font-size: 104px; line-height: 1; display: inline-block; animation: bob 3.2s ease-in-out infinite; filter: drop-shadow(0 8px 10px rgba(0,0,0,.45)); }
+  .hero h1 { font-size: 46px; font-weight: 800; letter-spacing: -.01em; margin-top: 14px; text-shadow: 0 3px 0 rgba(0,0,0,.45); }
+  .hero .cta { font-size: 24px; font-style: italic; color: #ffd98a; margin-top: 8px; }
+  .hero .sub { opacity: .85; margin-top: 8px; font-size: 15px; }
+  .choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 26px; }
+  @media (max-width: 760px) { .choices { grid-template-columns: 1fr; } .hero h1 { font-size: 34px; } }
+  .choice { text-align: center; padding: 20px 14px 16px; color: #ffe9c4; transition: transform .15s; }
+  .choice:hover { transform: translateY(-4px) rotate(-.5deg); }
+  .choice .big { font-size: 44px; display: block; margin-bottom: 8px; }
+  .choice b { font-size: 18px; display: block; margin-bottom: 4px; }
+  .choice span { font-size: 13px; opacity: .85; font-style: italic; }
+
+  /* slim header on later views */
+  .slimhead { display: flex; justify-content: space-between; align-items: center; max-width: 880px; margin: 18px auto 0; padding: 0 20px; }
+  .slimhead .brand { font-size: 19px; font-weight: 700; text-shadow: 0 2px 0 rgba(0,0,0,.45); }
+  .basechip { background: rgba(0,0,0,.35); border: 1px solid #8a5a2b; border-radius: 999px; padding: 5px 12px; font-size: 12.5px; }
+  .backbtn { background: none; border: 0; color: #ffd98a; font-size: 14px; padding: 0; }
+
+  /* letter form */
+  .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+  .tabs button { border-radius: 999px; padding: 8px 18px; font-weight: 700; background: rgba(0,0,0,.3); color: #ffe9c4; border: 2px solid #4e2e12; }
+  .tabs button.on { background: #b91c1c; border-color: #ffd23f; color: #fff; }
+  .letterbox { background: #fffdf4; color: #3a332a; border-radius: 10px; padding: 14px 16px; margin-bottom: 16px; box-shadow: inset 0 0 0 2px #e7d8c3; }
+  .letterbox .lhead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-weight: 700; color: #7f1d1d; }
+  .letterbox .remove { background: none; border: 0; color: #b91c1c; font-size: 18px; line-height: 1; }
+  .letterbox .fromlabel { font-size: 12px; opacity: .6; display: block; margin-bottom: 4px; }
+  .letterbox input[type="text"] { width: 100%; border: 0; border-bottom: 2px dashed #d9c9a8; padding: 6px 2px; font: inherit; background: transparent; margin-bottom: 8px; }
+  .letterbox textarea { width: 100%; min-height: 104px; border: 0; resize: vertical; font: inherit; font-size: 16px; line-height: 1.55;
+    background: repeating-linear-gradient(transparent 0 27px, #e8dcc0 27px 28px); }
+  .letterbox textarea:focus, .letterbox input[type="text"]:focus { outline: none; }
+  .addletter { width: 100%; border: 2px dashed #ffd98a; background: rgba(0,0,0,.25); color: #ffe9c4; border-radius: 12px; padding: 12px; font-weight: 700; }
+  .capmsg { margin-top: 12px; background: #fef3c7; color: #7c2d12; border: 2px solid #f59e0b; border-radius: 12px; padding: 12px 16px; font-size: 15px; }
+  .dropzone { border: 3px dashed #ffd98a; border-radius: 14px; padding: 30px 16px; text-align: center; background: rgba(0,0,0,.25); }
+  .dropzone .big { font-size: 40px; display: block; margin-bottom: 8px; }
+  .filelist { margin-top: 12px; font-size: 14px; text-align: left; }
+  .filelist li { margin: 4px 0 4px 20px; }
+  .sendbtn { margin-top: 18px; width: 100%; background: linear-gradient(#dc2626, #991b1b); color: #fff; border: 2px solid #ffd23f;
+    border-radius: 999px; padding: 15px; font-size: 19px; font-weight: 800; box-shadow: 0 6px 0 #5f0f0f, 0 12px 20px rgba(0,0,0,.4); }
+  .sendbtn:active { transform: translateY(3px); box-shadow: 0 3px 0 #5f0f0f; }
+
+  /* demo picker */
+  .demogrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; }
+  .demo { padding: 18px 10px 14px; text-align: center; color: #ffe9c4; transition: transform .15s; }
+  .demo:hover { transform: translateY(-4px) rotate(.6deg); }
+  .demo .big { font-size: 42px; display: block; margin-bottom: 8px; }
+  .demo b { display: block; font-size: 16px; margin-bottom: 3px; }
+  .demo span { font-size: 12.5px; opacity: .85; font-style: italic; }
+
+  /* processing */
+  .reading { text-align: center; }
+  .reading .santaBig { font-size: 84px; display: inline-block; animation: bob 1.4s ease-in-out infinite; }
+  .reading h2 { font-size: 28px; margin: 6px 0 16px; }
+  .substeps { list-style: none; max-width: 420px; margin: 0 auto; text-align: left; font-size: 17px; }
+  .substeps li { padding: 8px 0 8px 34px; position: relative; opacity: .4; }
+  .substeps li::before { content: "○"; position: absolute; left: 6px; }
+  .substeps li.now { opacity: 1; font-weight: 700; }
+  .substeps li.now::before { content: "⚙"; animation: spinSlow 1.2s linear infinite; display: inline-block; }
+  .substeps li.done { opacity: .85; } .substeps li.done::before { content: "✓"; color: #4ade80; font-weight: 900; }
+  .substeps li.bad { opacity: 1; color: #fca5a5; font-weight: 700; }
+  .substeps li.bad::before { content: "✗"; color: #f87171; font-weight: 900; }
+  .beltbar { height: 16px; border-radius: 999px; margin: 20px auto 0; max-width: 420px; border: 2px solid #4e2e12;
+    background: repeating-linear-gradient(45deg, #b91c1c 0 14px, #7f1d1d 14px 28px); background-size: 40px 100%; animation: beltMove .5s linear infinite; }
+  .beltbarfill { height: 100%; background: rgba(255,233,196,.85); border-radius: 999px; transition: width .5s; }
+
+  /* results: wishes + shopping */
+  .wishcard { background: #fffdf4; color: #4a3b28; border-radius: 12px; padding: 16px 20px; margin-bottom: 14px; box-shadow: 0 6px 14px rgba(0,0,0,.3); transform: rotate(-.4deg); }
+  .wishcard blockquote { font-size: 18px; font-weight: 600; line-height: 1.5; }
+  .wishcard .who { font-size: 13px; opacity: .65; margin-top: 6px; }
+  .belt { height: 18px; border-radius: 6px; margin: -6px 0 16px; border: 2px solid #3a2310;
+    background: repeating-linear-gradient(90deg, #d97706 0 26px, #92400e 26px 56px); animation: beltMove .7s linear infinite; }
+  .prod { display: flex; gap: 14px; align-items: center; background: rgba(0,0,0,.28); border: 2px solid rgba(255,233,196,.35); border-radius: 14px; padding: 12px 14px; margin-bottom: 12px; }
+  .prod .thumb { font-size: 42px; background: #fff3d6; border-radius: 12px; padding: 8px 12px; min-width: 72px; text-align: center; }
+  .prod .pickedfor { font-size: 12.5px; font-style: italic; opacity: .8; }
+  .prod .was { text-decoration: line-through; opacity: .55; font-size: 13px; }
+  .prod .price { font-weight: 800; color: #ffd98a; }
+  .prod .buy { margin-left: auto; background: linear-gradient(#dc2626, #991b1b); color: #fff; border: 2px solid #ffd23f; border-radius: 999px; padding: 9px 16px; font-weight: 800; white-space: nowrap; }
+  .disclosure { font-size: 12px; opacity: .65; font-style: italic; }
+
+  /* route */
+  .mapframe { border-radius: 14px; overflow: hidden; border: 3px solid #4e2e12; box-shadow: 0 8px 20px rgba(0,0,0,.4); }
+  .mapframe svg { width: 100%; height: auto; display: block; }
+  .stopsLine { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 12px; font-size: 14px; }
+  .stop { background: rgba(0,0,0,.35); border: 1px solid #8a5a2b; padding: 4px 12px; border-radius: 999px; font-weight: 700; }
+  .nomap { border: 3px dashed #ffd98a; border-radius: 14px; padding: 22px; text-align: center; font-size: 17px; background: rgba(0,0,0,.25); }
+  .nomap .big { font-size: 40px; display: block; margin-bottom: 8px; }
+
+  /* finale */
+  .finale { text-align: center; }
+  .elves { font-size: 58px; letter-spacing: 6px; display: inline-block; animation: bob 1.8s ease-in-out infinite; }
+  .elvesSvg { width: min(360px, 90%); height: auto; display: block; margin: 0 auto; animation: bob 1.8s ease-in-out infinite; }
+  .finale h2 { font-size: 27px; margin: 8px 0 6px; }
+  .finale p { opacity: .9; font-size: 15px; }
+  .againbtn { margin-top: 16px; background: linear-gradient(#dc2626, #991b1b); color: #fff; border: 2px solid #ffd23f; border-radius: 999px; padding: 12px 26px; font-weight: 800; font-size: 16px; }
+
+  /* rejection */
+  .rejectcard { text-align: center; }
+  .stamp { display: inline-block; border: 5px solid #f87171; color: #fca5a5; border-radius: 12px; padding: 8px 22px;
+    font-size: 27px; font-weight: 900; letter-spacing: .05em; text-transform: uppercase; transform: rotate(-5deg); margin: 10px 0 16px; }
+
+  /* the small print: deliberately quiet, at the very end */
+  .privacy { max-width: 880px; margin: 26px auto 0; padding: 0 20px; text-align: center; font-size: 12px; line-height: 1.5; color: #9c8d7a; font-family: system-ui, sans-serif; }
+</style>
+</head>
+<body>
+
+<!-- Prototype chrome: jump between moments (NOT part of the design) -->
+<div id="protoBar">
+  <span class="tag">PROTOTYPE — throwaway, not the app</span>
+  <span>Moment:</span><span id="momentBtns"></span>
+  <span class="readout" id="readout"></span>
+</div>
+
+<div class="lights" aria-hidden="true">
+  <span style="background:#ffb703;color:#ffb703"></span><span style="background:#ef476f;color:#ef476f;animation-delay:.3s"></span><span style="background:#06d6a0;color:#06d6a0;animation-delay:.6s"></span><span style="background:#118ab2;color:#118ab2;animation-delay:.9s"></span><span style="background:#ffd166;color:#ffd166;animation-delay:1.2s"></span><span style="background:#f15bb5;color:#f15bb5;animation-delay:.5s"></span><span style="background:#06d6a0;color:#06d6a0;animation-delay:1s"></span><span style="background:#ffb703;color:#ffb703;animation-delay:.2s"></span><span style="background:#ef476f;color:#ef476f;animation-delay:.8s"></span><span style="background:#118ab2;color:#118ab2;animation-delay:.4s"></span>
+</div>
+
+<main id="app"></main>
+
+<script>
+"use strict";
+/* Round-2 winner: mostly variant A, factory theme, sections revealed as
+   they gain news: hero -> choice -> Santa is reading -> wishes -> gifts
+   -> route -> elves at work. */
+
+var CAP = 5; /* shown to visitors only if they bump into it (see capmsg) */
+
+var RESULT = {
+  sleigh: {
+    label: "Sleigh reply",
+    wishes: [
+      { from: "Maja, age 8", quote: "…a LEGO spaceship that can fly all the way to the Moon and back before bedtime…", toy: "a LEGO spaceship",
+        product: { emoji: "🚀", title: "LEGO City Rocket Launch Pad 60349", merchant: "lego.com", price: "$89.99", was: "$119.99" } },
+      { from: "Maja, age 8", quote: "…and a telescope to watch the stars you fly past…", toy: "a telescope",
+        product: { emoji: "🔭", title: "Celestron AstroMaster 70mm Refractor", merchant: "celestron.com", price: "$119.00", was: null } }
+    ],
+    route: { mode: "Sleigh Mode", path: "sleigh", stops: ["Rovaniemi · Santa's Workshop", "Helsinki", "Warsaw"], note: "The reindeer re-ordered the stops so nobody waits too long." }
+  },
+  car: {
+    label: "Car reply",
+    wishes: [
+      { from: "Eino, age 6", quote: "…a wooden train with real choo-choo sounds, please, Santa…", toy: "a wooden train",
+        product: { emoji: "🚂", title: "BRIO Classic Wooden Train Set", merchant: "brio-world.com", price: "$34.00", was: "$44.99" } },
+      { from: "Eino, age 6", quote: "…and more tracks, the longest tracks in the whole world…", toy: "more train tracks",
+        product: { emoji: "🛤️", title: "Hape Railway Adventure Set", merchant: "hape.com", price: "$29.99", was: null } }
+    ],
+    route: { mode: "Xmas Car", path: "car", stops: ["Rovaniemi · Santa's Workshop", "Keskuskuja 1, Rovaniemi"], note: "Close to home, so Santa is driving this year." }
+  },
+  noaddress: {
+    label: "No address",
+    wishes: [
+      { from: "Zosia, age 7", quote: "…a big teddy bear I can hug every single night…", toy: "a teddy bear",
+        product: { emoji: "🧸", title: "GUND Classic Teddy Bear, 15 in", merchant: "gund.com", price: "$24.99", was: null } }
+    ],
+    route: null,
+    notice: "Santa Claus will know where you are, no worries — he will use his magic."
+  },
+  rejected: {
+    label: "Not a letter",
+    wishes: [],
+    route: null,
+    rejectionSub: "This doesn't look like a letter to Santa — and Santa's workshop only answers letters written to him. Try again starting with “Dear Santa…” and he will read every word."
+  },
+  heart: {
+    label: "From the heart",
+    wishes: [],
+    route: null,
+    heartText: "Good luck! Santa Claus will know where you are, no worries, he will use his magic."
+  },
+  shelf: {
+    label: "Workshop shelf",
+    wishes: [
+      { from: "Maja, age 8", quote: "…a LEGO spaceship that can fly all the way to the Moon and back before bedtime…", toy: "a LEGO spaceship",
+        product: { emoji: "🚀", title: "LEGO City Rocket Launch Pad 60349", merchant: "lego.com", price: "$89.99", was: "$119.99" } },
+      { from: "Maja, age 8", quote: "…and a telescope to watch the stars you fly past…", toy: "a telescope",
+        product: { emoji: "🔭", title: "Celestron AstroMaster 70mm Refractor", merchant: "celestron.com", price: "$119.00", was: null } }
+    ],
+    route: null, shelf: true,
+    notice: "Oh dear — the elves could not pin this address on the big map, so no route is drawn this time. Your gifts are all here below, safe and sound."
+  }
+};
+
+var DEMOS = [
+  { emoji: "🚀", name: "Space enthusiast", sub: "Dreaming of the stars", result: "sleigh" },
+  { emoji: "🚂", name: "Train lover next door", sub: "A wish close to home", result: "car" },
+  { emoji: "🧸", name: "Bear hug seeker", sub: "Something soft to cuddle", result: "noaddress" },
+  { emoji: "💌", name: "Wish from the heart", sub: "Not exactly a toy list", result: "heart" },
+  { emoji: "🔭", name: "Star gazer", sub: "Eyes on the sky", result: "shelf" }
+];
+
+var STEPS = [
+  "Opening the envelope 📩",
+  "Checking it is really for Santa 🎅",
+  "Listening for wishes ✨",
+  "Tying up the shopping list 🎁",
+  "Asking the reindeer the way 🦌"
+];
+
+/* ---- prototype state ---- */
+var view = "landing";       /* landing | compose | demo | processing | done */
+var mode = "single";        /* single | batch */
+var tab = "write";          /* write | upload */
+var batchCount = 1;
+var capMsg = false;
+var resultKey = "sleigh";
+var procStep = 0;
+var procTimer = null;
+
+function esc(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+function clearProc() { if (procTimer) { clearInterval(procTimer); procTimer = null; } }
+function privacyHTML() {
+  return '<p class="privacy">A gentle reminder: please keep letters make-believe — no real addresses or personal details. '
+    + "This is a festive demo, and Santa's sleigh is wonderfully imaginary. Thank you!</p>";
+}
+function slimHead() {
+  return '<div class="slimhead"><span class="brand">🎅 Letters to Santa AI</span>' +
+    '<span><button class="backbtn" type="button" onclick="resetAll()">↺ Start over</button></span></div>';
+}
+
+/* ---- views ---- */
+function landingHTML() {
+  return '<section class="hero rise"><span class="gear" style="left:-6px;top:34px">⚙️</span><span class="gear" style="right:-4px;top:120px;animation-direction:reverse">⚙️</span>' +
+    '<div class="santaSign wood"><span class="santaFace">🧑‍🎄</span></div>' +
+    "<h1>Letters to Santa AI</h1>" +
+    '<p class="cta">Share your wishes with Santa</p>' +
+    "<p class=\"sub\">Write a letter and watch the workshop turn it into gifts — and a delivery route.</p>" +
+    '<div class="choices">' +
+    '<button type="button" class="choice wood" onclick="choose(\'single\')"><span class="big">✉️</span><b>Single letter</b><span>One letter, one wish list</span></button>' +
+    '<button type="button" class="choice wood" onclick="choose(\'batch\')"><span class="big">🧒👦👧👶</span><b>Batch of letters</b><span>Letters from lots of children</span></button>' +
+    '<button type="button" class="choice wood" onclick="choose(\'demo\')"><span class="big">🎁</span><b>Demo</b><span>See how the magic works</span></button>' +
+    "</div></section>";
+}
+
+function letterBoxHTML(i, titled) {
+  return '<div class="letterbox" ' + (titled ? 'style="transform:rotate(-.3deg)"' : "") + '>' +
+    (titled ? '<div class="lhead"><span>Letter ' + (i + 1) + '</span>' +
+      (batchCount > 1 ? '<button type="button" class="remove" title="Remove letter" onclick="removeLetter(' + i + ')">×</button>' : "") + "</div>" : "") +
+    (mode === "batch" ? '<label class="fromlabel">From (optional)</label><input type="text" placeholder="">' : "") +
+    '<textarea placeholder="Dear Santa, I would love…"></textarea></div>';
+}
+function composeHTML() {
+  var isBatch = mode === "batch";
+  var boxes = "";
+  for (var i = 0; i < batchCount; i++) boxes += letterBoxHTML(i, isBatch);
+  var body;
+  if (tab === "write") {
+    body = boxes +
+      (isBatch ? '<button type="button" class="addletter" onclick="addLetter()">＋ Add another letter</button>' : "") +
+      (capMsg && isBatch ? '<p class="capmsg rise">🎅 Whoa there! Even with flying reindeer, Santa can only carry so many letters in one trip. Send these first — he will be back for more cocoa.</p>' : "");
+  } else {
+    body = '<div class="dropzone"><span class="big">📷</span>' +
+      "<p>Drop photos of handwritten letters here</p>" +
+      '<p style="margin-top:10px"><label class="addletter" style="display:inline-block;width:auto;padding:9px 20px;cursor:pointer">Browse photos<input type="file" multiple accept="image/*" style="display:none" onchange="filesChosen(this)"></label></p>' +
+      '<ul class="filelist" id="fileList"></ul></div>';
+  }
+  return slimHead() +
+    '<section class="panel wood rise"><h2>' + (isBatch ? "🧒 Batch of letters" : "✉️ Your letter") + '</h2>' +
+    '<p class="sub">' + (isBatch ? "One field per child — each letter can end at a different address." : "Type it, or photograph handwriting — Santa reads both.") + "</p>" +
+    '<div class="tabs"><button type="button" class="' + (tab === "write" ? "on" : "") + '" onclick="setTab(\'write\')">✍️ Write it</button>' +
+    '<button type="button" class="' + (tab === "upload" ? "on" : "") + '" onclick="setTab(\'upload\')">📷 Photo of a letter</button></div>' +
+    body +
+    '<button type="button" class="sendbtn" onclick="startProcessing()">Send to Santa 🎄</button></section>';
+}
+
+function demoHTML() {
+  return slimHead() +
+    '<section class="panel wood rise"><h2>🎁 Demo letters</h2>' +
+    '<p class="sub">Pick an envelope and peek at how a letter turns into gifts.</p>' +
+    '<div class="demogrid">' +
+    DEMOS.map(function (d) {
+      return '<button type="button" class="demo wood" onclick="pickDemo(\'' + d.result + '\')"><span class="big">' + d.emoji +
+        "</span><b>" + esc(d.name) + "</b><span>" + esc(d.sub) + "</span></button>";
+    }).join("") +
+    "</div></section>";
+}
+
+function processingHTML() {
+  var list = STEPS.map(function (s, i) {
+    var cls = "", label = s;
+    if (resultKey === "rejected" && i === 1 && procStep > 1) { cls = "bad"; }
+    else if (i < procStep) cls = "done";
+    else if (i === procStep) cls = "now";
+    if (cls === "bad") label = "Hmm — is this really for Santa? 🤔";
+    return '<li class="' + cls + '">' + esc(label) + "</li>";
+  }).join("");
+  var pct = Math.min(100, Math.round((procStep / STEPS.length) * 100));
+  return slimHead() +
+    '<section class="panel wood rise reading"><span class="santaBig">🧑‍🎄</span>' +
+    "<h2>Santa is reading…</h2>" +
+    '<ol class="substeps">' + list + "</ol>" +
+    '<div class="beltbar"><div class="beltbarfill" style="width:' + pct + '%"></div></div></section>';
+}
+
+function elfFigure(cx, hat, outfit, giftSide) {
+  var s = "";
+  s += '<ellipse cx="' + (cx - 15) + '" cy="152" rx="13" ry="6" fill="#7c2d12"/>';
+  s += '<ellipse cx="' + (cx + 15) + '" cy="152" rx="13" ry="6" fill="#7c2d12"/>';
+  s += '<path d="M' + (cx - 25) + ' 98 L' + (cx + 25) + ' 98 L' + (cx + 31) + ' 148 L' + (cx - 31) + ' 148 Z" fill="' + outfit + '"/>';
+  s += '<path d="M' + (cx - 25) + ' 98 L' + (cx - 46) + ' 118" stroke="' + outfit + '" stroke-width="11" stroke-linecap="round"/>';
+  s += '<path d="M' + (cx + 25) + ' 98 L' + (cx + 46) + ' 118" stroke="' + outfit + '" stroke-width="11" stroke-linecap="round"/>';
+  s += '<rect x="' + (cx - 30) + '" y="120" width="60" height="9" fill="#5b3a1a"/>';
+  s += '<rect x="' + (cx - 7) + '" y="120" width="14" height="9" fill="none" stroke="#fbbf24" stroke-width="3"/>';
+  s += '<circle cx="' + (cx - 24) + '" cy="82" r="6" fill="#ffdfc4"/>';
+  s += '<circle cx="' + (cx + 24) + '" cy="82" r="6" fill="#ffdfc4"/>';
+  s += '<circle cx="' + cx + '" cy="80" r="24" fill="#ffdfc4"/>';
+  s += '<circle cx="' + (cx - 13) + '" cy="87" r="4.5" fill="#f9a8d4" opacity=".75"/>';
+  s += '<circle cx="' + (cx + 13) + '" cy="87" r="4.5" fill="#f9a8d4" opacity=".75"/>';
+  s += '<circle cx="' + (cx - 8) + '" cy="78" r="2.6" fill="#3a2a1a"/>';
+  s += '<circle cx="' + (cx + 8) + '" cy="78" r="2.6" fill="#3a2a1a"/>';
+  s += '<path d="M' + (cx - 7) + ' 89 Q' + cx + ' 96 ' + (cx + 7) + ' 89" fill="none" stroke="#3a2a1a" stroke-width="2.4" stroke-linecap="round"/>';
+  s += '<path d="M' + (cx - 27) + ' 68 Q' + (cx - 8) + ' 18 ' + (cx + 30) + ' 32 Q' + (cx + 36) + ' 56 ' + (cx + 27) + ' 68 Z" fill="' + hat + '"/>';
+  s += '<rect x="' + (cx - 28) + '" y="59" width="56" height="11" rx="5.5" fill="#ffffff"/>';
+  s += '<circle cx="' + (cx + 32) + '" cy="33" r="6.5" fill="#fbbf24" stroke="#b45309" stroke-width="1.6"/>';
+  if (giftSide < 0) {
+    s += '<rect x="' + (cx - 74) + '" y="104" width="38" height="32" fill="#92400e"/>';
+    s += '<rect x="' + (cx - 74) + '" y="104" width="38" height="9" fill="#b45309"/>';
+    s += '<line x1="' + (cx - 55) + '" y1="104" x2="' + (cx - 55) + '" y2="136" stroke="#fbbf24" stroke-width="5"/>';
+    s += '<circle cx="' + (cx - 62) + '" cy="99" r="6" fill="none" stroke="#dc2626" stroke-width="3.4"/>';
+    s += '<circle cx="' + (cx - 48) + '" cy="99" r="6" fill="none" stroke="#dc2626" stroke-width="3.4"/>';
+  } else {
+    s += '<path d="M' + (cx + 52) + ' 142 L' + (cx + 52) + ' 104 a9 9 0 0 1 18 0" fill="none" stroke="#dc2626" stroke-width="8" stroke-linecap="round"/>';
+    s += '<path d="M' + (cx + 52) + ' 142 L' + (cx + 52) + ' 104 a9 9 0 0 1 18 0" fill="none" stroke="#ffffff" stroke-width="8" stroke-dasharray="3 12" stroke-linecap="round"/>';
+  }
+  return s;
+}
+function elvesSVG() {
+  return '<svg class="elvesSvg" viewBox="0 0 360 165" role="img" aria-label="Two Christmas elves at work">' +
+    '<circle cx="28" cy="26" r="3" fill="#ffd98a"/><circle cx="332" cy="20" r="3" fill="#ffd98a"/><circle cx="180" cy="12" r="2.4" fill="#ffffff"/>' +
+    elfFigure(105, "#15803d", "#dc2626", -1) +
+    elfFigure(255, "#dc2626", "#15803d", 1) +
+    "</svg>";
+}
+function priceHTML(p) {
+  return '<span class="price">' + esc(p.price) + "</span>" +
+    (p.was ? ' <span class="was">' + esc(p.was) + "</span>" : "") +
+    ' <span style="opacity:.65">at ' + esc(p.merchant) + "</span>";
+}
+function mapSVG(route) {
+  var marks = "";
+  if (route.path === "sleigh") {
+    var d = "M400,58 C330,140 320,180 352,214 C400,264 440,300 458,344";
+    var pts = [[400, 58, "Workshop · Rovaniemi"], [352, 214, "Helsinki"], [458, 344, "Warsaw"]];
+    marks = pts.map(function (p, i) {
+      return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="9" fill="' + (i === 0 ? "#ffd23f" : "#ffffff") + '" stroke="#0b1e3a" stroke-width="3"/>' +
+        '<text x="' + (p[0] + 16) + '" y="' + (p[1] + 5) + '" fill="#ffffff" font-size="17" font-weight="700" style="paint-order:stroke" stroke="rgba(6,11,33,.7)" stroke-width="4">' + esc(p[2]) + "</text>";
+    }).join("");
+    return '<svg viewBox="0 0 800 420" role="img" aria-label="Santa flying his route"><defs>' +
+      '<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#060b21"/><stop offset="1" stop-color="#16305e"/></linearGradient></defs>' +
+      '<rect width="800" height="420" fill="url(#sky)"/>' +
+      '<circle cx="120" cy="70" r="2.4" fill="#fff"/><circle cx="650" cy="110" r="2" fill="#fff"/><circle cx="210" cy="310" r="2" fill="#fff"/><circle cx="710" cy="250" r="2.4" fill="#fff"/><circle cx="540" cy="60" r="2" fill="#fff"/><circle cx="90" cy="200" r="2" fill="#fff"/>' +
+      '<ellipse cx="330" cy="185" rx="230" ry="150" fill="rgba(255,255,255,.07)"/><ellipse cx="560" cy="300" rx="200" ry="110" fill="rgba(255,255,255,.05)"/>' +
+      '<path d="' + d + '" fill="none" stroke="#ffd13f" stroke-width="4" stroke-dasharray="10 7" stroke-linecap="round"/>' +
+      '<path id="routePath" d="' + d + '" fill="none" stroke="none"/>' + marks +
+      '<text id="rideMarker" font-size="36" x="0" y="0">🛷</text></svg>';
+  }
+  var cd = "M150,340 L150,240 L330,240 L330,160 L520,160 L560,110";
+  var cpts = [[150, 340, "Workshop · Rovaniemi"], [560, 110, "Keskuskuja 1"]];
+  marks = cpts.map(function (p, i) {
+    return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="10" fill="' + (i === 0 ? "#b45309" : "#b91c1c") + '" stroke="#ffffff" stroke-width="3"/>' +
+      '<text x="' + (p[0] + 16) + '" y="' + (p[1] + 5) + '" fill="#374151" font-size="18" font-weight="700" style="paint-order:stroke" stroke="rgba(255,255,255,.85)" stroke-width="5">' + esc(p[2]) + "</text>";
+  }).join("");
+  function road(x1, y1, x2, y2, w) {
+    return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="#d8d3c3" stroke-width="' + (w + 5) + '"/>' +
+           '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="#ffffff" stroke-width="' + w + '"/>';
+  }
+  return '<svg viewBox="0 0 800 440" role="img" aria-label="Santa driving his route"><rect width="800" height="440" fill="#f2efe4"/>' +
+    '<rect x="30" y="30" width="170" height="110" rx="18" fill="#cfe8c9"/><rect x="580" y="280" width="190" height="130" rx="18" fill="#cfe8c9"/>' +
+    '<rect x="360" y="300" width="150" height="100" rx="14" fill="#e9e4d2"/><rect x="60" y="200" width="120" height="90" rx="14" fill="#e9e4d2"/>' +
+    '<rect x="600" y="40" width="160" height="90" rx="14" fill="#e9e4d2"/>' +
+    '<path d="M0,380 C200,350 420,410 800,340 L800,440 L0,440 Z" fill="#bcd9ea"/>' +
+    road(0, 160, 800, 160, 14) + road(0, 292, 800, 292, 12) + road(150, 0, 150, 440, 15) +
+    road(330, 0, 330, 440, 13) + road(520, 0, 520, 440, 13) + road(680, 0, 680, 440, 11) + road(0, 60, 800, 60, 9) +
+    '<text x="205" y="150" font-size="15" fill="#9a9583" font-weight="700">Joulupukintie</text>' +
+    '<text x="345" y="150" font-size="15" fill="#9a9583" font-weight="700" transform="rotate(-90 345 150)">Keskuskuja</text>' +
+    '<text x="165" y="285" font-size="15" fill="#9a9583" font-weight="700">Tonttukuja</text>' +
+    '<text x="535" y="285" font-size="15" fill="#9a9583" font-weight="700" transform="rotate(-90 535 285)">Porokatu</text>' +
+    '<text x="60" y="52" font-size="15" fill="#9a9583" font-weight="700">Pajutie</text>' +
+    '<path d="' + cd + '" fill="none" stroke="#2563eb" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" opacity=".28"/>' +
+    '<path d="' + cd + '" fill="none" stroke="#1d4ed8" stroke-width="5" stroke-dasharray="1 14" stroke-linecap="round"/>' +
+    '<path id="routePath" d="' + cd + '" fill="none" stroke="none"/>' + marks +
+    '<text id="rideMarker" font-size="34" x="0" y="0">🚗</text></svg>';
+}
+function stopsHTML(route) {
+  return '<div class="stopsLine">' + route.stops.map(function (s, i) {
+    return (i ? '<span style="opacity:.6">→</span>' : "") + '<span class="stop">' + esc(s) + "</span>";
+  }).join("") + "</div>" +
+  '<p style="font-size:13px;font-style:italic;opacity:.8;margin-top:8px">' + esc(route.note) + "</p>";
+}
+
+function doneHTML() {
+  var r = RESULT[resultKey];
+  var out = slimHead();
+  if (resultKey === "rejected") {
+    return out + '<section class="panel wood rise rejectcard"><div style="font-size:46px">🎅</div>' +
+      '<div><span class="stamp">Don\'t mess with the Santa</span></div>' +
+      "<p style='max-width:520px;margin:0 auto;font-size:16px;line-height:1.55'>" + esc(r.rejectionSub) + "</p>" +
+      '<button type="button" class="againbtn" onclick="resetAll()">Try a different letter ✉️</button></section>';
+  }
+  if (resultKey === "heart") {
+    return out + '<section class="panel wood rise rejectcard"><div style="font-size:46px">💌</div>' +
+      "<h2 style='font-size:25px;margin:6px 0 10px'>Santa will work on it</h2>" +
+      "<p style='max-width:540px;margin:0 auto;font-size:16px;line-height:1.6'>Some wishes cannot be wrapped in paper — but Santa has read yours, and he will work on it.</p>" +
+      "<p style='max-width:540px;margin:14px auto 0;font-size:18px;font-weight:700;color:#ffd98a'>“" + esc(r.heartText) + "”</p></section>";
+  }
+  /* 1 · Wishes (words straight from the letter) */
+  out += '<section class="panel wood rise"><h2>💭 Wishes</h2><p class="sub">Straight from the letter, in Santa\'s own words:</p>' +
+    r.wishes.map(function (w) {
+      return '<div class="wishcard"><blockquote>“' + esc(w.quote) + '”</blockquote>' +
+        '<p class="who">— ' + esc(w.from) + ", wishing for <b>" + esc(w.toy) + "</b></p></div>";
+    }).join("") + "</section>";
+  /* 2 · Shopping list (what the elves picked) */
+  out += '<section class="panel wood rise2"><h2>🎁 Shopping list</h2>' +
+    (r.shelf ? '<p class="sub"><span class="badge shelf">🏭 FROM THE WORKSHOP SHELF</span> The toy catalogue is having a little nap, so the elves grabbed these beauties from the shelf.</p>'
+             : '<p class="sub">The elves found these for each wish:</p>') +
+    '<div class="belt"></div>' +
+    r.wishes.map(function (w) {
+      var p = w.product;
+      return '<div class="prod"><div class="thumb">' + p.emoji + "</div><div><b>" + esc(p.title) + "</b>" +
+        '<div class="pickedfor">Picked for: “' + esc(w.toy) + '”</div>' + priceHTML(p) + "</div>" +
+        '<a class="buy" href="#" onclick="return false" style="text-decoration:none">View toy →</a></div>';
+    }).join("") + "</section>";
+  /* 3 · Route (only when an address was found) */
+  if (r.route) {
+    out += '<section class="panel wood rise3"><h2>🗺️ Santa\'s route <span class="badge mode">' + esc(r.route.mode) + "</span></h2>" +
+      '<p class="sub">Base of Operations: Rovaniemi, Finland</p>' +
+      '<div class="mapframe">' + mapSVG(r.route) + "</div>" + stopsHTML(r.route) + "</section>";
+  } else {
+    out += '<section class="panel wood rise3"><h2>🗺️ Santa\'s route</h2>' +
+      '<div class="nomap"><span class="big">🧭</span>' + esc(r.notice) + "</div></section>";
+  }
+  /* 4 · Finale */
+  out += '<section class="panel wood rise4 finale">' + elvesSVG() +
+    "<h2>The elves have started work already!</h2>" +
+    "<p>" + (r.route ? "Toys are being wrapped, the route is plotted, and the reindeer are warming up." : "Toys are being wrapped and the elves are warming up the sleigh.") + " Merry Christmas! 🎄</p></section>";
+  return out;
+}
+
+/* ---- actions ---- */
+function choose(m) {
+  clearProc(); mode = m === "demo" ? mode : m;
+  view = m === "demo" ? "demo" : "compose";
+  if (m === "batch") { batchCount = Math.max(batchCount, 2); }
+  render();
+}
+function setTab(t) { tab = t; render(); }
+function addLetter() {
+  if (batchCount >= CAP) { capMsg = true; render(); return; }
+  batchCount++; render();
+}
+function removeLetter(i) { if (batchCount > 1) batchCount--; render(); }
+function filesChosen(input) {
+  var ul = document.getElementById("fileList");
+  if (!ul || !input.files) return;
+  ul.innerHTML = Array.prototype.map.call(input.files, function (f) {
+    return "<li>📷 " + esc(f.name) + "</li>";
+  }).join("");
+}
+function pickDemo(r) { resultKey = r; startProcessing(); }
+function startProcessing() {
+  clearProc(); view = "processing"; procStep = 0; render();
+  procTimer = setInterval(function () {
+    if (resultKey === "rejected") {
+      if (procStep >= 1) { procStep = 2; render(); clearProc();
+        setTimeout(function () { if (view === "processing") { view = "done"; render(); } }, 900); return; }
+    }
+    procStep++;
+    if (procStep >= STEPS.length) { clearProc(); view = "done"; render(); return; }
+    render();
+  }, 650);
+}
+function resetAll() { clearProc(); view = "landing"; capMsg = false; batchCount = 1; tab = "write"; render(); }
+
+/* ---- ride animation ---- */
+var rafId = null;
+function startRide() {
+  if (rafId) cancelAnimationFrame(rafId);
+  var path = document.getElementById("routePath");
+  var marker = document.getElementById("rideMarker");
+  if (!path || !marker || !path.getTotalLength) return;
+  var len = path.getTotalLength();
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    var end = path.getPointAtLength(len);
+    marker.setAttribute("x", end.x - 14); marker.setAttribute("y", end.y + 10); return;
+  }
+  var t0 = null;
+  function tick(ts) {
+    if (!t0) t0 = ts;
+    var t = ((ts - t0) % 6000) / 6000;
+    var ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+    var p = path.getPointAtLength(ease * len);
+    marker.setAttribute("x", p.x - 14); marker.setAttribute("y", p.y + 10);
+    rafId = requestAnimationFrame(tick);
+  }
+  rafId = requestAnimationFrame(tick);
+}
+
+/* ---- prototype chrome wiring ---- */
+var MOMENTS = [
+  { label: "Landing", go: function () { resetAll(); } },
+  { label: "Writing", go: function () { clearProc(); mode = "single"; tab = "write"; view = "compose"; render(); } },
+  { label: "Batch", go: function () { clearProc(); mode = "batch"; tab = "write"; batchCount = 2; view = "compose"; render(); } },
+  { label: "Demo", go: function () { clearProc(); view = "demo"; render(); } },
+  { label: "Reading", go: function () { resultKey = "sleigh"; view = "processing"; procStep = 2; render(); } },
+  { label: "Sleigh reply", go: function () { clearProc(); resultKey = "sleigh"; view = "done"; render(); } },
+  { label: "Car reply", go: function () { clearProc(); resultKey = "car"; view = "done"; render(); } },
+  { label: "No address", go: function () { clearProc(); resultKey = "noaddress"; view = "done"; render(); } },
+  { label: "From the heart", go: function () { clearProc(); resultKey = "heart"; view = "done"; render(); } },
+  { label: "Not a letter", go: function () { clearProc(); resultKey = "rejected"; view = "done"; render(); } },
+  { label: "Workshop shelf", go: function () { clearProc(); resultKey = "shelf"; view = "done"; render(); } }
+];
+function render() {
+  var html = view === "landing" ? landingHTML()
+    : view === "compose" ? composeHTML()
+    : view === "demo" ? demoHTML()
+    : view === "processing" ? processingHTML()
+    : doneHTML();
+  document.getElementById("app").innerHTML = html + privacyHTML();
+  document.getElementById("readout").textContent =
+    "view: " + view + (view === "done" || view === "processing" ? " · result: " + resultKey : "");
+  var btns = document.querySelectorAll("#momentBtns button");
+  btns.forEach(function (b, i) {
+    var on = (i === 0 && view === "landing") || (i === 1 && view === "compose" && mode === "single") ||
+      (i === 2 && view === "compose" && mode === "batch") || (i === 3 && view === "demo") ||
+      (i === 4 && view === "processing") ||
+      (i >= 5 && view === "done" && MOMENTS[i].label.toLowerCase() === RESULT[resultKey].label.toLowerCase());
+    b.classList.toggle("on", !!on);
+  });
+  startRide();
+}
+(function init() {
+  var holder = document.getElementById("momentBtns");
+  MOMENTS.forEach(function (m) {
+    var b = document.createElement("button");
+    b.textContent = m.label;
+    b.addEventListener("click", m.go);
+    holder.appendChild(b);
+  });
+  render();
+})();
+</script>
+</body>
+</html>
