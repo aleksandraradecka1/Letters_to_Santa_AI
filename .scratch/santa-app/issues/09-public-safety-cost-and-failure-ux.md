@@ -64,6 +64,8 @@ Warning-only, and prominent *at the point of entry* rather than as a page focal 
 
 > "Please don't include real names, addresses, school details, phone numbers, or other personal information. Santa's demo works fine with pretend details — and anything you type or upload may be sent to external AI and product-search services to work its magic."
 
+A second small notice, also next to the Letter input controls, states that Channel 3 enables a commission from the items bought using the provided links; the app creator did not configure any commission on their side.
+
 ### 7. Offline-demo guarantee
 
 Absolute and by construction: a Demo run reads committed artifacts only, makes **zero live API calls**, and works even if every secret is missing and every provider is down. If a Demo Letter's artifact is missing or corrupt, that one demo shows exactly "This demo letter is unavailable right now — please try another" and **never silently substitutes a live call**. Symmetrically, a failed or paused Live run may *suggest* a Demo Letter but never auto-runs one in place of the Visitor's Letter.
@@ -84,7 +86,7 @@ Absolute and by construction: a Demo run reads committed artifacts only, makes *
 
 ### 9. Logging rules
 
-Standard-library logging to **stdout only** (no log files, no persistence; Cloud's stdout retention is the platform's, and no stronger promise is made to Visitors). Every module logs through its module-level logger; expected failures log at warning with sanitized codes, unexpected internal errors with `logger.exception` — but user content must never reach either. Allowed event fields are operational metadata only: event/stage names, outcome and error codes, provider HTTP status, counts, character/byte sizes, formats, latency, cache hit/miss, LLM tier, token counts, USD costs, budget and breaker decisions, fallback kind, and Demo Letter catalog IDs. **Forbidden**: Letter text or images, Toy or Address strings, ProductSearch queries, secrets, and exception *messages* of expected failures — Pydantic validation errors embed input values, so validation failures are logged as codes only, never via `logger.exception`. The accepted consequence: a bad live extraction cannot be reconstructed from logs, only from the Visitor's own report or a Demo Letter.
+Standard-library logging to **stdout only** (no log files, no persistence; Cloud's stdout retention is the platform's, and no stronger promise is made to Visitors). Every module logs through its module-level logger; expected failures log at warning with sanitized codes, unexpected internal errors with `logger.exception` — but user content must never reach either. Allowed event fields are operational metadata only: event/stage names, outcome and error codes, provider HTTP status, counts, character/byte sizes, formats, latency, cache hit/miss, LLM tier, token counts, USD costs, budget and breaker decisions, fallback kind, and Demo Letter catalog IDs. **Forbidden**: Letter text or images, ProductSearch queries, secrets, and exception *messages* of expected failures — Pydantic validation errors embed input values, so validation failures are logged as codes only, never via `logger.exception`. **Allowed simple info**: child name, address, wishes, and toys may be logged. The accepted consequence: a bad live extraction cannot be reconstructed from logs, only from the Visitor's own report or a Demo Letter.
 
 ### 10. Configuration and boundaries
 

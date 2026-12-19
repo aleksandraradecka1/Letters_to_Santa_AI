@@ -39,7 +39,8 @@ from pydantic import BaseModel, Field
 class SantaLetter(BaseModel):
     toys: list[str] = Field(description="List of toys requested")
     address: str | None = Field(description="Sender's mailing address")
-    is_valid_letter: bool = Field(description="True if this is a real letter to Santa")
+    child_name: str | None = Field(description="Child's name as extracted by the LLM; defaults to 'Santa's Fun' when the letter provides none")
+    is_valid_letter: bool = Field(description="True if the entire letter is a letter to Santa, decided by the LLM from the whole letter")
 
 model = ChatOpenAI(
     model="openai/gpt-6-luna",

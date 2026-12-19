@@ -42,7 +42,7 @@ The application chooses one mode per route based on the farthest geocoded stop f
 ## 5. Precomputation (Demo Mode)
 
 To ensure a zero-API experience for the demo:
-- Coordinates for the 10 demo letters are pre-cached and committed to the repository.
+- Coordinates for the demo letters are pre-cached and committed to the repository.
 - Optimized stop order and route geometries (GeoJSON) for the demo letters are precomputed and committed.
 - Live API calls are triggered only when a user uploads a new, custom letter.
 

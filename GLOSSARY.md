@@ -11,7 +11,7 @@ A postal delivery address extracted from a **Letter**.
 _Avoid_: Location
 
 **Demo Letter**:
-One of the 10 authored example letters, runnable end-to-end with zero live API calls.
+One of the authored example letters, runnable end-to-end with zero live API calls.
 
 **Letter**:
 A child's message to Santa, entered as text or as an image; it may name several **Toy**s and carry one **Address**.
@@ -20,6 +20,16 @@ _Avoid_: Message, note
 **Toy**:
 A children's gift item named in a **Letter**.
 _Avoid_: Present, gift
+
+### Demos
+
+**Artifact**:
+A committed file or set of files (a letter source, an extraction snapshot, the product snapshot with cached product images, geocodes, or route geometry) that a **Demo run** reads.
+_Avoid_: Cache
+
+**Demo run**:
+A run of a **Demo Letter** that reads only the committed **Artifact**s and makes zero live API calls.
+_Avoid_: Offline run
 
 ### Products
 
@@ -84,6 +94,10 @@ _Avoid_: Visit
 An anonymous person using the public app.
 _Avoid_: User, child, customer
 
+**Child name**:
+The name of the child whose **Letter** was processed, extracted by the LLM and defaulting to "Santa's Fun" when the letter provides no name.
+_Avoid_: Child, kid, recipient
+
 ## Runtime
 
 ### Service layer
@@ -91,3 +105,9 @@ _Avoid_: User, child, customer
 **Service layer**:
 The in-process Python layer that runs the letter-processing pipeline, independent of the Streamlit UI.
 _Avoid_: HTTP service
+
+### Map rendering
+
+**Background map**:
+The interactive map background shown with any route, drawn from live OpenStreetMap tiles via streamlit-folium; the only exception to the zero-live-API **Demo run** guarantee.
+_Avoid_: Basemap

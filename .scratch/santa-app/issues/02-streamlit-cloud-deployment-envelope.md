@@ -156,7 +156,7 @@ Keyed to tickets 06, 07, and 12:
 
 | Need | Required treatment | Reason |
 |---|---|---|
-| 10 demo letters | Commit as JSON/Markdown in the repo; load through `st.cache_data` | Zero live API on the demo path; survives restarts |
+| Demo letters | Commit as JSON/Markdown in the repo; load through `st.cache_data` | Zero live API on the demo path; survives restarts |
 | Letter metadata / catalog | Static file or Python literal | No database on Community Cloud |
 | Address → coordinates | Precompute for the demo addresses; store in the catalog | Nominatim 1 req/s, caching required, shared IP |
 | Route geometry | Precompute GeoJSON per demo address | osmnx/Overpass too heavy and policy-bound at runtime |

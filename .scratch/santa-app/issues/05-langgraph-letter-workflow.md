@@ -14,6 +14,7 @@ The LangGraph state uses a Pydantic model `LetterState` with the following field
 - `is_letter_to_santa: bool` — whether the input is identified as a letter to Santa Claus written by a child
 - `toys: list[ToyExtraction]` — extracted toy descriptions
 - `address: str | None` — extracted delivery address (optional)
+- `child_name: str` — the child's name, extracted by the LLM and defaulted to "Santa's Fun" when the letter provides no name
 - `rejection_message: str | None` — message when the letter is rejected (emotional wish without physical objects)
 - `product_matches: list[ProductMatch]` — found products for extracted toys
 - `geocoded_address: GeoCoord | None` — resolved coordinates for the address
@@ -27,7 +28,7 @@ The LangGraph state uses a Pydantic model `LetterState` with the following field
 **Logic**:
 1. Extract toy mentions and address from the letter using multimodal AI (vision + text).
 2. If no toys are extracted:
-   - Check if the letter is explicitly to Santa Claus (e.g., starts with "Dear Santa" or similar).
+   - Decide whether the letter is a letter to Santa Claus using the LLM, based on the entire letter.
    - If it IS a letter to Santa but contains **no physical toy requests** (only emotional wishes like "I wish my parents were better"):
      - Set `is_letter_to_santa=True`, `rejection_message="Good luck! Santa Claus will know where you are, no worries, he will use his magic."`
    - If it is NOT a letter to Santa, or contains neither toys nor Santa greeting:
@@ -64,6 +65,7 @@ class LetterState(BaseModel):
     is_letter_to_santa: bool = Field(default=False, description="Whether the input is a letter to Santa")
     toys: list[ToyExtraction] = Field(default_factory=list, description="Extracted toy requests")
     address: Optional[str] = Field(default=None, description="Extracted delivery address")
+    child_name: str = Field(default="Santa's Fun", description="The child's name; extracted by the LLM and defaulted when the letter provides none")
     rejection_message: Optional[str] = Field(default=None, description="Message for emotional wishes without toys")
     product_matches: list[dict] = Field(default_factory=list, description="Product matches for extracted toys")
     geocoded_address: Optional[GeoCoord] = Field(default=None, description="Resolved coordinates")

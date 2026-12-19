@@ -62,6 +62,7 @@ What exactly does the Channel3 developer API expose for turning a free-text toy 
 | Rate limits (default plan) | 10/s for search, 10,000/day |
 | 429 | documented with `Retry-After: 5`; no rate-limit response headers observed |
 | Required disclosure | show "We may earn a commission when you buy through links on this page." near links |
+| Language support | `config.language` accepts 13 values (en, de, fr, it, es, nl, sv, fi, pt, cs, el, ro, pl); default en; Polish queries work best-effort and a pl locale must not be forced |
 | No logo / as-of price requirement | documented; buy links work without payout verification |
 | Query privacy | do not send raw letters as queries (terms: queries may be shown to merchants and may be used for training) |
 
