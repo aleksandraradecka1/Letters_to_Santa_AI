@@ -374,13 +374,6 @@ UI:
     .stApp [data-testid="stFileUploader"] button * {
       color: #3a2c1a !important;
     }
-    .stApp .stButton > button:hover, .stApp .stDownloadButton > button:hover,
-    .stApp .stLinkButton > a:hover,
-    .stApp [data-testid="stBaseButton-secondary"]:hover,
-    .stApp [data-testid="stBaseLinkButton-secondary"]:hover,
-    .stApp [data-testid="stFileUploader"] button:hover {
-      background: #e8bd63 !important;
-    }
     .stApp textarea, .stApp input {
       color: #2a2118 !important;
       background-color: #fffdf7 !important;
