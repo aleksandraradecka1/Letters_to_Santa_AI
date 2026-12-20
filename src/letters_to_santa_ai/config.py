@@ -48,6 +48,9 @@ class SafetyConfig:
     max_image_bytes: int
     max_image_pixels: int
     max_image_side: int
+    image_formats: dict[str, str]
+    image_jpeg_quality: int
+    image_webp_quality: int
     llm_timeout_seconds: float
     channel3_timeout_seconds: float
     nominatim_timeout_seconds: float
@@ -139,6 +142,16 @@ class LoggingConfig:
 
 
 @dataclass(frozen=True)
+class MessagesConfig:
+    """Hold the visitor-facing notices about letter input rules."""
+
+    letter_too_long: str
+    image_rejected: str
+    image_reasons: dict[str, str]
+    too_many_images: str
+
+
+@dataclass(frozen=True)
 class AppConfig:
     """Hold the complete typed application configuration."""
 
@@ -146,6 +159,7 @@ class AppConfig:
     safety: SafetyConfig
     paths: PathsConfig
     services: ServicesConfig
+    messages: MessagesConfig
     logging: LoggingConfig
 
 
@@ -159,7 +173,7 @@ class ConfigLoader:
         root = self._expect_mapping(raw_config, "config")
         self._check_keys(
             root,
-            ("MODEL", "SAFETY", "PATHS", "SERVICES", "LOGGING"),
+            ("MODEL", "SAFETY", "PATHS", "SERVICES", "MESSAGES", "LOGGING"),
             "config",
         )
         model = self._parse_model(
@@ -175,6 +189,9 @@ class ConfigLoader:
         services = self._parse_services(
             self._expect_mapping(root["SERVICES"], "SERVICES")
         )
+        messages = self._parse_messages(
+            self._expect_mapping(root["MESSAGES"], "MESSAGES")
+        )
         logging_config = self._parse_logging(
             self._expect_mapping(root["LOGGING"], "LOGGING")
         )
@@ -188,6 +205,7 @@ class ConfigLoader:
             safety=safety,
             paths=paths,
             services=services,
+            messages=messages,
             logging=logging_config,
         )
 
@@ -261,6 +279,9 @@ class ConfigLoader:
                 "max_image_bytes",
                 "max_image_pixels",
                 "max_image_side",
+                "image_formats",
+                "image_jpeg_quality",
+                "image_webp_quality",
                 "llm_timeout_seconds",
                 "channel3_timeout_seconds",
                 "nominatim_timeout_seconds",
@@ -311,6 +332,17 @@ class ConfigLoader:
         )
         if any(value <= 0 for value in tier_worst_case):
             raise ConfigError("SAFETY.tier_worst_case_usd must be positive")
+        image_formats_section = self._expect_mapping(
+            section["image_formats"], "SAFETY.image_formats"
+        )
+        if not image_formats_section:
+            raise ConfigError("SAFETY.image_formats must not be empty")
+        image_formats = {
+            key: self._expect_non_empty_str(
+                value, f"SAFETY.image_formats.{key}"
+            )
+            for key, value in image_formats_section.items()
+        }
         return SafetyConfig(
             max_letters_per_submission=self._expect_positive_int(
                 section["max_letters_per_submission"],
@@ -335,6 +367,13 @@ class ConfigLoader:
             ),
             max_image_side=self._expect_positive_int(
                 section["max_image_side"], "SAFETY.max_image_side"
+            ),
+            image_formats=image_formats,
+            image_jpeg_quality=self._expect_quality(
+                section["image_jpeg_quality"], "SAFETY.image_jpeg_quality"
+            ),
+            image_webp_quality=self._expect_quality(
+                section["image_webp_quality"], "SAFETY.image_webp_quality"
             ),
             llm_timeout_seconds=self._expect_positive_number(
                 section["llm_timeout_seconds"], "SAFETY.llm_timeout_seconds"
@@ -504,6 +543,58 @@ class ConfigLoader:
             ),
         )
 
+    def _parse_messages(self, section: dict[str, object]) -> MessagesConfig:
+        """Validate and build the MESSAGES section."""
+        self._check_keys(
+            section,
+            (
+                "letter_too_long",
+                "image_rejected",
+                "image_reasons",
+                "too_many_images",
+            ),
+            "MESSAGES",
+        )
+        reasons_section = self._expect_mapping(
+            section["image_reasons"], "MESSAGES.image_reasons"
+        )
+        self._check_keys(
+            reasons_section,
+            (
+                "unsupported_format",
+                "file_too_large",
+                "image_too_large",
+                "unreadable",
+            ),
+            "MESSAGES.image_reasons",
+        )
+        image_reasons = {
+            key: self._expect_non_empty_str(
+                value, f"MESSAGES.image_reasons.{key}"
+            )
+            for key, value in reasons_section.items()
+        }
+        letter_too_long = self._expect_non_empty_str(
+            section["letter_too_long"], "MESSAGES.letter_too_long"
+        )
+        image_rejected = self._expect_non_empty_str(
+            section["image_rejected"], "MESSAGES.image_rejected"
+        )
+        self._expect_placeholder(
+            letter_too_long, "max_characters", "MESSAGES.letter_too_long"
+        )
+        self._expect_placeholder(
+            image_rejected, "reason", "MESSAGES.image_rejected"
+        )
+        return MessagesConfig(
+            letter_too_long=letter_too_long,
+            image_rejected=image_rejected,
+            image_reasons=image_reasons,
+            too_many_images=self._expect_non_empty_str(
+                section["too_many_images"], "MESSAGES.too_many_images"
+            ),
+        )
+
     def _parse_logging(self, section: dict[str, object]) -> LoggingConfig:
         """Validate and build the LOGGING section."""
         self._check_keys(section, ("level", "format"), "LOGGING")
@@ -595,6 +686,26 @@ class ConfigLoader:
         ):
             raise ConfigError(f"{context} must be a positive number")
         return float(value)
+
+    def _expect_quality(self, value: object, context: str) -> int:
+        """Require an image quality integer between one and one hundred."""
+        if (
+            isinstance(value, bool)
+            or not isinstance(value, int)
+            or not 1 <= value <= 100
+        ):
+            raise ConfigError(f"{context} must be an integer between 1 and 100")
+        return value
+
+    def _expect_placeholder(
+        self, template: str, placeholder: str, context: str
+    ) -> None:
+        """Require a named placeholder inside a message template."""
+        marker = "{" + placeholder + "}"
+        if marker not in template:
+            raise ConfigError(
+                f"{context} must contain the {placeholder} placeholder"
+            )
 
     def _expect_number_tuple(
         self, value: object, context: str

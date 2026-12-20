@@ -11,6 +11,7 @@ from letters_to_santa_ai.schemas import (
     Channel3SearchResponse,
     ExtractionResult,
     GeoCoord,
+    LetterImage,
     LetterState,
     Offer,
     Price,
@@ -70,6 +71,7 @@ def test_letter_state_defaults_follow_spec() -> None:
     """Apply the specified defaults to a new letter state."""
     state = LetterState(raw_input="Dear Santa")
     assert state.raw_input == "Dear Santa"
+    assert state.image is None
     assert state.is_letter_to_santa is False
     assert state.toys == []
     assert state.address is None
@@ -111,6 +113,42 @@ def test_letter_state_rejects_invalid_field_types() -> None:
         LetterState(raw_input="Dear Santa", toys=["teddy bear"])
     with pytest.raises(ValidationError):
         LetterState()
+
+
+def test_letter_image_holds_processed_bytes_and_dimensions() -> None:
+    """Keep processed image bytes, media type, format, and dimensions."""
+    image = LetterImage(
+        data=b"\x89PNG",
+        media_type="image/png",
+        format="PNG",
+        width=1200,
+        height=800,
+    )
+    assert image.data == b"\x89PNG"
+    assert image.media_type == "image/png"
+    assert image.format == "PNG"
+    assert image.width == 1200
+    assert image.height == 800
+
+
+def test_letter_image_rejects_unknown_format_and_text_bytes() -> None:
+    """Reject formats outside the accepted set and non-byte image data."""
+    with pytest.raises(ValidationError):
+        LetterImage(
+            data=b"\x89PNG",
+            media_type="image/gif",
+            format="GIF",
+            width=10,
+            height=10,
+        )
+    with pytest.raises(ValidationError):
+        LetterImage(
+            data="not bytes",
+            media_type="image/png",
+            format="PNG",
+            width=10,
+            height=10,
+        )
 
 
 def test_extraction_result_validates_structured_extraction_fixture() -> None:

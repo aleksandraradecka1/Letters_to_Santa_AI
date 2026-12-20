@@ -4,7 +4,14 @@
 
 **Blocked by:** 01, 02
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] unit tests for each rule, including an over-pixel image rejected from the header before decoding
-- [ ] image pipeline tests for downscale, re-encode, and EXIF strip
+- [x] unit tests for each rule, including an over-pixel image rejected from the header before decoding
+- [x] image pipeline tests for downscale, re-encode, and EXIF strip
+
+## Comments
+
+- Implemented as `InputPreflight.prepare(LetterDraft) -> LetterState` in `workflow/preflight.py`, with the image pipeline in `workflow/image_preflight.py`. A rejection sets `rejection_message` on the letter state before any external call; the service layer skips rejected letters.
+- The processed image is carried on `LetterState.image` (`LetterImage`: bytes, media type, format, dimensions) so the multimodal extract node stays a pure function over the typed state.
+- Visitor-facing notices live in a new top-level `MESSAGES` config section; image formats, media types, and re-encode quality live under `SAFETY`. The text-cap notice wording is authored here because the spec fixes only the image-rejection string.
+- Re-encoding keeps the source format (PNG stays PNG, JPEG stays JPEG, WebP stays WebP), applies EXIF orientation, clears all image metadata, and converts modes the target format cannot encode.

@@ -41,6 +41,13 @@ def test_loads_repository_config() -> None:
     assert config.safety.max_image_bytes == 10000000
     assert config.safety.max_image_pixels == 25000000
     assert config.safety.max_image_side == 1568
+    assert config.safety.image_formats == {
+        "PNG": "image/png",
+        "JPEG": "image/jpeg",
+        "WEBP": "image/webp",
+    }
+    assert config.safety.image_jpeg_quality == 85
+    assert config.safety.image_webp_quality == 85
     assert config.safety.llm_timeout_seconds == 60.0
     assert config.safety.channel3_timeout_seconds == 15.0
     assert config.safety.nominatim_timeout_seconds == 10.0
@@ -65,6 +72,22 @@ def test_loads_repository_config() -> None:
     assert config.services.map.tile_provider == "OpenStreetMap"
     assert config.services.secrets.openrouter_api_key == "OPENROUTER_API_KEY"
     assert config.services.secrets.channel3_token == "CHANNEL3_TOKEN"
+    assert config.messages.letter_too_long == (
+        "This letter is too long — please shorten it to {max_characters} "
+        "characters or fewer."
+    )
+    assert config.messages.image_rejected == (
+        "This image couldn't be used: {reason}. Please upload one PNG, JPEG, "
+        "or WebP image up to 10 MB and 25 megapixels — a regular phone photo "
+        "works fine."
+    )
+    assert config.messages.image_reasons == {
+        "unsupported_format": "unsupported format",
+        "file_too_large": "file too large",
+        "image_too_large": "image too large",
+        "unreadable": "couldn't be read",
+    }
+    assert config.messages.too_many_images
     assert config.logging.level == "INFO"
     assert config.logging.format
 
@@ -141,3 +164,23 @@ def test_malformed_yaml_fails_loudly(tmp_path: Path) -> None:
     target.write_text("MODEL: [unclosed", encoding="utf-8")
     with pytest.raises(ConfigError):
         ConfigLoader().load(target)
+
+
+def test_message_without_placeholder_fails_loudly(tmp_path: Path) -> None:
+    """Raise a config error when a message template loses its placeholder."""
+    def drop_placeholder(data: dict[str, object]) -> None:
+        """Remove the character limit placeholder from the notice."""
+        data["MESSAGES"]["letter_too_long"] = "This letter is too long."
+
+    with pytest.raises(ConfigError):
+        ConfigLoader().load(_write_mutated_config(tmp_path, drop_placeholder))
+
+
+def test_invalid_image_quality_fails_loudly(tmp_path: Path) -> None:
+    """Raise a config error when an image quality leaves the allowed range."""
+    def invalidate_quality(data: dict[str, object]) -> None:
+        """Set an out-of-range JPEG quality."""
+        data["SAFETY"]["image_jpeg_quality"] = 500
+
+    with pytest.raises(ConfigError):
+        ConfigLoader().load(_write_mutated_config(tmp_path, invalidate_quality))

@@ -13,6 +13,7 @@ Channel3BuyUrl = Annotated[
 ]
 OfferAvailability = Literal["InStock", "OutOfStock"]
 OfferCondition = Literal["new", "used"]
+LetterImageFormat = Literal["PNG", "JPEG", "WEBP"]
 ProductGender = Literal["male", "female"]
 ProductAge = Literal["newborn", "infant", "toddler", "kids", "adult"]
 ImageShotType = Literal[
@@ -49,6 +50,16 @@ class GeoCoord(DomainModel):
 
     latitude: float
     longitude: float
+
+
+class LetterImage(DomainModel):
+    """Represent a validated letter image ready for extraction."""
+
+    data: bytes
+    media_type: str
+    format: LetterImageFormat
+    width: int
+    height: int
 
 
 class Price(DomainModel):
@@ -236,6 +247,7 @@ class LetterState(DomainModel):
     """Represent the workflow state of one letter."""
 
     raw_input: str
+    image: LetterImage | None = None
     is_letter_to_santa: bool = False
     toys: list[ToyExtraction] = Field(default_factory=list)
     address: str | None = None
