@@ -53,6 +53,8 @@ Base of Operations search box:
 
 ## Comments
 
+Implemented in `3519bae`, with a follow-up in `585ec06`.
+
 - **2026-12-20** — Implemented. `RouteView` now carries `is_car`, `base_point`,
   `stop_points`, `paths`, `tiles_url`, `attribution` and `map_unavailable`;
   `UiPresenter.result_view(result, base_name=None)` fills them from the route

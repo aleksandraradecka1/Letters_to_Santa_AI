@@ -8,3 +8,7 @@
 
 - [x] each model validates the spec field types and defaults
 - [x] contract tests with recorded fixtures pin the external-service payloads
+
+## Comments
+
+Implemented in `731c0bd`, with review fixes in `361063c`. The Pydantic schema set lives in `src/letters_to_santa_ai/schemas.py`. Covered by `tests/test_schemas.py` and the fixture contract tests under `tests/`.

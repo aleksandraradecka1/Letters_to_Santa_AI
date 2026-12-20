@@ -11,6 +11,8 @@
 
 ## Comments
 
+Implemented in `0e619d6`, with review fixes in `4643d9e`.
+
 - Implemented as `InputPreflight.prepare(LetterDraft) -> LetterState` in `workflow/preflight.py`, with the image pipeline in `workflow/image_preflight.py` and `LetterDraft` in `schemas.py`. A rejection sets `rejection_message` on the state of that single Letter before any external call; callers skip Letters whose state carries a rejection message and keep processing the others.
 - The processed image is carried on `LetterState.image` (`LetterImage`: bytes, media type, format, dimensions) so the multimodal extract node stays a pure function over the typed state.
 - Visitor-facing notices live in a new top-level `NOTICES` config section; image formats, media types, the per-Letter image limit, and re-encode quality live under `SAFETY`. The text-cap and too-many-images wording is authored here because the spec fixes only the image-rejection string.
