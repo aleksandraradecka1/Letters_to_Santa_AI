@@ -11,7 +11,7 @@ A postal delivery address extracted from a **Letter**, copied as the child wrote
 _Avoid_: Location
 
 **Geocoding address**:
-The same **Address** rewritten for a map search as street, city, any postal code or region, and country, or just the city and country when no street is named; kept apart from the verbatim **Address** so the **Letter** still highlights the words the child wrote.
+The same **Address** rewritten for a map search in a fixed pattern of the street name, the building number, the city and the country, with any apartment, unit or floor details left out, or just the city and country when no street is named; kept apart from the verbatim **Address** so the **Letter** still highlights the words the child wrote.
 _Avoid_: Normalized address, formatted address
 
 **Demo Letter**:

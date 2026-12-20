@@ -16,6 +16,7 @@ LIVE_ENV = "LETTERS_TO_SANTA_LIVE_TESTS"
 SAMPLE_LETTER = "Dear Santa, my name is Joonas. I would love a red fire truck."
 SAMPLE_TOY = "a red fire truck"
 SAMPLE_ADDRESS = "Rovaniemi, Finland"
+SAMPLE_MAP_SEARCH_ADDRESS = "Sarmacka, 5, Warsaw, Poland"
 
 pytestmark = pytest.mark.skipif(
     os.environ.get(LIVE_ENV) != "1",
@@ -58,6 +59,13 @@ def test_nominatim_geocodes_a_real_address() -> None:
     """Resolve a real address through the live Nominatim service."""
     config = _config()
     coordinate = GeocodingClient.from_config(config).geocode(SAMPLE_ADDRESS)
+    assert coordinate is not None
+
+
+def test_nominatim_geocodes_the_map_search_pattern() -> None:
+    """Resolve the fixed map-search pattern through the live Nominatim service."""
+    config = _config()
+    coordinate = GeocodingClient.from_config(config).geocode(SAMPLE_MAP_SEARCH_ADDRESS)
     assert coordinate is not None
 
 

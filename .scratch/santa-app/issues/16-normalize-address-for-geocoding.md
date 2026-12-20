@@ -23,7 +23,9 @@ without losing the highlight of the address inside the letter.
 - The model returns a second field, `geocoding_address`, ordered as
   `street, city, [postal code or region,] country`, or `city, country` when the
   letter names no street. The street name and number stay in the order the
-  letter writes them (`Koskikatu 20` or `12 Oak Lane`).
+  letter writes them (`Koskikatu 20` or `12 Oak Lane`). Superseded by the
+  follow-up in the Answer below: one fixed pattern,
+  `street name, building number, city, country`.
 - Geocoding geocodes `geocoding_address`, falling back to the verbatim
   `address` when the model leaves it null.
 - The letter card keeps highlighting the verbatim `address`; stop labels keep
@@ -104,3 +106,21 @@ Verified with `uv run pytest` (368 passed, 4 skipped).
 Beyond the plan's list, the demo builder's geocode guard (`demo_builder.py`)
 also switched to the geocodable address so its recorded keys stay aligned with
 the geocode node.
+
+### Follow-up: the map-search form must actually resolve
+
+A live letter whose address was written as prose ("Sarmacka street number 5
+appartment 10 in Warsaw (Poland)") still failed to geocode. Reproduced against
+the real model and Nominatim: the model filled `geocoding_address`, but copied
+the letter's own prose with the country glued on, and Nominatim matches nothing
+for that string. The prompt wording, "as the letter writes them", was the cause.
+
+The prompt now asks for one fixed pattern, `street name, building number, city,
+country`, and tells the model to leave out any apartment, unit, suite or floor
+number and wording such as "street number". This supersedes the pattern in the
+goals above: the postal code and region are dropped in favour of the four fixed
+parts, and the street name and building number are separated by a comma. The
+reported letter now yields `Sarmacka, 5, Warsaw, Poland` and resolves to
+52.1656429, 21.076722, and each of the five committed demo addresses resolves in
+the pattern too. `tests/test_live_connections.py` pins the pattern form as a
+live contract.

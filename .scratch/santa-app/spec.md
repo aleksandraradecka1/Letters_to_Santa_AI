@@ -71,7 +71,7 @@ Top-level `config.yaml` is a YAML mapping organized into capitalized top-level s
 - `Offer`: `url` (the buy link, hosted on buy.trychannel3.com), `domain`, `price` (a `Price`), `availability` (InStock | OutOfStock), `condition` (new | used | null), `max_commission_rate`, `shipping_policy`, and `return_policy`.
 - `Price`: `price` (float), `compare_at_price` (float), and `currency` (ISO-4217 code).
 - `Channel3SearchResponse`: `products` (list of `ProductMatch`) and `next_page_token` (str | None).
-- `ExtractionResult` (the OpenRouter structured output for one Letter): `is_letter_to_santa` (bool), `child_name` (str), `toys` (list of `ToyExtraction`), `address` (str | None), and `geocoding_address` (str | None, the same address rewritten for a map search).
+- `ExtractionResult` (the OpenRouter structured output for one Letter): `is_letter_to_santa` (bool), `child_name` (str), `toys` (list of `ToyExtraction`), `address` (str | None), and `geocoding_address` (str | None, the same address rewritten for a map search in the fixed pattern street name, building number, city, country, with apartment and other unit details left out).
 
 ### LangGraph workflow
 
