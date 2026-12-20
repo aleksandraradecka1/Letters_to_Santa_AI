@@ -2,6 +2,8 @@
 
 Type: task
 Status: resolved
+Blocked by: none
+Assignee: none
 
 ## What to build
 
@@ -85,3 +87,20 @@ pull city and country out of prose; that is what the model is for.
 - Whether `geocoding_address` keeps a default so older snapshots still parse
   (decided: yes, default `None`, with the verbatim-address fallback).
 - Which unit tests to extend for the extract mapping and the geocode fallback.
+
+## Answer
+
+Implemented as planned. `ExtractionResult` and `LetterState` carry
+`geocoding_address` beside the verbatim `address`, and both expose
+`geocodable_address` (`geocoding_address or address`) as the single rule for
+what reaches the geocoder. `MODEL.system_prompt` asks the model for the
+map-search form, `workflow/extract.py` maps it into the state, and
+`workflow/geocode_addresses.py` geocodes it with the verbatim address as
+fallback. The demo stop count and the demo builder use the same rule, the
+recorded fixture and all 11 demo extraction snapshots gained the new field
+(equal to their address, or null), and `GLOSSARY.md` and `spec.md` document it.
+Verified with `uv run pytest` (368 passed, 4 skipped).
+
+Beyond the plan's list, the demo builder's geocode guard (`demo_builder.py`)
+also switched to the geocodable address so its recorded keys stay aligned with
+the geocode node.

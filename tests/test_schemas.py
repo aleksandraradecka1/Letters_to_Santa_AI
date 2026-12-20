@@ -185,6 +185,29 @@ def test_extraction_result_defaults_a_missing_geocoding_address() -> None:
     assert result.geocoding_address is None
 
 
+def test_extraction_result_prefers_the_geocoding_address() -> None:
+    """Hand the geocoder the map-search address when the model returns one."""
+    result = ExtractionResult(
+        is_letter_to_santa=True,
+        child_name="Joonas",
+        toys=[],
+        address="I live at Rovakatu 1 in Rovaniemi, Finland",
+        geocoding_address="Rovakatu 1, Rovaniemi, Finland",
+    )
+    assert result.geocodable_address == "Rovakatu 1, Rovaniemi, Finland"
+
+
+def test_extraction_result_falls_back_to_the_verbatim_address() -> None:
+    """Hand the geocoder the verbatim address when the model omits the new field."""
+    result = ExtractionResult(
+        is_letter_to_santa=True,
+        child_name="Joonas",
+        toys=[],
+        address="Kluuvisi, Rovaniemi, Finland",
+    )
+    assert result.geocodable_address == "Kluuvisi, Rovaniemi, Finland"
+
+
 def test_extraction_result_rejects_invalid_field_types() -> None:
     """Reject invalid extraction field types and missing fields."""
     with pytest.raises(ValidationError):

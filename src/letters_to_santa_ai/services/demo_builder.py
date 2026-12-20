@@ -237,9 +237,7 @@ class DemoArtifactBuilder:
         geocoder: RecordingGeocoder,
     ) -> None:
         """Write the geocodes when at least one letter has a geocodable address."""
-        if not any(
-            letter.geocoding_address or letter.address for letter in result.letters
-        ):
+        if not any(letter.geocodable_address for letter in result.letters):
             return
         payload = {
             address: coordinate.model_dump(mode="json")

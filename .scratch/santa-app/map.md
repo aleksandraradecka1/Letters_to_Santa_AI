@@ -45,6 +45,7 @@ A decision-complete, build-ready spec for a public Streamlit app where a child's
 - Verification decided (ticket 10): unit seams (graph nodes as pure functions over the typed state; external adapters as injected thin adapter classes), contract tests with recorded fixtures, deterministic demo snapshot tests, privacy checks, a final-stage test with real external connections, and a deployment smoke checklist including the offline Try path (zero live API calls) and the zero-address path (no map, no route). See [10](issues/10-verification-and-acceptance.md).
 
 - Build-ready spec assembled: `.scratch/santa-app/spec.md` now covers architecture and module boundaries, config layout, schemas, workflow, adapters and fallbacks, UI microcopy, demo artifacts, safety/cost guardrails, acceptance criteria, and deployment steps; the previously open fog items (branding/copy, animation, accessibility, observability, unsupported formats, shareable route links/session replay) are decided there. See [11](issues/11-assemble-build-ready-spec.md).
+- Extraction geocoding address decided: the model returns a second field `geocoding_address`, the delivery address rewritten for a map search (`street, city, [postal code or region,] country`, or `city, country` when no street is named), while the verbatim `address` keeps powering the letter card highlight and the route stop labels; geocoding prefers `geocoding_address` and falls back to `address`. See [16](issues/16-normalize-address-for-geocoding.md).
 
 ## Not yet specified
 

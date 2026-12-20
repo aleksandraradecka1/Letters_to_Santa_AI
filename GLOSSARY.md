@@ -78,7 +78,7 @@ Resolving a **Geocoding address** into map coordinates.
 _Avoid_: Lookup
 
 **Route**:
-The Santa delivery route from the **Base of Operations** to each geocoded **Address** in travel-optimized order, computed and mapped only when at least one address is found.
+The Santa delivery route from the **Base of Operations** to each geocoded **Geocoding address** in travel-optimized order, computed and mapped only when at least one address is found.
 _Avoid_: Path, trajectory
 
 **Sleigh Mode**:

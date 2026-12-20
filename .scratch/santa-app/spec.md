@@ -140,7 +140,7 @@ Resolved conflict decisions:
   - `extraction/NN.json`: one extraction snapshot per letter.
   - `products.json`: the product snapshot for the demo (all ProductMatches across the letters; identical Toys searched once and reused).
   - `images/`: cached product image files downloaded from Channel3 image URLs.
-  - `geocodes.json`: geocoding results for all letters of the demo, merged into one file; present only when at least one letter has an address.
+  - `geocodes.json`: geocoding results for all letters of the demo, keyed by each letter's geocoding address (falling back to its verbatim address), merged into one file; present only when at least one letter has a geocodable address.
   - `route.json`: route geometry in GeoJSON (polyline for Xmas Car; arc segments for Sleigh Mode) in travel-optimized stop order; present only when at least one address is geocoded.
 - `demos/manifest.json` lists the demo ids and letter counts.
 - A Demo run reads only the committed artifacts and makes zero live API calls (with the basemap exception for car-mode demos). A live run never auto-switches to a Demo Letter.

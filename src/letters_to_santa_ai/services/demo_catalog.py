@@ -154,12 +154,10 @@ class DemoCatalog:
         letters: tuple[DemoLetterArtifacts, ...],
         geocodes: dict[str, GeoCoord | None],
     ) -> int:
-        """Count the letters whose address was geocoded."""
+        """Count the letters whose geocodable address was geocoded."""
         count = 0
         for letter in letters:
-            address = (
-                letter.extraction.geocoding_address or letter.extraction.address
-            )
+            address = letter.extraction.geocodable_address
             if address is not None:
                 count += 1 if geocodes.get(normalize_address(address)) else 0
         return count

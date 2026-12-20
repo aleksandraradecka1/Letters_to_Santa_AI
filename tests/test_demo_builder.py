@@ -58,7 +58,7 @@ class FakeProductSearch:
         return Channel3SearchResponse(products=[product], next_page_token=None)
 
 
-class GeocodingOnlyExtraction:
+class GeocodingOnlyExtraction(FakeExtraction):
     """Return one extraction that carries only a map-search address."""
 
     def extract(self, letter_text: str, image: LetterImage | None) -> ExtractionOutcome:
@@ -113,7 +113,7 @@ def _config(tmp_path: Path) -> AppConfig:
 def _build(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
-    extraction: object = FakeExtraction,
+    extraction: type[FakeExtraction] = FakeExtraction,
 ) -> AppConfig:
     """Write one letter, run the builder over it, and return the config."""
     config = _config(tmp_path)

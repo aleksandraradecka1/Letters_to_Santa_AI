@@ -22,7 +22,7 @@ class GeocodeAddressesNode:
         """Return the letter state with a resolved coordinate when possible."""
         if state.rejection_message is not None:
             return state
-        query = state.geocoding_address or state.address
+        query = state.geocodable_address
         if query is None:
             return state
         try:

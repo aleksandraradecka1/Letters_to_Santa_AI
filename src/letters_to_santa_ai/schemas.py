@@ -266,6 +266,11 @@ class LetterState(DomainModel):
     route_geometry: dict[str, object] | None = None
     ui_progress: str = ""
 
+    @property
+    def geocodable_address(self) -> str | None:
+        """Return the address to send to the geocoder."""
+        return self.geocoding_address or self.address
+
 
 class ExtractionResult(DomainModel):
     """Represent the structured output extracted from one letter."""
@@ -275,3 +280,8 @@ class ExtractionResult(DomainModel):
     toys: list[ToyExtraction]
     address: str | None
     geocoding_address: str | None = None
+
+    @property
+    def geocodable_address(self) -> str | None:
+        """Return the address to send to the geocoder."""
+        return self.geocoding_address or self.address
