@@ -30,6 +30,6 @@ uv run streamlit run app.py
 
 ## Deploy
 
-The app runs on Streamlit Community Cloud. Please visit the link: <xxx>
+The app runs on Streamlit Community Cloud. Please visit the link: [app](https://letters-to-santa-ai.streamlit.app)
 
 ![Demo](images/app_demo.png)
