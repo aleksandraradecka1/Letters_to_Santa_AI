@@ -110,3 +110,23 @@ map-search change: the old prompt lost the address highlight in 2 of 2 runs and
 the new one in 1 of 2, because the model rewrites the address stochastically.
 Toy names happened to stay exact in every probe run, but the same substring rule
 governs them, so a paraphrased wish would have lost its highlight identically.
+
+### Review of the fix, and what it changed
+
+Both review axes ran over the change. Standards accepted two fixes: the duplicate
+tokenising comprehension in `_shared_span` became a `_tokens` helper, and the
+lowering contract between the two span helpers was made consistent. Declined with
+reasons: the `re.compile(r"\w+")` stays in code, because splitting text into words
+is how the matcher works rather than a config value like an endpoint or a
+threshold; the two span helpers stay presenter methods; and `HighlightRole.WISH`
+keeps its name even though `GLOSSARY.md` calls the concept a **Toy**, because that
+is the UI vocabulary the spec already uses.
+
+The spec axis found the tolerant fallback too permissive, with two reproduced
+consequences: a lone shared stopword could be highlighted (the wish "a bicycle"
+against "a puppy" highlighted just "a"), and worse, that stopword claimed the text
+first, so another wish's exact match lost its highlight. Both are fixed: every
+exact span is claimed before any shared span, and a shared run must cover at least
+two words. Two tests pin them.
+
+Verified again with `uv run pytest` (379 passed, 6 skipped).

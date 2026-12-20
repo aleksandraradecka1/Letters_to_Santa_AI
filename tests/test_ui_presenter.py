@@ -455,6 +455,33 @@ def test_highlight_keeps_a_rewritten_wish_highlighted() -> None:
     assert highlighted == "big lego spaceship"
 
 
+def test_highlight_keeps_an_exact_match_when_another_value_is_absent() -> None:
+    """Highlight a value that matches exactly even when an earlier value falls back."""
+    text = "Dear Santa, I would really like a puppy please."
+    presenter = _presenter()
+
+    segments = presenter.highlight(text, "", None, ("a bicycle", "a puppy"))
+
+    assert "".join(segment.text for segment in segments) == text
+    highlighted = "".join(
+        segment.text
+        for segment in segments
+        if segment.role is HighlightRole.WISH
+    )
+    assert highlighted == "a puppy"
+
+
+def test_highlight_leaves_a_lone_shared_word_unhighlighted() -> None:
+    """Leave a value unhighlighted when only one shared word can be found."""
+    text = "Dear Santa, I would really like a puppy please."
+    presenter = _presenter()
+
+    segments = presenter.highlight(text, "", None, ("a bicycle",))
+
+    assert "".join(segment.text for segment in segments) == text
+    assert all(segment.role is HighlightRole.PLAIN for segment in segments)
+
+
 def test_wish_card_shows_the_photo_when_a_letter_has_no_text():
     """A letter sent as a photo alone carries its uploaded photo, not empty text."""
     letter = _letter("", toys=("wooden train",)).model_copy(
