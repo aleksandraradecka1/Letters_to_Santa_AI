@@ -116,7 +116,7 @@ class UiPresenter:
         wish_cards = tuple(self._wish_card(letter) for letter in wishes)
         shopping = self._shopping(letters, catalogue_available) if has_toys else None
         route = (
-            self._route(result.route, letters, result.base, base_name)
+            self._route(result.route, letters, self._named_base(result.base, base_name))
             if result.route is not None
             else None
         )
@@ -294,17 +294,23 @@ class UiPresenter:
             view_label=ui.view_toy,
         )
 
+    def _named_base(self, base: GeoCoord, base_name: str | None) -> MapPointView:
+        """Label Santa's base with the searched name or the configured default."""
+        return MapPointView(
+            base.latitude,
+            base.longitude,
+            base_name or self._config.routing.default_base.name,
+        )
+
     def _route(
         self,
         route: RouteResult,
         letters: tuple[LetterState, ...],
-        base: GeoCoord,
-        base_name: str | None,
+        base_point: MapPointView,
     ) -> RouteView:
         """Build the route section with its map paths, points, mode and stop list."""
         ui = self._config.ui
         is_car = route.mode is RouteMode.XMAS_CAR
-        name = base_name or self._config.routing.default_base.name
         addresses = self._address_lookup(letters)
         located = [
             (stop, address)
@@ -315,11 +321,11 @@ class UiPresenter:
             heading=ui.route_heading,
             mode_label=ui.route_mode_car if is_car else ui.route_mode_sleigh,
             note=ui.route_note_car if is_car else ui.route_note_sleigh,
-            base_label=f"{ui.route_base_prefix}{name}",
+            base_label=f"{ui.route_base_prefix}{base_point.label}",
             stops=tuple(address for _stop, address in located),
             fallback_notice=route.fallback_notice,
             is_car=is_car,
-            base_point=MapPointView(base.latitude, base.longitude, name),
+            base_point=base_point,
             stop_points=tuple(
                 MapPointView(stop.latitude, stop.longitude, address)
                 for stop, address in located

@@ -127,8 +127,11 @@ class SantaApp:
 
     def _ensure_base(self) -> None:
         """Give the visit a base of operations to start from."""
-        if "base" in st.session_state:
-            return
+        if "base" not in st.session_state:
+            self._use_default_base()
+
+    def _use_default_base(self) -> None:
+        """Reset the base of operations to the configured default of Rovaniemi."""
         default = self._services.config.routing.default_base
         st.session_state["base"] = GeoCoord(
             latitude=default.latitude, longitude=default.longitude
@@ -360,6 +363,7 @@ class SantaApp:
             LOGGER.warning("Demo %s is unavailable: %s", demo_id, error.detail)
             st.warning(error.notice)
             return
+        self._use_default_base()
         self._store(DemoRunner(self._services.config, artifacts).run())
 
     def _store(self, result: SubmissionResult) -> None:

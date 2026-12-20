@@ -45,18 +45,12 @@ class RouteMapBuilder:
     def _all_points(self, view: RouteView) -> list[tuple[float, float]]:
         """Collect every latitude and longitude pair the map should cover."""
         points = [point for path in view.paths for point in path]
-        if view.base_point is not None:
-            points.append((view.base_point.latitude, view.base_point.longitude))
-        points.extend(
-            (point.latitude, point.longitude) for point in view.stop_points
-        )
+        points.append((view.base_point.latitude, view.base_point.longitude))
+        points.extend((point.latitude, point.longitude) for point in view.stop_points)
         return points
 
     def _centre(self, points: list[tuple[float, float]]) -> list[float]:
         """Return the middle latitude and longitude of the given points."""
-        if not points:
-            base = self._config.routing.default_base
-            return [base.latitude, base.longitude]
         latitudes = [point[0] for point in points]
         longitudes = [point[1] for point in points]
         return [
@@ -64,12 +58,8 @@ class RouteMapBuilder:
             (min(longitudes) + max(longitudes)) / 2,
         ]
 
-    def _add_marker(
-        self, map_: folium.Map, point: MapPointView | None, mark: str
-    ) -> None:
-        """Add one labelled emoji marker to the map when the point is present."""
-        if point is None:
-            return
+    def _add_marker(self, map_: folium.Map, point: MapPointView, mark: str) -> None:
+        """Add one labelled emoji marker to the map."""
         folium.Marker(
             location=[point.latitude, point.longitude],
             tooltip=point.label,

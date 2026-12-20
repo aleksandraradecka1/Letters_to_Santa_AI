@@ -148,7 +148,7 @@ class RouteView:
     stops: tuple[str, ...]
     fallback_notice: str | None
     is_car: bool
-    base_point: MapPointView | None
+    base_point: MapPointView
     stop_points: tuple[MapPointView, ...]
     paths: tuple[tuple[tuple[float, float], ...], ...]
     tiles_url: str

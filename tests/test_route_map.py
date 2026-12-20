@@ -15,7 +15,7 @@ def _view(
     *,
     is_car: bool,
     paths: tuple[tuple[tuple[float, float], ...], ...],
-    base_point: MapPointView | None,
+    base_point: MapPointView,
     stop_points: tuple[MapPointView, ...] = (),
 ) -> RouteView:
     """Build a route view carrying the map data under test."""
@@ -36,12 +36,12 @@ def _view(
     )
 
 
-def _layers(map_: folium.Map, kind: type) -> list:
+def _layers(map_: folium.Map, kind: type[folium.Element]) -> list[folium.Element]:
     """Return the map layers of one kind in the order they were added."""
     return [layer for layer in map_._children.values() if isinstance(layer, kind)]
 
 
-def _tooltips(markers: list) -> list[str]:
+def _tooltips(markers: list[folium.Element]) -> list[str]:
     """Return the tooltip text of every marker in order."""
     return [
         child.text
@@ -112,17 +112,20 @@ def test_map_uses_the_configured_tiles_and_zoom():
     assert map_.options["zoom"] == config.ui.route_map_zoom_sleigh
 
 
-def test_map_falls_back_to_the_default_base_without_any_points():
-    """A route view without points centres the map on Santa's default base."""
+def test_map_centres_on_the_base_when_there_are_no_stops_or_paths():
+    """A route view with only a base centres the map on that base."""
     config = ConfigLoader().load()
-    view = _view(is_car=True, paths=(), base_point=None)
+    view = _view(
+        is_car=True,
+        paths=(),
+        base_point=MapPointView(66.5039, 25.7294, "Rovaniemi, Finland"),
+    )
 
     map_ = RouteMapBuilder(config).build(view)
 
-    base = config.routing.default_base
-    assert map_.location == [base.latitude, base.longitude]
+    assert map_.location == [66.5039, 25.7294]
     assert _layers(map_, plugins.AntPath) == []
-    assert _layers(map_, folium.Marker) == []
+    assert len(_layers(map_, folium.Marker)) == 1
 
 
 def test_short_paths_with_a_single_point_are_not_drawn():

@@ -2,6 +2,8 @@
 
 from streamlit.testing.v1 import AppTest
 
+from letters_to_santa_ai.schemas import GeoCoord
+
 PRIVACY_NOTICE = (
     "Please don't include real names, addresses, school details, phone numbers, "
     "or other personal information. Santa's demo works fine with pretend "
@@ -38,9 +40,12 @@ def _run_app() -> None:
 
 def _run_fake_app() -> None:
     """Render the application against a faked service layer."""
+    from collections.abc import Sequence
+
     from letters_to_santa_ai.config import ConfigLoader
     from letters_to_santa_ai.schemas import (
         GeoCoord,
+        LetterDraft,
         LetterState,
         Offer,
         Price,
@@ -48,9 +53,11 @@ def _run_fake_app() -> None:
         ProductMatch,
         ToyExtraction,
     )
+    from letters_to_santa_ai.services.demo_catalog import DemoCatalog
     from letters_to_santa_ai.ui.presenter import UiPresenter
     from letters_to_santa_ai.ui.streamlit_app import SantaApp
     from letters_to_santa_ai.workflow.assemble import SubmissionResult
+    from letters_to_santa_ai.workflow.base_of_operations import BaseResolution
     from letters_to_santa_ai.workflow.route import RouteMode, RouteResult
 
     def _instant(seconds: float) -> None:
@@ -103,24 +110,19 @@ def _run_fake_app() -> None:
     class FakeService:
         """Return one scripted submission result."""
 
-        def process(self, drafts: object, base: object, *, live: bool = True) -> object:
+        def process(
+            self, drafts: Sequence[LetterDraft], base: GeoCoord, *, live: bool = True
+        ) -> SubmissionResult:
             """Return the scripted result for any submission."""
             return result
-
-    class FakeDemos:
-        """Stand in for the demo catalogue."""
-
-        def load(self, demo_id: str) -> object:
-            """Raise for an unknown demo id."""
-            raise KeyError(demo_id)
 
     class FakeBaseResolver:
         """Keep Santa's default base for any search."""
 
-        def resolve(self, query: str, previous: object = None) -> object:
+        def resolve(
+            self, query: str, previous: GeoCoord | None = None
+        ) -> BaseResolution:
             """Return the default base without any notice."""
-            from letters_to_santa_ai.workflow.base_of_operations import BaseResolution
-
             default = config.routing.default_base
             return BaseResolution(
                 base=GeoCoord(latitude=default.latitude, longitude=default.longitude),
@@ -134,7 +136,9 @@ def _run_fake_app() -> None:
             """Wire the fake service, demos, resolver and config together."""
             self.config = config
             self.service = FakeService()
-            self.demos = FakeDemos()
+            self.demos = DemoCatalog(
+                config.paths.demos_dir, config.demos, config.notices
+            )
             self.base_resolver = FakeBaseResolver()
 
     SantaApp(FakeServices(), UiPresenter(config), sleeper=_instant).run()
@@ -142,10 +146,14 @@ def _run_fake_app() -> None:
 
 def _run_fake_base_app() -> None:
     """Render the app with a base resolver that cannot find a searched base."""
+    from collections.abc import Sequence
+
     from letters_to_santa_ai.config import ConfigLoader
-    from letters_to_santa_ai.schemas import GeoCoord
+    from letters_to_santa_ai.schemas import GeoCoord, LetterDraft
+    from letters_to_santa_ai.services.demo_catalog import DemoArtifacts
     from letters_to_santa_ai.ui.presenter import UiPresenter
     from letters_to_santa_ai.ui.streamlit_app import SantaApp
+    from letters_to_santa_ai.workflow.assemble import SubmissionResult
     from letters_to_santa_ai.workflow.base_of_operations import BaseResolution
 
     config = ConfigLoader().load()
@@ -153,7 +161,9 @@ def _run_fake_base_app() -> None:
     class FakeBaseResolver:
         """Always report that the searched base cannot be found."""
 
-        def resolve(self, query: str, previous: object = None) -> object:
+        def resolve(
+            self, query: str, previous: GeoCoord | None = None
+        ) -> BaseResolution:
             """Keep the default base and return the not-found notice."""
             default = config.routing.default_base
             return BaseResolution(
@@ -164,14 +174,16 @@ def _run_fake_base_app() -> None:
     class FakeService:
         """Refuse to run a live letter inside this test."""
 
-        def process(self, drafts: object, base: object, *, live: bool = True) -> object:
+        def process(
+            self, drafts: Sequence[LetterDraft], base: GeoCoord, *, live: bool = True
+        ) -> SubmissionResult:
             """Fail loudly if a letter is submitted."""
             raise AssertionError("the base search must not submit a letter")
 
     class FakeDemos:
         """Stand in for the demo catalogue."""
 
-        def load(self, demo_id: str) -> object:
+        def load(self, demo_id: str) -> DemoArtifacts:
             """Raise for an unknown demo id."""
             raise KeyError(demo_id)
 
@@ -253,6 +265,7 @@ def test_demo_flow_reveals_every_section_and_ends_with_the_finale() -> None:
     assert "Letter with wishes" in markdown
     assert "Shopping list" in markdown
     assert "Xmas Car" in markdown
+    assert "Base of Operations: Rovaniemi, Finland" in _text(at)
     assert "The elves have started work already!" in markdown
     assert len(at.link_button) >= 1
     assert "try-again" not in {button.key for button in at.button}
@@ -307,3 +320,16 @@ def test_sleigh_demo_renders_the_route_section_without_error() -> None:
     at.run()
     assert not at.exception
     assert "Sleigh Mode" in _markdown(at)
+
+
+def test_demo_resets_a_searched_base_back_to_rovaniemi() -> None:
+    """A demo always starts from Rovaniemi even after a searched base."""
+    at = AppTest.from_function(_run_fake_app).run()
+    at.session_state["base"] = GeoCoord(latitude=69.6492, longitude=18.9553)
+    at.session_state["base-name"] = "Tromsø, Norway"
+    at.button(key="choice-demo").click()
+    at.run()
+    at.button(key="demo-car-batch").click()
+    at.run()
+    assert not at.exception
+    assert "Base of Operations: Rovaniemi, Finland" in _text(at)
