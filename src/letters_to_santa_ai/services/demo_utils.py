@@ -2,10 +2,16 @@
 
 import hashlib
 import logging
+from pathlib import Path
 
 from letters_to_santa_ai.schemas import ProductMatch
 
 LOGGER = logging.getLogger(__name__)
+
+
+def letter_files(letters_dir: Path, suffix: str) -> list[Path]:
+    """Return a demo's letter files in name order."""
+    return sorted(path for path in letters_dir.glob(f"*{suffix}") if path.is_file())
 
 
 def image_file_stem(remote_url: str, characters: int) -> str:

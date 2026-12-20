@@ -93,6 +93,8 @@ def test_loads_repository_config() -> None:
     assert config.demos.extraction_suffix == ".json"
     assert config.demos.image_name_characters == 24
     assert config.demos.snapshot_model == "demo"
+    assert config.demos.json_indent == 2
+    assert config.demos.snapshot_spent_usd == 0.0
     assert config.routing.default_base.name == "Rovaniemi, Finland"
     assert config.routing.default_base.latitude == 66.5039
     assert config.routing.default_base.longitude == 25.7294

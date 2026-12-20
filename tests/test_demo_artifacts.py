@@ -34,7 +34,7 @@ def _config() -> AppConfig:
 def _catalog() -> DemoCatalog:
     """Build a catalog over the repository demos."""
     config = _config()
-    return DemoCatalog(config.paths.demos_dir, config.demos)
+    return DemoCatalog(config.paths.demos_dir, config.demos, config.notices)
 
 
 def _base() -> GeoCoord:

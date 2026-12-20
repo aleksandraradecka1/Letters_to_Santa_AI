@@ -9,9 +9,13 @@ from pydantic import ValidationError
 
 from letters_to_santa_ai.clients.geocoding_utils import normalize_address
 from letters_to_santa_ai.clients.product_search_utils import normalize_query
-from letters_to_santa_ai.config import DemosConfig
+from letters_to_santa_ai.config import DemosConfig, NoticesConfig
 from letters_to_santa_ai.schemas import ExtractionResult, GeoCoord, ProductMatch
-from letters_to_santa_ai.services.demo_utils import image_file_stem, product_image_urls
+from letters_to_santa_ai.services.demo_utils import (
+    image_file_stem,
+    letter_files,
+    product_image_urls,
+)
 from letters_to_santa_ai.workflow.route import RouteMode
 
 LOGGER = logging.getLogger(__name__)
@@ -20,9 +24,10 @@ LOGGER = logging.getLogger(__name__)
 class DemoUnavailable(Exception):
     """Signal that a demo or one of its committed artifacts is missing or corrupt."""
 
-    def __init__(self, detail: str) -> None:
-        """Store the reason the demo cannot be served."""
+    def __init__(self, detail: str, notice: str) -> None:
+        """Store the internal reason and the message shown for the demo letter."""
         self.detail = detail
+        self.notice = notice
         super().__init__(detail)
 
 
@@ -67,10 +72,13 @@ class DemoArtifacts:
 class DemoCatalog:
     """List committed demos and load their artifacts without touching the network."""
 
-    def __init__(self, demos_dir: Path, demos: DemosConfig) -> None:
-        """Keep the demos folder and the artifact layout settings."""
+    def __init__(
+        self, demos_dir: Path, demos: DemosConfig, notices: NoticesConfig
+    ) -> None:
+        """Keep the demos folder, the artifact layout, and the notice templates."""
         self._demos_dir = Path(demos_dir)
         self._demos = demos
+        self._notices = notices
 
     def list_demos(self) -> tuple[DemoSummary, ...]:
         """Read the committed manifest and return its demo summaries."""
@@ -92,7 +100,9 @@ class DemoCatalog:
                 summaries.append(
                     DemoSummary(
                         id=directory.name,
-                        letter_count=len(self._letter_files(letters_dir)),
+                        letter_count=len(
+                            letter_files(letters_dir, self._demos.letter_suffix)
+                        ),
                     )
                 )
         return tuple(summaries)
@@ -102,16 +112,15 @@ class DemoCatalog:
         directory = self._demos_dir / demo_id
         letters_dir = directory / self._demos.letters_dir
         if not letters_dir.is_dir():
-            raise DemoUnavailable(f"demo {demo_id} has no letters folder")
-        letters = tuple(
-            self._load_letter(directory, path)
-            for path in self._letter_files(letters_dir)
-        )
+            raise self._fail(f"demo {demo_id} has no letters folder")
+        paths = letter_files(letters_dir, self._demos.letter_suffix)
+        letters = tuple(self._load_letter(directory, path) for path in paths)
         if not letters:
-            raise DemoUnavailable(f"demo {demo_id} has no letters")
+            raise self._fail(f"demo {demo_id} has no letters")
         products = self._load_products(directory)
         geocodes = self._load_geocodes(directory)
         route = self._load_route(directory)
+        self._verify_route(demo_id, letters, geocodes, route)
         images = self._load_images(directory, products)
         LOGGER.info("Loaded the %s demo with %d letters.", demo_id, len(letters))
         return DemoArtifacts(
@@ -124,10 +133,34 @@ class DemoCatalog:
             images=images,
         )
 
-    def _letter_files(self, letters_dir: Path) -> list[Path]:
-        """Return the demo's letter files in name order."""
-        suffix = self._demos.letter_suffix
-        return sorted(path for path in letters_dir.glob(f"*{suffix}") if path.is_file())
+    def _verify_route(
+        self,
+        demo_id: str,
+        letters: tuple[DemoLetterArtifacts, ...],
+        geocodes: dict[str, GeoCoord | None],
+        route: DemoRouteRecord | None,
+    ) -> None:
+        """Check that the committed route matches the letters' geocoded stops."""
+        expected = list(range(self._stop_count(letters, geocodes)))
+        if route is None:
+            if expected:
+                raise self._fail(f"demo {demo_id} is missing its route")
+            return
+        if not expected or sorted(route.order) != expected:
+            raise self._fail(f"demo {demo_id} route does not match its stops")
+
+    def _stop_count(
+        self,
+        letters: tuple[DemoLetterArtifacts, ...],
+        geocodes: dict[str, GeoCoord | None],
+    ) -> int:
+        """Count the letters whose address was geocoded."""
+        count = 0
+        for letter in letters:
+            address = letter.extraction.address
+            if address is not None:
+                count += 1 if geocodes.get(normalize_address(address)) else 0
+        return count
 
     def _load_letter(self, directory: Path, letter_path: Path) -> DemoLetterArtifacts:
         """Read one letter and its extraction snapshot."""
@@ -141,9 +174,7 @@ class DemoCatalog:
         try:
             extraction = ExtractionResult.model_validate(payload)
         except ValidationError as error:
-            raise DemoUnavailable(
-                f"letter snapshot {snapshot.name} is not valid"
-            ) from error
+            raise self._fail(f"letter snapshot {snapshot.name} is not valid") from error
         return DemoLetterArtifacts(raw_input=raw_input, extraction=extraction)
 
     def _load_products(self, directory: Path) -> dict[str, ProductMatch | None]:
@@ -178,7 +209,7 @@ class DemoCatalog:
         root = self._require_mapping(self._read_json(path), name)
         mode = self._parse_mode(root.get("mode"), f"{name} mode")
         order = tuple(self._parse_order(root.get("order"), f"{name} order"))
-        geometry = self._require_mapping(root.get("geometry"), f"{name} geometry")
+        geometry = self._require_geometry(root.get("geometry"), f"{name} geometry")
         return DemoRouteRecord(mode=mode, order=order, geometry=geometry)
 
     def _load_images(
@@ -186,17 +217,16 @@ class DemoCatalog:
     ) -> dict[str, Path]:
         """Map every cached product image URL to its local file."""
         images_dir = directory / self._demos.images_dir
-        images: dict[str, Path] = {}
-        if not images_dir.is_dir():
-            return images
         characters = self._demos.image_name_characters
+        images: dict[str, Path] = {}
         for product in products.values():
             if product is None:
                 continue
             for url in product_image_urls(product):
                 found = sorted(images_dir.glob(f"{image_file_stem(url, characters)}.*"))
-                if found:
-                    images[url] = found[0]
+                if not found:
+                    raise self._fail(f"the cached image for {url} is missing")
+                images[url] = found[0]
         return images
 
     def _parse_summary(self, entry: object, index: int) -> DemoSummary:
@@ -217,7 +247,7 @@ class DemoCatalog:
         try:
             return ProductMatch.model_validate(value)
         except ValidationError as error:
-            raise DemoUnavailable(f"product {context} is not valid") from error
+            raise self._fail(f"product {context} is not valid") from error
 
     def _parse_coord(self, value: object, context: str) -> GeoCoord | None:
         """Validate one geocode snapshot entry, or None when the address was unmatched."""
@@ -226,7 +256,7 @@ class DemoCatalog:
         try:
             return GeoCoord.model_validate(value)
         except ValidationError as error:
-            raise DemoUnavailable(f"geocode {context} is not valid") from error
+            raise self._fail(f"geocode {context} is not valid") from error
 
     def _parse_mode(self, value: object, context: str) -> RouteMode:
         """Validate one route travel mode."""
@@ -234,7 +264,7 @@ class DemoCatalog:
         try:
             return RouteMode(text)
         except ValueError as error:
-            raise DemoUnavailable(f"{context} is not a known travel mode") from error
+            raise self._fail(f"{context} is not a known travel mode") from error
 
     def _parse_order(self, value: object, context: str) -> list[int]:
         """Validate a route's stop order as a list of integers."""
@@ -249,37 +279,48 @@ class DemoCatalog:
         try:
             text = path.read_text(encoding="utf-8")
         except OSError as error:
-            raise DemoUnavailable(f"could not read {path.name}") from error
+            raise self._fail(f"could not read {path.name}") from error
         try:
             return json.loads(text)
         except json.JSONDecodeError as error:
-            raise DemoUnavailable(f"{path.name} is not valid JSON") from error
+            raise self._fail(f"{path.name} is not valid JSON") from error
+
+    def _require_geometry(self, value: object, context: str) -> dict[str, object]:
+        """Require a GeoJSON geometry with a type and coordinates."""
+        geometry = self._require_mapping(value, context)
+        self._require_str(geometry.get("type"), f"{context} type")
+        self._require_list(geometry.get("coordinates"), f"{context} coordinates")
+        return geometry
 
     def _require_mapping(self, value: object, context: str) -> dict[str, object]:
         """Require a string-keyed JSON object."""
         if not isinstance(value, dict):
-            raise DemoUnavailable(f"{context} must be an object")
+            raise self._fail(f"{context} must be an object")
         result: dict[str, object] = {}
         for key, item in value.items():
             if not isinstance(key, str):
-                raise DemoUnavailable(f"{context} keys must be strings")
+                raise self._fail(f"{context} keys must be strings")
             result[key] = item
         return result
 
     def _require_list(self, value: object, context: str) -> list[object]:
         """Require a JSON array."""
         if not isinstance(value, list):
-            raise DemoUnavailable(f"{context} must be a list")
+            raise self._fail(f"{context} must be a list")
         return value
 
     def _require_str(self, value: object, context: str) -> str:
         """Require a non-empty string."""
         if not isinstance(value, str) or not value:
-            raise DemoUnavailable(f"{context} must be a non-empty string")
+            raise self._fail(f"{context} must be a non-empty string")
         return value
 
     def _require_int(self, value: object, context: str) -> int:
         """Require an integer."""
         if isinstance(value, bool) or not isinstance(value, int):
-            raise DemoUnavailable(f"{context} must be an integer")
+            raise self._fail(f"{context} must be an integer")
         return value
+
+    def _fail(self, detail: str) -> DemoUnavailable:
+        """Build the demo-unavailable error with the exact message for the letter."""
+        return DemoUnavailable(detail, self._notices.demo_unavailable)

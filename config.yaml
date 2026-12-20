@@ -95,6 +95,8 @@ DEMOS:
   extraction_suffix: .json
   image_name_characters: 24
   snapshot_model: demo
+  json_indent: 2
+  snapshot_spent_usd: 0.0
 
 SERVICES:
   openrouter:

@@ -37,7 +37,11 @@ from letters_to_santa_ai.schemas import (
 from letters_to_santa_ai.secrets import Secrets
 from letters_to_santa_ai.services.breaker import CircuitBreaker
 from letters_to_santa_ai.services.demo_catalog import DemoCatalog, DemoSummary
-from letters_to_santa_ai.services.demo_utils import image_file_stem, product_image_urls
+from letters_to_santa_ai.services.demo_utils import (
+    image_file_stem,
+    letter_files,
+    product_image_urls,
+)
 from letters_to_santa_ai.services.pipeline import LetterService
 from letters_to_santa_ai.workflow.assemble import SubmissionResult
 from letters_to_santa_ai.workflow.extract import ExtractionAdapter
@@ -143,7 +147,9 @@ class DemoArtifactBuilder:
 
     def build_all(self) -> tuple[DemoSummary, ...]:
         """Produce the artifacts of every discovered demo and the manifest."""
-        catalog = DemoCatalog(self._config.paths.demos_dir, self._config.demos)
+        catalog = DemoCatalog(
+            self._config.paths.demos_dir, self._config.demos, self._config.notices
+        )
         summaries = catalog.discover()
         for summary in summaries:
             self._build_demo(summary.id)
@@ -154,10 +160,8 @@ class DemoArtifactBuilder:
     def _build_demo(self, demo_id: str) -> None:
         """Run one demo live and write all of its artifacts."""
         directory = self._config.paths.demos_dir / demo_id
-        letter_paths = self._letter_paths(directory)
-        drafts = [
-            LetterDraft(text=path.read_text(encoding="utf-8")) for path in letter_paths
-        ]
+        letters = self._read_letters(directory)
+        drafts = [LetterDraft(text=text) for _, text in letters]
         extraction = RecordingExtraction(self._extraction_client())
         search = RecordingProductSearch(self._product_search_client())
         geocoder = RecordingGeocoder(self._geocoder())
@@ -173,7 +177,7 @@ class DemoArtifactBuilder:
         )
         result = service.process(drafts, self._base(), live=False)
         self._verify(demo_id, result, extraction, search, geocoder)
-        self._write_extraction(directory, letter_paths, extraction)
+        self._write_extraction(directory, letters, extraction)
         self._write_products(directory, search)
         self._write_geocodes(directory, result, geocoder)
         self._write_route(directory, result)
@@ -201,13 +205,13 @@ class DemoArtifactBuilder:
     def _write_extraction(
         self,
         directory: Path,
-        letter_paths: list[Path],
+        letters: list[tuple[Path, str]],
         extraction: RecordingExtraction,
     ) -> None:
         """Write one extraction snapshot per letter."""
         target = directory / self._config.demos.extraction_dir
         target.mkdir(parents=True, exist_ok=True)
-        for path, text in self._letter_texts(letter_paths):
+        for path, text in letters:
             snapshot = extraction.records.get(text)
             if snapshot is None:
                 raise DemoBuildError(f"no snapshot for {path.name}")
@@ -291,17 +295,11 @@ class DemoArtifactBuilder:
             self._config.paths.demos_dir / self._config.demos.manifest_file, payload
         )
 
-    def _letter_paths(self, directory: Path) -> list[Path]:
-        """Return one demo's letter files in name order."""
+    def _read_letters(self, directory: Path) -> list[tuple[Path, str]]:
+        """Pair each of a demo's letter files with its text."""
         letters_dir = directory / self._config.demos.letters_dir
-        suffix = self._config.demos.letter_suffix
-        return sorted(path for path in letters_dir.glob(f"*{suffix}") if path.is_file())
-
-    def _letter_texts(self, letter_paths: list[Path]) -> list[tuple[Path, str]]:
-        """Pair each letter file with its text."""
-        return [
-            (path, path.read_text(encoding="utf-8")) for path in letter_paths
-        ]
+        paths = letter_files(letters_dir, self._config.demos.letter_suffix)
+        return [(path, path.read_text(encoding="utf-8")) for path in paths]
 
     def _extension(self, content_type: str, url: str) -> str:
         """Pick a file extension for a downloaded image."""
@@ -346,7 +344,8 @@ class DemoArtifactBuilder:
 
     def _write_json(self, path: Path, payload: object) -> None:
         """Write one JSON artifact with readable formatting."""
-        text = json.dumps(payload, indent=2, ensure_ascii=False) + "\n"
+        indent = self._config.demos.json_indent
+        text = json.dumps(payload, indent=indent, ensure_ascii=False) + "\n"
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8")
 

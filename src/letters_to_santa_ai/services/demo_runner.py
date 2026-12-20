@@ -45,17 +45,29 @@ class IdleSleeper:
 class ArtifactExtraction:
     """Serve each demo letter's committed extraction snapshot."""
 
-    def __init__(self, letters: tuple[DemoLetterArtifacts, ...], model: str) -> None:
+    def __init__(
+        self,
+        letters: tuple[DemoLetterArtifacts, ...],
+        model: str,
+        spent_usd: float,
+        notice: str,
+    ) -> None:
         """Index the committed snapshots by their letter text."""
         self._model = model
+        self._spent_usd = spent_usd
+        self._notice = notice
         self._by_text = {letter.raw_input: letter.extraction for letter in letters}
 
     def extract(self, letter_text: str, image: LetterImage | None) -> ExtractionOutcome:
         """Return the committed snapshot for one letter."""
         result = self._by_text.get(letter_text)
         if result is None:
-            raise DemoUnavailable("this demo letter has no extraction snapshot")
-        return ExtractionOutcome(result=result, model=self._model, spent_usd=0.0)
+            raise DemoUnavailable(
+                "this demo letter has no extraction snapshot", self._notice
+            )
+        return ExtractionOutcome(
+            result=result, model=self._model, spent_usd=self._spent_usd
+        )
 
 
 class ArtifactProductSearch:
@@ -120,7 +132,12 @@ class DemoRunner:
         notices = config.notices
         preflight = InputPreflight(safety, notices)
         extract = ExtractNode(
-            ArtifactExtraction(self._artifacts.letters, config.demos.snapshot_model),
+            ArtifactExtraction(
+                self._artifacts.letters,
+                config.demos.snapshot_model,
+                config.demos.snapshot_spent_usd,
+                config.notices.demo_unavailable,
+            ),
             notices,
         )
         santa_check = SantaCheckNode(notices)

@@ -119,6 +119,8 @@ class DemosConfig:
     extraction_suffix: str
     image_name_characters: int
     snapshot_model: str
+    json_indent: int
+    snapshot_spent_usd: float
 
 
 @dataclass(frozen=True)
@@ -660,6 +662,8 @@ class ConfigLoader:
                 "extraction_suffix",
                 "image_name_characters",
                 "snapshot_model",
+                "json_indent",
+                "snapshot_spent_usd",
             ),
             "DEMOS",
         )
@@ -696,6 +700,12 @@ class ConfigLoader:
             ),
             snapshot_model=self._expect_non_empty_str(
                 section["snapshot_model"], "DEMOS.snapshot_model"
+            ),
+            json_indent=self._expect_positive_int(
+                section["json_indent"], "DEMOS.json_indent"
+            ),
+            snapshot_spent_usd=self._expect_non_negative_number(
+                section["snapshot_spent_usd"], "DEMOS.snapshot_spent_usd"
             ),
         )
 

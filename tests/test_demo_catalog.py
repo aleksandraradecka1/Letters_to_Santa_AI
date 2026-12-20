@@ -21,7 +21,7 @@ def _catalog(root: Path | None = None) -> DemoCatalog:
     """Build a catalog over the repository demos or a temporary root."""
     config = _config()
     directory = config.paths.demos_dir if root is None else root
-    return DemoCatalog(directory, config.demos)
+    return DemoCatalog(directory, config.demos, config.notices)
 
 
 def _copy_demo(tmp_path: Path, demo_id: str) -> Path:
@@ -182,7 +182,7 @@ def test_minimal_demo_loads(tmp_path: Path) -> None:
     config = _config()
     root = tmp_path / "demos"
     _write_minimal_demo(root, config.demos)
-    artifacts = DemoCatalog(root, config.demos).load("mini")
+    artifacts = DemoCatalog(root, config.demos, config.notices).load("mini")
     assert len(artifacts.letters) == 1
     assert artifacts.route is None
     assert artifacts.geocodes == {}
@@ -194,3 +194,54 @@ def test_demo_unavailable_notice_text() -> None:
         _config().notices.demo_unavailable
         == "This demo letter is unavailable right now — please try another"
     )
+
+
+def test_unavailable_error_carries_the_exact_notice() -> None:
+    """Offer the exact demo-unavailable message on the raised error."""
+    config = _config()
+    with pytest.raises(DemoUnavailable) as error:
+        _catalog().load("no-such-demo")
+    assert error.value.notice == config.notices.demo_unavailable
+
+
+def test_missing_route_is_unavailable(tmp_path: Path) -> None:
+    """Report a demo with geocoded addresses but no route as unavailable."""
+    root = _copy_demo(tmp_path, "car-single")
+    (root / "car-single" / _config().demos.route_file).unlink()
+    with pytest.raises(DemoUnavailable):
+        _catalog(root).load("car-single")
+
+
+def test_route_order_mismatch_is_unavailable(tmp_path: Path) -> None:
+    """Report a route whose stop order does not match the demo's stops."""
+    root = _copy_demo(tmp_path, "car-single")
+    config = _config()
+    route_path = root / "car-single" / config.demos.route_file
+    payload = json.loads(route_path.read_text(encoding="utf-8"))
+    payload["order"] = [7]
+    route_path.write_text(json.dumps(payload), encoding="utf-8")
+    with pytest.raises(DemoUnavailable):
+        _catalog(root).load("car-single")
+
+
+def test_invalid_route_geometry_is_unavailable(tmp_path: Path) -> None:
+    """Report a route without GeoJSON coordinates as unavailable."""
+    root = _copy_demo(tmp_path, "car-single")
+    config = _config()
+    payload = {"mode": "car", "order": [0], "geometry": {}}
+    route_path = root / "car-single" / config.demos.route_file
+    route_path.write_text(json.dumps(payload), encoding="utf-8")
+    with pytest.raises(DemoUnavailable):
+        _catalog(root).load("car-single")
+
+
+def test_missing_cached_image_is_unavailable(tmp_path: Path) -> None:
+    """Report a product image that has no cached file as unavailable."""
+    root = _copy_demo(tmp_path, "car-single")
+    catalog = _catalog(root)
+    artifacts = catalog.load("car-single")
+    assert artifacts.images
+    for path in artifacts.images.values():
+        path.unlink()
+    with pytest.raises(DemoUnavailable):
+        catalog.load("car-single")

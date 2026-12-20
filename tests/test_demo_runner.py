@@ -29,7 +29,7 @@ def _config() -> AppConfig:
 def _run(demo_id: str) -> SubmissionResult:
     """Run one committed demo with no live calls."""
     config = _config()
-    catalog = DemoCatalog(config.paths.demos_dir, config.demos)
+    catalog = DemoCatalog(config.paths.demos_dir, config.demos, config.notices)
     artifacts: DemoArtifacts = catalog.load(demo_id)
     return DemoRunner(config, artifacts).run()
 
