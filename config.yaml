@@ -111,6 +111,13 @@ NOTICES:
   too_many_images: "Only one image can go with each letter — please upload one PNG, JPEG, or WebP image up to 10 MB and 25 megapixels."
   extraction_failed: "Santa's elves couldn't read this letter right now. Please try a demo letter or try again in a moment."
   emotional_wish: "Good luck! Santa Claus will know where you are, no worries, he will use his magic."
+  base_not_found: "Santa couldn't find that base — he'll start from his home in Rovaniemi!"
+
+ROUTING:
+  default_base:
+    name: Rovaniemi, Finland
+    latitude: 66.5039
+    longitude: 25.7294
 
 LOGGING:
   level: INFO

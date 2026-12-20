@@ -162,6 +162,22 @@ class ServicesConfig:
 
 
 @dataclass(frozen=True)
+class BaseOfOperationsConfig:
+    """Hold the default Base of Operations name and coordinates."""
+
+    name: str
+    latitude: float
+    longitude: float
+
+
+@dataclass(frozen=True)
+class RoutingConfig:
+    """Hold the default starting point for Santa's route."""
+
+    default_base: BaseOfOperationsConfig
+
+
+@dataclass(frozen=True)
 class LoggingConfig:
     """Hold logging level and message format."""
 
@@ -179,6 +195,7 @@ class NoticesConfig:
     too_many_images: str
     extraction_failed: str
     emotional_wish: str
+    base_not_found: str
 
 
 @dataclass(frozen=True)
@@ -190,6 +207,7 @@ class AppConfig:
     paths: PathsConfig
     services: ServicesConfig
     notices: NoticesConfig
+    routing: RoutingConfig
     logging: LoggingConfig
 
 
@@ -203,7 +221,7 @@ class ConfigLoader:
         root = self._expect_mapping(raw_config, "config")
         self._check_keys(
             root,
-            ("MODEL", "SAFETY", "PATHS", "SERVICES", "NOTICES", "LOGGING"),
+            ("MODEL", "SAFETY", "PATHS", "SERVICES", "NOTICES", "ROUTING", "LOGGING"),
             "config",
         )
         model = self._parse_model(
@@ -222,6 +240,9 @@ class ConfigLoader:
         notices = self._parse_notices(
             self._expect_mapping(root["NOTICES"], "NOTICES")
         )
+        routing = self._parse_routing(
+            self._expect_mapping(root["ROUTING"], "ROUTING")
+        )
         logging_config = self._parse_logging(
             self._expect_mapping(root["LOGGING"], "LOGGING")
         )
@@ -236,6 +257,7 @@ class ConfigLoader:
             paths=paths,
             services=services,
             notices=notices,
+            routing=routing,
             logging=logging_config,
         )
 
@@ -688,6 +710,7 @@ class ConfigLoader:
                 "too_many_images",
                 "extraction_failed",
                 "emotional_wish",
+                "base_not_found",
             ),
             "NOTICES",
         )
@@ -735,7 +758,38 @@ class ConfigLoader:
             emotional_wish=self._expect_non_empty_str(
                 section["emotional_wish"], "NOTICES.emotional_wish"
             ),
+            base_not_found=self._expect_non_empty_str(
+                section["base_not_found"], "NOTICES.base_not_found"
+            ),
         )
+
+    def _parse_routing(self, section: dict[str, object]) -> RoutingConfig:
+        """Validate and build the ROUTING section."""
+        self._check_keys(section, ("default_base",), "ROUTING")
+        base_section = self._expect_mapping(
+            section["default_base"], "ROUTING.default_base"
+        )
+        self._check_keys(
+            base_section, ("name", "latitude", "longitude"), "ROUTING.default_base"
+        )
+        default_base = BaseOfOperationsConfig(
+            name=self._expect_non_empty_str(
+                base_section["name"], "ROUTING.default_base.name"
+            ),
+            latitude=self._expect_number_between(
+                base_section["latitude"],
+                "ROUTING.default_base.latitude",
+                -90.0,
+                90.0,
+            ),
+            longitude=self._expect_number_between(
+                base_section["longitude"],
+                "ROUTING.default_base.longitude",
+                -180.0,
+                180.0,
+            ),
+        )
+        return RoutingConfig(default_base=default_base)
 
     def _parse_logging(self, section: dict[str, object]) -> LoggingConfig:
         """Validate and build the LOGGING section."""
@@ -853,6 +907,20 @@ class ConfigLoader:
             or value < 0
         ):
             raise ConfigError(f"{context} must be a non-negative number")
+        return float(value)
+
+    def _expect_number_between(
+        self, value: object, context: str, minimum: float, maximum: float
+    ) -> float:
+        """Require a number value within an inclusive range."""
+        if (
+            isinstance(value, bool)
+            or not isinstance(value, (int, float))
+            or not minimum <= value <= maximum
+        ):
+            raise ConfigError(
+                f"{context} must be a number between {minimum} and {maximum}"
+            )
         return float(value)
 
     def _expect_quality(self, value: object, context: str) -> int:

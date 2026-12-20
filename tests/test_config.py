@@ -77,6 +77,9 @@ def test_loads_repository_config() -> None:
     assert config.safety.tier_worst_case_usd == (0.00325, 0.0435, 0.055)
     assert config.paths.config_file == Path(__file__).resolve().parents[1] / "config.yaml"
     assert config.paths.demos_dir == Path(__file__).resolve().parents[1] / "demos"
+    assert config.routing.default_base.name == "Rovaniemi, Finland"
+    assert config.routing.default_base.latitude == 66.5039
+    assert config.routing.default_base.longitude == 25.7294
     assert config.services.openrouter.endpoint == "https://openrouter.ai/api/v1"
     assert config.services.openrouter.retry_after_header == "Retry-After"
     assert config.services.channel3.endpoint == "https://api.trychannel3.com/v1/search"
@@ -113,6 +116,9 @@ def test_loads_repository_config() -> None:
     assert config.notices.emotional_wish == (
         "Good luck! Santa Claus will know where you are, no worries, he will "
         "use his magic."
+    )
+    assert config.notices.base_not_found == (
+        "Santa couldn't find that base — he'll start from his home in Rovaniemi!"
     )
     assert config.logging.level == "INFO"
     assert config.logging.format
@@ -222,3 +228,13 @@ def test_invalid_image_quality_fails_loudly(tmp_path: Path) -> None:
 
     with pytest.raises(ConfigError):
         ConfigLoader().load(_write_mutated_config(tmp_path, invalidate_quality))
+
+
+def test_invalid_base_latitude_fails_loudly(tmp_path: Path) -> None:
+    """Raise a config error when the default base latitude is out of range."""
+    def invalidate_latitude(data: dict[str, object]) -> None:
+        """Set a latitude beyond the poles."""
+        data["ROUTING"]["default_base"]["latitude"] = 91.0
+
+    with pytest.raises(ConfigError):
+        ConfigLoader().load(_write_mutated_config(tmp_path, invalidate_latitude))
