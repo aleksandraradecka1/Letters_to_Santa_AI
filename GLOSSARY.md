@@ -21,6 +21,14 @@ _Avoid_: Message, note
 A children's gift item named in a **Letter**.
 _Avoid_: Present, gift
 
+**Emotional wish**:
+A wish in a **Letter** for something that is not a physical **Toy**, such as a wish for a family to be happy.
+_Avoid_: Sentiment, feeling
+
+**Warm magic reply**:
+The message shown for a **Letter** to Santa that carries only **Emotional wish**es.
+_Avoid_: Magic text, magic card
+
 ### Demos
 
 **Artifact**:

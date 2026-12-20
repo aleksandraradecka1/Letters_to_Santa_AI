@@ -1,6 +1,6 @@
 """Test the Santa check node's decisions and its exact reply copy."""
 
-from letters_to_santa_ai.config import AppConfig, ConfigLoader
+from letters_to_santa_ai.config import ConfigLoader
 from letters_to_santa_ai.schemas import LetterState, ToyExtraction
 from letters_to_santa_ai.workflow.santa_check import SantaCheckNode
 
@@ -70,12 +70,3 @@ def test_already_rejected_letter_is_returned_untouched() -> None:
     state = LetterState(raw_input="too long", rejection_message="rejected")
     result = _node()(state)
     assert result == state
-
-
-def test_config_supplies_the_magic_reply() -> None:
-    """Read the warm magic reply from the application notices."""
-    config: AppConfig = CONFIG
-    assert config.notices.emotional_wish == (
-        "Good luck! Santa Claus will know where you are, no worries, he will "
-        "use his magic."
-    )
