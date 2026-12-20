@@ -45,12 +45,9 @@ class AssembleNode:
         route = self._route_node(base, stops) if stops else None
         result_notices = list(notices)
         if route is None:
-            result_notices.append(self._notices.no_address)
-        LOGGER.info(
-            "Assembled a submission of %d letters, route mode: %s.",
-            len(collected),
-            route.mode.value if route else "none",
-        )
+            LOGGER.debug("No address was geocoded; the map and the route are skipped.")
+            if any(letter.toys for letter in collected):
+                result_notices.append(self._notices.no_address)
         return SubmissionResult(
             letters=collected,
             base=base,

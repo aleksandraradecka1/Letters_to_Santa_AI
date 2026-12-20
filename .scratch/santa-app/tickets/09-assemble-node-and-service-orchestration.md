@@ -4,7 +4,18 @@
 
 **Blocked by:** 01, 02, 04, 05, 06, 07, 08
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] unit tests for each cap/breaker threshold boundary, budget pre-check, Demo non-counting, and fail-soft degradation
-- [ ] service layer is stateless and wired to injected adapters
+- [x] unit tests for each cap/breaker threshold boundary, budget pre-check, Demo non-counting, and fail-soft degradation
+- [x] service layer is stateless and wired to injected adapters
+
+## Comments
+
+Implemented in `b97cbae` and hardened in the follow-up review-fix commit on the same branch. The per-letter workflow now runs as a real compiled LangGraph graph (`src/letters_to_santa_ai/workflow/graph.py`: `StageSpec`, `GuardedStage`, `LetterGraph` over the typed `LetterState`), wired by the stateless `LetterService` in `src/letters_to_santa_ai/services/pipeline.py` with injected adapters.
+
+Deliberate deviations recorded from the review:
+
+- The circuit breaker counts every live ProductSearch request left after per-submission dedup, not unique query strings, because request-volume protection is the conservative reading and never under-counts the provider's exposure.
+- The USD 20 monthly ceiling remains a limit on the dedicated OpenRouter key rather than an in-app counter.
+- The breaker is a per-`LetterService` instance at this layer; the process-wide `st.cache_resource` singleton belongs to the UI ticket 10.
+- The catalogue-unavailable label "Santa's toy catalogue is unavailable right now" was missing repo-wide and is now emitted by the service layer as a Submission notice.

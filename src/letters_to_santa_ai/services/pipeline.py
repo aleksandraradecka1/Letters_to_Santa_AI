@@ -1,7 +1,7 @@
 """Run the letter pipeline in-process for one submission."""
 
 import logging
-from collections.abc import Callable, Sequence
+from collections.abc import Sequence
 
 from letters_to_santa_ai.clients.geocoding import GeocodingClient
 from letters_to_santa_ai.clients.product_search import (
@@ -20,13 +20,12 @@ from letters_to_santa_ai.workflow.assemble import AssembleNode, SubmissionResult
 from letters_to_santa_ai.workflow.extract import ExtractionAdapter, ExtractNode
 from letters_to_santa_ai.workflow.find_products import FindProductsNode
 from letters_to_santa_ai.workflow.geocode_addresses import GeocodeAddressesNode
+from letters_to_santa_ai.workflow.graph import LetterGraph, StageSpec
 from letters_to_santa_ai.workflow.preflight import InputPreflight
 from letters_to_santa_ai.workflow.route import RouteNode
 from letters_to_santa_ai.workflow.santa_check import SantaCheckNode
 
 LOGGER = logging.getLogger(__name__)
-
-type LetterStage = Callable[[LetterState], LetterState]
 
 
 class LetterService:
@@ -65,8 +64,8 @@ class LetterService:
         session = ProductSearchSession(
             product_search, safety.max_distinct_searches_per_submission
         )
+        graph = self._graph(extraction, notices, session)
         preflight = InputPreflight(safety, notices)
-        stages = self._stages(extraction, notices, session)
 
         letters: list[LetterState] = []
         for draft in accepted:
@@ -83,9 +82,10 @@ class LetterService:
             state = self._prepare(preflight, draft)
             if state is None:
                 continue
-            for stage, fallback in stages:
-                state = self._guard(stage, state, fallback)
-            letters.append(state)
+            letters.append(graph.invoke(state))
+
+        if not session.available:
+            result_notices.append(notices.catalogue_unavailable)
 
         result = self._assemble(letters, base, result_notices)
         LOGGER.info(
@@ -107,18 +107,26 @@ class LetterService:
         search = BreakerAwareProductSearch(self._product_search, self._breaker)
         return extraction, search
 
-    def _stages(
+    def _graph(
         self,
         extraction: ExtractionAdapter,
         notices: NoticesConfig,
         session: ProductSearchSession,
-    ) -> tuple[tuple[LetterStage, str | None], ...]:
-        """Build the per-letter stages with the notice to show when each fails."""
-        return (
-            (ExtractNode(extraction, notices), notices.extraction_failed),
-            (SantaCheckNode(notices), None),
-            (FindProductsNode(session, self._config.safety), None),
-            (GeocodeAddressesNode(self._geocoder), None),
+    ) -> LetterGraph:
+        """Build the per-letter graph over the submission's shared search session."""
+        return LetterGraph(
+            (
+                StageSpec(
+                    "extract",
+                    ExtractNode(extraction, notices),
+                    notices.extraction_failed,
+                ),
+                StageSpec("santa_check", SantaCheckNode(notices)),
+                StageSpec(
+                    "find_products", FindProductsNode(session, self._config.safety)
+                ),
+                StageSpec("geocode", GeocodeAddressesNode(self._geocoder)),
+            )
         )
 
     def _prepare(
@@ -130,23 +138,6 @@ class LetterService:
         except Exception:
             LOGGER.exception("A letter could not be prepared; skipping it.")
             return None
-
-    def _guard(
-        self,
-        stage: LetterStage,
-        state: LetterState,
-        fallback_message: str | None = None,
-    ) -> LetterState:
-        """Run one stage, keeping earlier results when it fails unexpectedly."""
-        try:
-            return stage(state)
-        except Exception:
-            LOGGER.exception(
-                "A letter-processing step failed unexpectedly; keeping earlier results."
-            )
-            if fallback_message is not None and state.rejection_message is None:
-                return state.model_copy(update={"rejection_message": fallback_message})
-            return state
 
     def _assemble(
         self, letters: Sequence[LetterState], base: GeoCoord, notices: list[str]

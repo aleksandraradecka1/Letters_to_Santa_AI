@@ -56,7 +56,9 @@ class BreakerAwareProductSearch:
     def search(self, query: str) -> Channel3SearchResponse:
         """Reserve a search slot, or refuse when searching is paused."""
         if not self._breaker.allow_search():
-            LOGGER.warning("Product search is paused by the circuit breaker.")
+            LOGGER.warning(
+                "Pausing product searches for now; toys will be listed without buy links."
+            )
             raise ProductSearchUnavailable(ProductSearchFailureReason.BREAKER_PAUSED)
         self._breaker.record_search()
         return self._adapter.search(query)

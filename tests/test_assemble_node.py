@@ -78,7 +78,19 @@ def test_empty_submission_has_no_route() -> None:
     result = _assemble(config, router)([], BASE)
     assert result.route is None
     assert router.calls == []
-    assert config.notices.no_address in result.notices
+    assert config.notices.no_address not in result.notices
+
+
+def test_a_wish_only_letter_skips_the_no_address_notice() -> None:
+    """Leave the notice out for a letter with only emotional wishes."""
+    config = _config()
+    router = FakeRouter()
+    letters = [
+        LetterState(raw_input="hello", rejection_message=config.notices.emotional_wish)
+    ]
+    result = _assemble(config, router)(letters, BASE)
+    assert result.route is None
+    assert config.notices.no_address not in result.notices
 
 
 def test_collects_stops_only_from_letters_with_addresses() -> None:
@@ -113,10 +125,10 @@ def test_a_far_stop_switches_the_whole_route_to_sleigh() -> None:
     assert config.notices.no_address not in result.notices
 
 
-
 def test_passes_existing_notices_through() -> None:
     """Keep earlier notices and append the no-address notice after them."""
     config = _config()
     router = FakeRouter()
-    result = _assemble(config, router)([LetterState(raw_input="a")], BASE, ["first"])
+    letters = [LetterState(raw_input="a", toys=[ToyExtraction(name="teddy bear")])]
+    result = _assemble(config, router)(letters, BASE, ["first"])
     assert result.notices == ("first", config.notices.no_address)

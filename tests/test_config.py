@@ -140,6 +140,9 @@ def test_loads_repository_config() -> None:
     assert config.notices.no_address == (
         "Santa Claus will know where you are, no worries, he will use his magic."
     )
+    assert config.notices.catalogue_unavailable == (
+        "Santa's toy catalogue is unavailable right now"
+    )
     assert config.logging.level == "INFO"
     assert config.logging.format
     assert config.logging.quiet_loggers == {

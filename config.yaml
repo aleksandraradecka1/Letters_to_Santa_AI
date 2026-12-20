@@ -120,6 +120,7 @@ NOTICES:
   too_many_letters: "Santa can handle 10 letters at a time — the rest were set aside, please submit them again."
   resting: "Santa's elves are resting right now — please try a Demo Letter, and come back soon for live letters"
   no_address: "Santa Claus will know where you are, no worries, he will use his magic."
+  catalogue_unavailable: "Santa's toy catalogue is unavailable right now"
 
 ROUTING:
   default_base:

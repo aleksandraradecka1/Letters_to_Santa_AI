@@ -12,7 +12,11 @@ from letters_to_santa_ai.clients.geocoding import (
     GeocodingFailureReason,
     GeocodingUnavailable,
 )
-from letters_to_santa_ai.clients.product_search import Channel3SearchResponse
+from letters_to_santa_ai.clients.product_search import (
+    Channel3SearchResponse,
+    ProductSearchFailureReason,
+    ProductSearchUnavailable,
+)
 from letters_to_santa_ai.clients.routing import RoadRoute
 from letters_to_santa_ai.config import AppConfig, ConfigLoader
 from letters_to_santa_ai.schemas import (
@@ -399,3 +403,30 @@ def test_routes_when_an_address_is_geocoded() -> None:
     assert result.route is not None
     assert result.route.mode is RouteMode.SLEIGH_MODE
     assert config.notices.no_address not in result.notices
+
+
+def test_catalogue_failure_is_labelled() -> None:
+    """Label the toy catalogue as unavailable when every search fails."""
+    config = _config()
+    results = {"a": _extraction_with([ToyExtraction(name="teddy bear")], None)}
+    extraction = FakeExtraction(results=results)
+    product_search = FakeProductSearch(
+        failures={
+            "teddy bear": ProductSearchUnavailable(
+                ProductSearchFailureReason.TRANSPORT
+            )
+        }
+    )
+    service = _service(config, extraction=extraction, product_search=product_search)
+    result = service.process([LetterDraft(text="a")], BASE)
+    assert result.letters[0].toys
+    assert result.letters[0].product_matches == []
+    assert config.notices.catalogue_unavailable in result.notices
+
+
+def test_a_working_catalogue_is_not_labelled() -> None:
+    """Stay silent about the catalogue when the searches succeed."""
+    config = _config()
+    service = _service(config)
+    result = service.process([LetterDraft(text="a")], BASE)
+    assert config.notices.catalogue_unavailable not in result.notices

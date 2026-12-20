@@ -207,6 +207,7 @@ class NoticesConfig:
     too_many_letters: str
     resting: str
     no_address: str
+    catalogue_unavailable: str
 
 
 @dataclass(frozen=True)
@@ -745,6 +746,7 @@ class ConfigLoader:
                 "too_many_letters",
                 "resting",
                 "no_address",
+                "catalogue_unavailable",
             ),
             "NOTICES",
         )
@@ -806,6 +808,9 @@ class ConfigLoader:
             ),
             no_address=self._expect_non_empty_str(
                 section["no_address"], "NOTICES.no_address"
+            ),
+            catalogue_unavailable=self._expect_non_empty_str(
+                section["catalogue_unavailable"], "NOTICES.catalogue_unavailable"
             ),
         )
 
