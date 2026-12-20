@@ -20,7 +20,7 @@ class FindProductsNode:
         self._safety = safety
 
     def __call__(self, state: LetterState) -> LetterState:
-        """Return the state with a product per leading toy, or a fallback."""
+        """Return the state with the products found for its leading toys."""
         if state.rejection_message is not None or not state.toys:
             return state
         limit = self._safety.max_toys_per_letter
@@ -33,9 +33,8 @@ class FindProductsNode:
         matches: list[ProductMatch] = []
         for toy in state.toys[:limit]:
             match = self._session.search(toy.name)
-            if match is None:
-                break
-            matches.append(match)
+            if match is not None:
+                matches.append(match)
         if not matches:
             LOGGER.warning("No products were found for this letter's toys.")
         else:

@@ -221,6 +221,27 @@ def test_a_failure_partway_keeps_the_earlier_products() -> None:
     assert adapter.queries == ["a red fire truck", "a teddy bear"]
 
 
+def test_an_empty_search_does_not_stop_later_toys() -> None:
+    """Keep searching a letter's toys after one search returns no product."""
+    config = _config()
+    node, adapter, session = _node(
+        config, [_envelope(), _envelope("Teddy Bear")]
+    )
+    result = node(
+        LetterState(
+            raw_input="a letter",
+            toys=[
+                ToyExtraction(name="a red fire truck"),
+                ToyExtraction(name="a teddy bear"),
+            ],
+        )
+    )
+    assert [match.title for match in result.product_matches] == ["Teddy Bear"]
+    assert adapter.queries == ["a red fire truck", "a teddy bear"]
+    assert session.available is True
+    assert session.searches_used == 2
+
+
 def test_the_toy_description_is_never_logged(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
