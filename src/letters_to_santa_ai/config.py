@@ -75,6 +75,7 @@ class SafetyConfig:
     image_webp_quality: int
     llm_timeout_seconds: float
     channel3_timeout_seconds: float
+    channel3_max_retries: int
     nominatim_timeout_seconds: float
     osrm_timeout_seconds: float
     max_llm_retries: int
@@ -373,6 +374,7 @@ class ConfigLoader:
                 "image_webp_quality",
                 "llm_timeout_seconds",
                 "channel3_timeout_seconds",
+                "channel3_max_retries",
                 "nominatim_timeout_seconds",
                 "osrm_timeout_seconds",
                 "max_llm_retries",
@@ -499,6 +501,10 @@ class ConfigLoader:
             channel3_timeout_seconds=self._expect_positive_number(
                 section["channel3_timeout_seconds"],
                 "SAFETY.channel3_timeout_seconds",
+            ),
+            channel3_max_retries=self._expect_non_negative_int(
+                section["channel3_max_retries"],
+                "SAFETY.channel3_max_retries",
             ),
             nominatim_timeout_seconds=self._expect_positive_number(
                 section["nominatim_timeout_seconds"],

@@ -50,6 +50,7 @@ SAFETY:
   image_webp_quality: 85
   llm_timeout_seconds: 60
   channel3_timeout_seconds: 15
+  channel3_max_retries: 1
   nominatim_timeout_seconds: 10
   osrm_timeout_seconds: 10
   max_llm_retries: 2
