@@ -1,0 +1,11 @@
+{
+  "is_letter_to_santa": true,
+  "child_name": "Joonas",
+  "toys": [
+    {
+      "name": "a storybook to read before bed",
+      "quantity": null
+    }
+  ],
+  "address": "Kluuvisi, Rovaniemi, Finland"
+}

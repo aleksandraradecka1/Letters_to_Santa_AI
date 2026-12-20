@@ -4,7 +4,7 @@
 
 **Blocked by:** 01
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] each model validates the spec field types and defaults
-- [ ] contract tests with recorded fixtures pin the external-service payloads
+- [x] each model validates the spec field types and defaults
+- [x] contract tests with recorded fixtures pin the external-service payloads

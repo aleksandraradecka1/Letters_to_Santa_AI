@@ -1,0 +1,1276 @@
+{
+  "products": [
+    {
+      "id": "3IR50yQ",
+      "title": "Fire Truck",
+      "description": "The PlanToys Fire Truck is an eco-friendly toy vehicle designed to inspire imaginative rescue play. Crafted from a sustainable blend of solid rubberwood and PlanWood, it features a classic red design with a wooden ladder. This toy is specifically designed to help children aged 3 and up develop fine motor skills, hand-eye coordination, and creative language and communication skills.",
+      "brands": [
+        {
+          "id": "xzxx",
+          "name": "Plan Toys"
+        }
+      ],
+      "images": [
+        {
+          "url": "https://cdn.trychannel3.com/aea894af-e3bb-4ae5-a62e-8c514fdbba03?aid=01M9RAHEES9S6FVDTXPVV58WHW&mid=EHTJ",
+          "cleaned_url": "https://cdn.trychannel3.com/a5fe8a42-2780-4a5e-80f2-e5e5cd23dc46?aid=01M9RAHEES9S6FVDTXPVV58WHW&mid=EHTJ",
+          "is_main_image": true,
+          "shot_type": "hero",
+          "alt_text": "Red and tan wooden fire truck toy car with wheels."
+        },
+        {
+          "url": "https://cdn.trychannel3.com/552b4d41-b8c8-4527-b26c-3e8384c225bc?aid=01M9RAHEES9S6FVDTXPVV58WHW&mid=EHTJ",
+          "cleaned_url": "https://cdn.trychannel3.com/0f631fb3-4538-4560-87dd-39a53c71c052?aid=01M9RAHEES9S6FVDTXPVV58WHW&mid=EHTJ",
+          "is_main_image": false,
+          "shot_type": "hero",
+          "alt_text": "Red and tan wooden fire truck toy car with wheels."
+        },
+        {
+          "url": "https://cdn.trychannel3.com/030e00d9-84f0-4a29-914c-4ff8d8c95b7a?aid=01M9RAHEES9S6FVDTXPVV58WHW&mid=EHTJ",
+          "cleaned_url": "https://cdn.trychannel3.com/d0c70bc6-6feb-45ea-8d60-c10731f92889?aid=01M9RAHEES9S6FVDTXPVV58WHW&mid=EHTJ",
+          "is_main_image": false,
+          "shot_type": "hero",
+          "alt_text": "Red and tan wooden fire truck toy car with wheels."
+        }
+      ],
+      "category": {
+        "slug": "toy-trucks-construction-vehicles",
+        "title": "Toy Trucks & Construction Vehicles",
+        "path": [
+          {
+            "slug": "toys-games",
+            "title": "Toys & Games"
+          },
+          {
+            "slug": "toys",
+            "title": "Toys"
+          },
+          {
+            "slug": "play-vehicles",
+            "title": "Play Vehicles"
+          },
+          {
+            "slug": "toy-trucks-construction-vehicles",
+            "title": "Toy Trucks & Construction Vehicles"
+          }
+        ],
+        "has_children": false
+      },
+      "gender": null,
+      "age": null,
+      "materials": [
+        "rubberwood",
+        "PlanWood"
+      ],
+      "key_features": [
+        "Sustainably made in Thailand",
+        "Chemical-free rubberwood trees",
+        "Formaldehyde-free glues",
+        "Organic pigments and water based dyes",
+        "Designed to develop fine motor skills and hand-eye coordination",
+        "ASTM and EN71 safety tested"
+      ],
+      "colors": [
+        {
+          "hex": "#d9443a",
+          "percentage": 0.693
+        },
+        {
+          "hex": "#dddbc9",
+          "percentage": 0.1438
+        },
+        {
+          "hex": "#782222",
+          "percentage": 0.1281
+        }
+      ],
+      "sticker_url": "https://cdn.trychannel3.com/stickers/c6ef0d6b44400cd8da2cc1f24db0dddf010acb2e563a56c16199af9b610eef8c-v2",
+      "offers": [
+        {
+          "url": "https://buy.trychannel3.com/c50567ef-3203-575a-8bd7-53867d8977ef",
+          "domain": "plantoys.com",
+          "price": {
+            "price": 14.99,
+            "compare_at_price": null,
+            "currency": "USD"
+          },
+          "availability": "InStock",
+          "condition": "new",
+          "max_commission_rate": 0.0,
+          "dimensions": {
+            "length": {
+              "number": 3.03,
+              "unit": "in"
+            },
+            "width": {
+              "number": 1.3,
+              "unit": "in"
+            },
+            "height": {
+              "number": 1.69,
+              "unit": "in"
+            },
+            "weight": {
+              "number": 0.21,
+              "unit": "lb"
+            }
+          },
+          "shipping_policy": {
+            "free_shipping_minimum": {
+              "amount": 50.0,
+              "currency": "USD"
+            },
+            "shipping_cost": null,
+            "delivery_days_max": null,
+            "fastest_delivery_days": null,
+            "options": [
+              {
+                "name": null,
+                "cost": null,
+                "free_minimum": {
+                  "amount": 50.0,
+                  "currency": "USD"
+                },
+                "delivery_days_max": null,
+                "delivery_days_min": null
+              }
+            ]
+          },
+          "return_policy": {
+            "accepted": true,
+            "window_days": 30,
+            "window_unlimited": false,
+            "free": false,
+            "return_fee": null,
+            "restocking_fee": false,
+            "refund_types": [
+              "full_refund",
+              "store_credit"
+            ],
+            "return_methods": [
+              "mail"
+            ],
+            "options": [
+              {
+                "window_days": 30,
+                "free": false,
+                "return_fee": null,
+                "restocking_fee_percent": null,
+                "restocking_fee_amount": null,
+                "refund_types": [
+                  "full_refund",
+                  "store_credit"
+                ],
+                "return_methods": [
+                  "mail"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "variants": null,
+      "structured_attributes": {
+        "pattern": [
+          "Solid"
+        ],
+        "play-vehicle-propulsion": [
+          "Push and go"
+        ],
+        "play-vehicle-scale": [
+          "Not to scale"
+        ],
+        "toy-game-material": [
+          "Wood"
+        ],
+        "play-vehicle-lights-and-sounds": [
+          "No effects"
+        ],
+        "recommended-age-group": [
+          "3 years or older"
+        ],
+        "overall-height": [
+          "1.69 in"
+        ],
+        "overall-length": [
+          "3.03 in"
+        ],
+        "overall-width": [
+          "1.3 in"
+        ]
+      },
+      "ratings": null
+    },
+    {
+      "id": "vkg17re",
+      "title": "Qaba 12V Ride on Fire Truck",
+      "description": "Ignite your child's imagination with the Qaba ride on fire truck. This battery-powered electric car for kids features flashing lights, a siren, and a slow start for a secure and thrilling rescue mission experience. It comes equipped with firefighting accessories including an extinguisher, shovel, wrench, and ladder to enhance heroic adventures.",
+      "brands": [
+        {
+          "id": "Y8B4",
+          "name": "Qaba"
+        }
+      ],
+      "images": [
+        {
+          "url": "https://cdn.trychannel3.com/1717aea7-accf-4f7d-9b84-64d5f0485fc8?aid=01M9RAHEES9S6FVDTXPVV58WHW&mid=BIP9",
+          "cleaned_url": null,
+          "is_main_image": true,
+          "shot_type": "hero",
+          "alt_text": "Front and side view of a red ride-on fire truck with details."
+        },
+        {
+          "url": "https://cdn.trychannel3.com/ed512dc2-633c-47c9-a90c-5976693c4b2b?aid=01M9RAHEES9S6FVDTXPVV58WHW&mid=BIP9",
+          "cleaned_url": null,
+          "is_main_image": false,
+          "shot_type": "hero",
+          "alt_text": "Front view of a ride-on fire truck with technical specifications."
+        },
+        {
+          "url": "https://cdn.trychannel3.com/2f864339-5c1f-4352-a3dc-94678e3deac1?aid=01M9RAHEES9S6FVDTXPVV58WHW&mid=BIP9",
+          "cleaned_url": null,
+          "is_main_image": false,
+          "shot_type": "detail",
+          "alt_text": "Close-up of the steering wheel and controls on the fire truck."
+        },
+        {
+          "url": "https://cdn.trychannel3.com/39769303-2d8d-4adf-b147-c28d35c5af41?aid=01M9RAHEES9S6FVDTXPVV58WHW&mid=BIP9",
+          "cleaned_url": null,
+          "is_main_image": false,
+          "shot_type": "on_model",
+          "alt_text": "A young child playing with a red fire truck in a yellow outfit."
+        },
+        {
+          "url": "https://cdn.trychannel3.com/c6ebd9e0-6091-46b3-b52a-fcfe4c3aebdd?aid=01M9RAHEES9S6FVDTXPVV58WHW&mid=BIP9",
+          "cleaned_url": "https://cdn.trychannel3.com/cleaned/v1/c6ebd9e0-6091-46b3-b52a-fcfe4c3aebdd?aid=01M9RAHEES9S6FVDTXPVV58WHW&mid=BIP9",
+          "is_main_image": false,
+          "shot_type": "hero",
+          "alt_text": "Rear three-quarter view of a red and gray ride-on fire truck."
+        },
+        {
+          "url": "https://cdn.trychannel3.com/8cfd8eb7-960b-4450-99da-99bba2a765cb?aid=01M9RAHEES9S6FVDTXPVV58WHW&mid=BIP9",
+          "cleaned_url": null,
+          "is_main_image": false,
+          "shot_type": "in_use",
+          "alt_text": "Ride-on fire truck moving on a dirt road showing slow start."
+        },
+        {
+          "url": "https://cdn.trychannel3.com/c8d49afc-ec87-4067-9ab5-88a868261ee7?aid=01M9RAHEES9S6FVDTXPVV58WHW&mid=BIP9",
+          "cleaned_url": null,
+          "is_main_image": false,
+          "shot_type": "detail",
+          "alt_text": "Close-up of the interior deck of the fire truck."
+        },
+        {
+          "url": "https://cdn.trychannel3.com/46c73a65-e442-471c-84d3-9141c041e4f0?aid=01M9RAHEES9S6FVDTXPVV58WHW&mid=BIP9",
+          "cleaned_url": null,
+          "is_main_image": false,
+          "shot_type": "hero",
+          "alt_text": "Front view of a fire truck with flashing lights and siren."
+        }
+      ],
+      "category": {
+        "slug": "electric-riding-vehicles",
+        "title": "Electric Riding Vehicles",
+        "path": [
+          {
+            "slug": "toys-games",
+            "title": "Toys & Games"
+          },
+          {
+            "slug": "toys",
+            "title": "Toys"
+          },
+          {
+            "slug": "riding-toys",
+            "title": "Riding Toys"
+          },
+          {
+            "slug": "electric-riding-vehicles",
+            "title": "Electric Riding Vehicles"
+          }
+        ],
+        "has_children": false
+      },
+      "gender": null,
+      "age": null,
+      "materials": [
+        "Plastic",
+        "Steel"
+      ],
+      "key_features": [
+        "Battery powered 12V",
+        "Siren and flashing lights",
+        "Includes firefighting tools (extinguisher, shovel, wrench, ladder)",
+        "Soft start for safety",
+        "Horn and music",
+        "Safety strap/seatbelt"
+      ],
+      "colors": [
+        {
+          "hex": "#8f878c",
+          "percentage": 0.1761
+        },
+        {
+          "hex": "#130f10",
+          "percentage": 0.1584
+        },
+        {
+          "hex": "#e50c12",
+          "percentage": 0.1452
+        },
+        {
+          "hex": "#bd050a",
+          "percentage": 0.1383
+        },
+        {
+          "hex": "#b9b0b1",
+          "percentage": 0.1039
+        },
+        {
+          "hex": "#494549",
+          "percentage": 0.0952
+        },
+        {
+          "hex": "#d24d42",
+          "percentage": 0.092
+        },
+        {
+          "hex": "#421618",
+          "percentage": 0.0907
+        }
+      ],
+      "sticker_url": "https://cdn.trychannel3.com/stickers/5ea5023340d9f03a9c3719cb3f08c230ffe696bbb5fc10d49302795cf48ac28b-v2",
+      "offers": [
+        {
+          "url": "https://buy.trychannel3.com/3b957cc8-f53b-5fde-a27e-ce9d59ab873a",
+          "domain": "wayfair.com",
+          "price": {
+            "price": 122.99,
+            "compare_at_price": 138.46,
+            "currency": "USD"
+          },
+          "availability": "InStock",
+          "condition": "new",
+          "max_commission_rate": 0.0,
+          "dimensions": {
+            "length": {
+              "number": 33.9,
+              "unit": "in"
+            },
+            "width": {
+              "number": 19.3,
+              "unit": "in"
+            },
+            "height": {
+              "number": 20.5,
+              "unit": "in"
+            },
+            "weight": {
+              "number": 23.0,
+              "unit": "lb"
+            }
+          },
+          "shipping_policy": {
+            "free_shipping_minimum": {
+              "amount": 35.0,
+              "currency": "USD"
+            },
+            "shipping_cost": {
+              "amount": 6.99,
+              "currency": "USD"
+            },
+            "delivery_days_max": 7,
+            "fastest_delivery_days": 1,
+            "options": [
+              {
+                "name": "Ground Shipping",
+                "cost": {
+                  "amount": 6.99,
+                  "currency": "USD"
+                },
+                "free_minimum": {
+                  "amount": 35.0,
+                  "currency": "USD"
+                },
+                "delivery_days_max": 7,
+                "delivery_days_min": 1
+              },
+              {
+                "name": "One-Day Shipping",
+                "cost": null,
+                "free_minimum": null,
+                "delivery_days_max": 1,
+                "delivery_days_min": null
+              },
+              {
+                "name": "Two-Day Shipping",
+                "cost": null,
+                "free_minimum": null,
+                "delivery_days_max": 2,
+                "delivery_days_min": null
+              }
+            ]
+          },
+          "return_policy": {
+            "accepted": false,
+            "window_days": null,
+            "window_unlimited": false,
+            "free": null,
+            "return_fee": null,
+            "restocking_fee": false,
+            "refund_types": [],
+            "return_methods": [],
+            "options": []
+          }
+        }
+      ],
+      "variants": null,
+      "structured_attributes": {
+        "electric-riding-vehicle-control-options": [
+          "Steering wheel",
+          "Multiple speed modes"
+        ],
+        "toy-game-material": [
+          "Plastic",
+          "Steel"
+        ],
+        "pattern": [
+          "Solid"
+        ],
+        "riding-toy-features": [
+          "Horn",
+          "Lights",
+          "Seat belt / harness",
+          "Sounds/Music",
+          "Steering wheel"
+        ],
+        "battery-size": [
+          "12V"
+        ],
+        "riding-toy-propulsion-type": [
+          "Battery-powered",
+          "Electric"
+        ],
+        "battery-type": [
+          "Rechargeable"
+        ],
+        "overall-height": [
+          "20.5 in"
+        ],
+        "overall-length": [
+          "33.9 in"
+        ],
+        "overall-weight": [
+          "23 lb"
+        ],
+        "overall-width": [
+          "19.3 in"
+        ]
+      },
+      "ratings": {
+        "value": 3.4,
+        "count": 9,
+        "source_count": 1
+      }
+    },
+    {
+      "id": "fVLM2JS",
+      "title": "Little Fire Truck Crazy Motors Car Toy",
+      "description": "The Crazy Motors Little Fire Truck is a retro-style toy vehicle designed for imaginative and pretend play. Created in collaboration with illustrator Steve Simpson, this colorful fire truck features a red body, a silver ladder, and a non-removable driver figure. It is built with metal and plastic details and includes a suspension system for added realism. Its compact 1:43 scale makes it an ideal action-packed work of art for children to use in storytelling and creative thinking.",
+      "brands": [
+        {
+          "id": "l8aJ",
+          "name": "Djeco"
+        }
+      ],
+      "images": [
+        {
+          "url": "https://cdn.trychannel3.com/bac6e7fa-ff74-4ff0-9c13-88e6c4e47280?aid=01M9RAHEES9S6FVDTXPVV58WHW&mid=oBPI",
+          "cleaned_url": "https://cdn.trychannel3.com/cleaned/v1/bac6e7fa-ff74-4ff0-9c13-88e6c4e47280?aid=01M9RAHEES9S6FVDTXPVV58WHW&mid=oBPI",
+          "is_main_image": true,
+          "shot_type": "hero",
+          "alt_text": "Red fire truck toy car with driver and ladder on white background."
+        },
+        {
+          "url": "https://cdn.trychannel3.com/deb20172-355f-4e0f-9e6b-63134a92fa89?aid=01M9RAHEES9S6FVDTXPVV58WHW&mid=oBPI",
+          "cleaned_url": "https://cdn.trychannel3.com/cleaned/v1/deb20172-355f-4e0f-9e6b-63134a92fa89?aid=01M9RAHEES9S6FVDTXPVV58WHW&mid=oBPI",
+          "is_main_image": false,
+          "shot_type": "hero",
+          "alt_text": "Red fire truck toy car with driver and helmet on white background."
+        },
+        {
+          "url": "https://cdn.trychannel3.com/af273109-da4e-4b57-8760-2340b1773a73?aid=01M9RAHEES9S6FVDTXPVV58WHW&mid=oBPI",
+          "cleaned_url": "https://cdn.trychannel3.com/cleaned/v1/af273109-da4e-4b57-8760-2340b1773a73?aid=01M9RAHEES9S6FVDTXPVV58WHW&mid=oBPI",
+          "is_main_image": false,
+          "shot_type": "hero",
+          "alt_text": "Red fire truck toy car with driver shown from the front, displaying movement."
+        },
+        {
+          "url": "https://cdn.trychannel3.com/673d945d-626c-4760-a6d5-1cda0e51f745?aid=01M9RAHEES9S6FVDTXPVV58WHW&mid=oBPI",
+          "cleaned_url": "https://cdn.trychannel3.com/cleaned/v1/673d945d-626c-4760-a6d5-1cda0e51f745?aid=01M9RAHEES9S6FVDTXPVV58WHW&mid=oBPI",
+          "is_main_image": false,
+          "shot_type": "packaging",
+          "alt_text": "Box packaging for the Little Fire Truck Crazy Motors toy car."
+        }
+      ],
+      "category": {
+        "slug": "toy-trucks-construction-vehicles",
+        "title": "Toy Trucks & Construction Vehicles",
+        "path": [
+          {
+            "slug": "toys-games",
+            "title": "Toys & Games"
+          },
+          {
+            "slug": "toys",
+            "title": "Toys"
+          },
+          {
+            "slug": "play-vehicles",
+            "title": "Play Vehicles"
+          },
+          {
+            "slug": "toy-trucks-construction-vehicles",
+            "title": "Toy Trucks & Construction Vehicles"
+          }
+        ],
+        "has_children": false
+      },
+      "gender": null,
+      "age": null,
+      "materials": [
+        "Metal",
+        "Plastic"
+      ],
+      "key_features": [
+        "Retro-style toy fire truck with suspension",
+        "Encourages imaginative play, storytelling, and creative thinking",
+        "Includes one toy vehicle",
+        "Driver is not removable",
+        "1:43 scale",
+        "Ultrasonic metallic paint",
+        "Designed for ages 3 - 9 years"
+      ],
+      "colors": [
+        {
+          "hex": "#c43a26",
+          "percentage": 0.3445
+        },
+        {
+          "hex": "#e05941",
+          "percentage": 0.1427
+        },
+        {
+          "hex": "#dddad3",
+          "percentage": 0.1274
+        },
+        {
+          "hex": "#2f1f27",
+          "percentage": 0.1213
+        },
+        {
+          "hex": "#a33024",
+          "percentage": 0.1149
+        },
+        {
+          "hex": "#c39677",
+          "percentage": 0.1109
+        }
+      ],
+      "sticker_url": "https://cdn.trychannel3.com/stickers/1f1df04cbd8b8ff17a70234bff2c2d0d15857ee9fc4279121c25453c45d54506-v2",
+      "offers": [
+        {
+          "url": "https://buy.trychannel3.com/854defc1-749d-5de7-b888-faee10a56ae1",
+          "domain": "fatbraintoys.com",
+          "price": {
+            "price": 11.95,
+            "compare_at_price": null,
+            "currency": "USD"
+          },
+          "availability": "InStock",
+          "condition": "new",
+          "max_commission_rate": 0.0,
+          "dimensions": {
+            "length": {
+              "number": 3.0,
+              "unit": "in"
+            },
+            "width": {
+              "number": 2.5,
+              "unit": "in"
+            },
+            "height": {
+              "number": 1.75,
+              "unit": "in"
+            },
+            "weight": null
+          },
+          "shipping_policy": {
+            "free_shipping_minimum": {
+              "amount": 99.0,
+              "currency": "USD"
+            },
+            "shipping_cost": {
+              "amount": 7.99,
+              "currency": "USD"
+            },
+            "delivery_days_max": 4,
+            "fastest_delivery_days": 1,
+            "options": [
+              {
+                "name": "Standard shipping",
+                "cost": {
+                  "amount": 7.99,
+                  "currency": "USD"
+                },
+                "free_minimum": {
+                  "amount": 99.0,
+                  "currency": "USD"
+                },
+                "delivery_days_max": 4,
+                "delivery_days_min": 1
+              },
+              {
+                "name": "UPS Next Day Air",
+                "cost": null,
+                "free_minimum": null,
+                "delivery_days_max": 1,
+                "delivery_days_min": 1
+              },
+              {
+                "name": "UPS 2nd Day Air",
+                "cost": null,
+                "free_minimum": null,
+                "delivery_days_max": 2,
+                "delivery_days_min": 2
+              },
+              {
+                "name": "UPS 3-Day Select",
+                "cost": null,
+                "free_minimum": null,
+                "delivery_days_max": 3,
+                "delivery_days_min": 3
+              }
+            ]
+          },
+          "return_policy": {
+            "accepted": true,
+            "window_days": 90,
+            "window_unlimited": false,
+            "free": false,
+            "return_fee": {
+              "amount": 7.99,
+              "currency": "USD"
+            },
+            "restocking_fee": false,
+            "refund_types": [
+              "full_refund",
+              "store_credit"
+            ],
+            "return_methods": [
+              "drop_off"
+            ],
+            "options": [
+              {
+                "window_days": 90,
+                "free": false,
+                "return_fee": {
+                  "amount": 7.99,
+                  "currency": "USD"
+                },
+                "restocking_fee_percent": null,
+                "restocking_fee_amount": null,
+                "refund_types": [
+                  "full_refund",
+                  "store_credit"
+                ],
+                "return_methods": [
+                  "drop_off"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "url": "https://buy.trychannel3.com/91524b97-e26d-527f-876a-66b4144cc89b",
+          "domain": "faoschwarz.com",
+          "price": {
+            "price": 12.0,
+            "compare_at_price": null,
+            "currency": "USD"
+          },
+          "availability": "InStock",
+          "condition": "new",
+          "max_commission_rate": 0.0,
+          "dimensions": {
+            "length": {
+              "number": 2.4,
+              "unit": "in"
+            },
+            "width": {
+              "number": 3.1,
+              "unit": "in"
+            },
+            "height": {
+              "number": 4.7,
+              "unit": "in"
+            },
+            "weight": null
+          },
+          "shipping_policy": {
+            "free_shipping_minimum": {
+              "amount": 100.0,
+              "currency": "USD"
+            },
+            "shipping_cost": null,
+            "delivery_days_max": 10,
+            "fastest_delivery_days": 10,
+            "options": [
+              {
+                "name": "Standard Shipping",
+                "cost": null,
+                "free_minimum": {
+                  "amount": 100.0,
+                  "currency": "USD"
+                },
+                "delivery_days_max": 10,
+                "delivery_days_min": 3
+              }
+            ]
+          },
+          "return_policy": {
+            "accepted": true,
+            "window_days": 30,
+            "window_unlimited": false,
+            "free": false,
+            "return_fee": {
+              "amount": 10.0,
+              "currency": "USD"
+            },
+            "restocking_fee": false,
+            "refund_types": [
+              "full_refund"
+            ],
+            "return_methods": [
+              "mail"
+            ],
+            "options": [
+              {
+                "window_days": 30,
+                "free": false,
+                "return_fee": {
+                  "amount": 10.0,
+                  "currency": "USD"
+                },
+                "restocking_fee_percent": null,
+                "restocking_fee_amount": null,
+                "refund_types": [
+                  "full_refund"
+                ],
+                "return_methods": [
+                  "mail"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "variants": null,
+      "structured_attributes": {
+        "toy-game-material": [
+          "Metal",
+          "Plastic"
+        ],
+        "play-vehicle-scale": [
+          "1:43"
+        ],
+        "recommended-age-group": [
+          "3 years or older"
+        ],
+        "overall-height": [
+          "1.75 in"
+        ],
+        "overall-length": [
+          "3 in"
+        ],
+        "overall-width": [
+          "2.5 in"
+        ]
+      },
+      "ratings": {
+        "value": 5.0,
+        "count": 1,
+        "source_count": 1
+      }
+    },
+    {
+      "id": "4YKIlLu",
+      "title": "Hape Fire Rescue Team Fire Truck Multicolored 3 pc",
+      "description": "A sturdy wooden fire truck playset designed for children ages 3 and up. The set includes a red fire engine with fully functional wheels and an expandable ladder, a bendable firefighter figure that can fit inside the truck and hold a hose, and a trusty rescue dog figure.",
+      "brands": [
+        {
+          "id": "ZFFs",
+          "name": "Hape"
+        }
+      ],
+      "images": [
+        {
+          "url": "https://cdn.trychannel3.com/c8327607-b80e-4d80-b82b-9b08dd27287c?aid=01M9RAHEES9S6FVDTXPVV58WHW&mid=wAe3",
+          "cleaned_url": "https://cdn.trychannel3.com/cleaned/v1/c8327607-b80e-4d80-b82b-9b08dd27287c?aid=01M9RAHEES9S6FVDTXPVV58WHW&mid=wAe3",
+          "is_main_image": true,
+          "shot_type": "packaging",
+          "alt_text": "Box packaging for a Hape Fire Rescue Team fire truck set."
+        },
+        {
+          "url": "https://cdn.trychannel3.com/248634cb-f6c9-4ffe-b815-25d1fa2c3da8?aid=01M9RAHEES9S6FVDTXPVV58WHW&mid=wAe3",
+          "cleaned_url": "https://cdn.trychannel3.com/cleaned/v1/248634cb-f6c9-4ffe-b815-25d1fa2c3da8?aid=01M9RAHEES9S6FVDTXPVV58WHW&mid=wAe3",
+          "is_main_image": false,
+          "shot_type": "hero",
+          "alt_text": "Red fire truck toy with firefighter and animal figure."
+        }
+      ],
+      "category": {
+        "slug": "police-firefighter-playsets",
+        "title": "Police & Firefighter Playsets",
+        "path": [
+          {
+            "slug": "toys-games",
+            "title": "Toys & Games"
+          },
+          {
+            "slug": "toys",
+            "title": "Toys"
+          },
+          {
+            "slug": "dolls-playsets-toy-figures",
+            "title": "Dolls, Playsets & Toy Figures"
+          },
+          {
+            "slug": "toy-playsets",
+            "title": "Toy Playsets"
+          },
+          {
+            "slug": "police-firefighter-playsets",
+            "title": "Police & Firefighter Playsets"
+          }
+        ],
+        "has_children": false
+      },
+      "gender": null,
+      "age": null,
+      "materials": [
+        "Wood"
+      ],
+      "key_features": [
+        "Expandable ladder to reach tall buildings",
+        "Bendable firefighter figure that fits inside the truck",
+        "Included rescue dog figure",
+        "Fully functional wheels",
+        "Child-safe paints"
+      ],
+      "colors": [
+        {
+          "hex": "#7d7e82",
+          "percentage": 0.1435
+        },
+        {
+          "hex": "#c91223",
+          "percentage": 0.1401
+        },
+        {
+          "hex": "#c7928b",
+          "percentage": 0.1297
+        },
+        {
+          "hex": "#514f4f",
+          "percentage": 0.1297
+        },
+        {
+          "hex": "#22181b",
+          "percentage": 0.1234
+        },
+        {
+          "hex": "#cdcec9",
+          "percentage": 0.1226
+        },
+        {
+          "hex": "#f0e3c7",
+          "percentage": 0.1082
+        },
+        {
+          "hex": "#ca4b57",
+          "percentage": 0.1028
+        }
+      ],
+      "sticker_url": "https://cdn.trychannel3.com/stickers/81feeccfe943b43732cb0493b3bedd459427bc504c0492d938dd889000013fbf-v2",
+      "offers": [
+        {
+          "url": "https://buy.trychannel3.com/ad2f1eff-6c87-5af2-8c2a-081fa9b84f79",
+          "domain": "acehardware.com",
+          "price": {
+            "price": 21.99,
+            "compare_at_price": null,
+            "currency": "USD"
+          },
+          "availability": "InStock",
+          "condition": "new",
+          "max_commission_rate": 0.0,
+          "dimensions": null,
+          "shipping_policy": {
+            "free_shipping_minimum": null,
+            "shipping_cost": null,
+            "delivery_days_max": 8,
+            "fastest_delivery_days": 1,
+            "options": [
+              {
+                "name": "Next Day Shipping",
+                "cost": null,
+                "free_minimum": null,
+                "delivery_days_max": 1,
+                "delivery_days_min": 1
+              },
+              {
+                "name": "Second Day Shipping",
+                "cost": null,
+                "free_minimum": null,
+                "delivery_days_max": 2,
+                "delivery_days_min": null
+              },
+              {
+                "name": "Standard Ground Shipping",
+                "cost": null,
+                "free_minimum": null,
+                "delivery_days_max": 8,
+                "delivery_days_min": 3
+              }
+            ]
+          },
+          "return_policy": {
+            "accepted": true,
+            "window_days": 30,
+            "window_unlimited": false,
+            "free": false,
+            "return_fee": null,
+            "restocking_fee": false,
+            "refund_types": [
+              "full_refund",
+              "store_credit"
+            ],
+            "return_methods": [
+              "mail",
+              "in_store"
+            ],
+            "options": [
+              {
+                "window_days": 30,
+                "free": false,
+                "return_fee": null,
+                "restocking_fee_percent": null,
+                "restocking_fee_amount": null,
+                "refund_types": [
+                  "full_refund",
+                  "store_credit"
+                ],
+                "return_methods": [
+                  "mail",
+                  "in_store"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "url": "https://buy.trychannel3.com/bff84759-8e92-54f7-8f0c-a8888f726e3d",
+          "domain": "michaels.com",
+          "price": {
+            "price": 27.99,
+            "compare_at_price": null,
+            "currency": "USD"
+          },
+          "availability": "InStock",
+          "condition": "new",
+          "max_commission_rate": 0.0,
+          "dimensions": {
+            "length": {
+              "number": 7.87,
+              "unit": "in"
+            },
+            "width": {
+              "number": 4.61,
+              "unit": "in"
+            },
+            "height": {
+              "number": 5.91,
+              "unit": "in"
+            },
+            "weight": null
+          },
+          "shipping_policy": {
+            "free_shipping_minimum": null,
+            "shipping_cost": null,
+            "delivery_days_max": 5,
+            "fastest_delivery_days": 1,
+            "options": [
+              {
+                "name": "Express",
+                "cost": null,
+                "free_minimum": null,
+                "delivery_days_max": 2,
+                "delivery_days_min": 2
+              },
+              {
+                "name": "Same Day",
+                "cost": null,
+                "free_minimum": null,
+                "delivery_days_max": 1,
+                "delivery_days_min": 0
+              },
+              {
+                "name": "Standard",
+                "cost": null,
+                "free_minimum": null,
+                "delivery_days_max": 5,
+                "delivery_days_min": 3
+              }
+            ]
+          },
+          "return_policy": {
+            "accepted": true,
+            "window_days": 60,
+            "window_unlimited": false,
+            "free": null,
+            "return_fee": null,
+            "restocking_fee": false,
+            "refund_types": [],
+            "return_methods": [
+              "mail",
+              "in_store"
+            ],
+            "options": [
+              {
+                "window_days": 60,
+                "free": null,
+                "return_fee": null,
+                "restocking_fee_percent": null,
+                "restocking_fee_amount": null,
+                "refund_types": [],
+                "return_methods": [
+                  "mail",
+                  "in_store"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "variants": null,
+      "structured_attributes": {
+        "pattern": [
+          "Solid"
+        ],
+        "car-playset-items-included": [
+          "Toy car(s) included"
+        ],
+        "toy-game-material": [
+          "Wood"
+        ],
+        "playset-items-included": [
+          "Toy figures/dolls"
+        ],
+        "electronic-lights-and-sound": [
+          "None"
+        ],
+        "playset-features": [
+          "Realistic details"
+        ],
+        "toy-playset-items-included": [
+          "Figures",
+          "Vehicles",
+          "Animals"
+        ],
+        "interactive-effects": [
+          "None"
+        ],
+        "material": [
+          "Wood"
+        ],
+        "recommended-age-group": [
+          "3 years or older"
+        ]
+      },
+      "ratings": null
+    },
+    {
+      "id": "ETsgOTc",
+      "title": "Fire Rescue Truck",
+      "description": "The Hape PolyM Fire Rescue Truck is an educational STEM building set designed for children aged 1.5 to 5 years. This 107-piece set features soft, child-friendly plastic blocks with rounded edges for safe play. It encourages creativity and learning about firefighting as children build a fire truck and various rescue vehicles using the included inspiration leaflet and stickers. The set comes in a convenient truck-shaped storage container for easy cleanup.",
+      "brands": [
+        {
+          "id": "ZFFs",
+          "name": "Hape"
+        }
+      ],
+      "images": [
+        {
+          "url": "https://cdn.trychannel3.com/ae391c53-eda5-433f-9ff2-93dce619495e?aid=01M9RAHEES9S6FVDTXPVV58WHW&mid=rB7a",
+          "cleaned_url": null,
+          "is_main_image": true,
+          "shot_type": "hero",
+          "alt_text": "Toy red and yellow fire rescue truck in its box."
+        }
+      ],
+      "category": {
+        "slug": "interlocking-blocks",
+        "title": "Interlocking Blocks",
+        "path": [
+          {
+            "slug": "toys-games",
+            "title": "Toys & Games"
+          },
+          {
+            "slug": "toys",
+            "title": "Toys"
+          },
+          {
+            "slug": "building-toys",
+            "title": "Building Toys"
+          },
+          {
+            "slug": "interlocking-blocks",
+            "title": "Interlocking Blocks"
+          }
+        ],
+        "has_children": false
+      },
+      "gender": null,
+      "age": null,
+      "materials": [
+        "plastic"
+      ],
+      "key_features": [
+        "107-piece fire truck building set",
+        "Designed for ages 1.5 to 5 years",
+        "Promotes STEM learning and creativity",
+        "Soft and rounded edges for safety",
+        "Made from child-friendly plastic",
+        "Includes inspiration leaflet and stickers",
+        "Includes a truck-shaped storage box"
+      ],
+      "colors": [
+        {
+          "hex": "#d83127",
+          "percentage": 0.1659
+        },
+        {
+          "hex": "#ec6c4e",
+          "percentage": 0.161
+        },
+        {
+          "hex": "#b5c7c3",
+          "percentage": 0.1326
+        },
+        {
+          "hex": "#dde4c8",
+          "percentage": 0.127
+        },
+        {
+          "hex": "#e4b669",
+          "percentage": 0.1256
+        },
+        {
+          "hex": "#76abc7",
+          "percentage": 0.105
+        },
+        {
+          "hex": "#a62926",
+          "percentage": 0.0973
+        },
+        {
+          "hex": "#a06d62",
+          "percentage": 0.0855
+        }
+      ],
+      "sticker_url": "https://cdn.trychannel3.com/stickers/9ac2b421a60d74f144e16aea243cfe4f7bd42508abfafc956485ac7032e29f4c-v2",
+      "offers": [
+        {
+          "url": "https://buy.trychannel3.com/c4c1db63-dd8a-5d83-842b-48b2ec2f22fc",
+          "domain": "faoschwarz.com",
+          "price": {
+            "price": 57.0,
+            "compare_at_price": null,
+            "currency": "USD"
+          },
+          "availability": "InStock",
+          "condition": "new",
+          "max_commission_rate": 0.0,
+          "dimensions": null,
+          "shipping_policy": {
+            "free_shipping_minimum": {
+              "amount": 100.0,
+              "currency": "USD"
+            },
+            "shipping_cost": null,
+            "delivery_days_max": 10,
+            "fastest_delivery_days": 10,
+            "options": [
+              {
+                "name": "Standard Shipping",
+                "cost": null,
+                "free_minimum": {
+                  "amount": 100.0,
+                  "currency": "USD"
+                },
+                "delivery_days_max": 10,
+                "delivery_days_min": 3
+              }
+            ]
+          },
+          "return_policy": {
+            "accepted": true,
+            "window_days": 30,
+            "window_unlimited": false,
+            "free": false,
+            "return_fee": {
+              "amount": 10.0,
+              "currency": "USD"
+            },
+            "restocking_fee": false,
+            "refund_types": [
+              "full_refund"
+            ],
+            "return_methods": [
+              "mail"
+            ],
+            "options": [
+              {
+                "window_days": 30,
+                "free": false,
+                "return_fee": {
+                  "amount": 10.0,
+                  "currency": "USD"
+                },
+                "restocking_fee_percent": null,
+                "restocking_fee_amount": null,
+                "refund_types": [
+                  "full_refund"
+                ],
+                "return_methods": [
+                  "mail"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "variants": null,
+      "structured_attributes": {
+        "toy-game-material": [
+          "Plastic"
+        ]
+      },
+      "ratings": null
+    }
+  ],
+  "next_page_token": "eyJjYWNoZV9rZXkiOiAic2VhcmNoOjExYmU0YWZmY2EyNzJlY2QiLCAib2ZmZXJfcG9saWNpZXMiOiB0cnVlLCAib2Zmc2V0IjogNX0="
+}
