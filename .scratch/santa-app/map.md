@@ -44,9 +44,11 @@ A decision-complete, build-ready spec for a public Streamlit app where a child's
 - Logging decided: raw letter text or images, ProductSearch queries, and secrets are never logged; simple extracted info (child name, address, wishes, toys) may be logged. See [09](issues/09-public-safety-cost-and-failure-ux.md).
 - Verification decided (ticket 10): unit seams (graph nodes as pure functions over the typed state; external adapters as injected thin adapter classes), contract tests with recorded fixtures, deterministic demo snapshot tests, privacy checks, a final-stage test with real external connections, and a deployment smoke checklist including the offline Try path (zero live API calls) and the zero-address path (no map, no route). See [10](issues/10-verification-and-acceptance.md).
 
+- Build-ready spec assembled: `.scratch/santa-app/spec.md` now covers architecture and module boundaries, config layout, schemas, workflow, adapters and fallbacks, UI microcopy, demo artifacts, safety/cost guardrails, acceptance criteria, and deployment steps; the previously open fog items (branding/copy, animation, accessibility, observability, unsupported formats, shareable route links/session replay) are decided there. See [11](issues/11-assemble-build-ready-spec.md).
+
 ## Not yet specified
 
-<!-- In-scope fog: real questions not yet sharp enough to ticket. -->
+<!-- In-scope fog: real questions not yet sharp enough to ticket. All of these are now decided in `.scratch/santa-app/spec.md`. -->
 
 - Copy and branding: the app's name, festive tone, and exact rejection microcopy ("Don't mess with the Santa") — sharpen after the UI prototype.
 - Santa animation asset and performance: sleigh visual, frame count, and how animation stays smooth on a public Cloud app — sharpen after the UI prototype.
@@ -83,7 +85,7 @@ A decision-complete, build-ready spec for a public Streamlit app where a child's
 | [08](issues/08-ui-prototype.md) | UI prototype: page flow, shopping list, and Santa animation | prototype | resolved | 01, 06 |
 | [09](issues/09-public-safety-cost-and-failure-ux.md) | Public-app safety, cost, and failure UX | grilling | resolved | 02 |
 | [10](issues/10-verification-and-acceptance.md) | Verification and acceptance strategy | grilling | resolved | 04, 05, 06, 07, 08, 09 |
-| [11](issues/11-assemble-build-ready-spec.md) | Assemble the build-ready spec | task | open | 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 12 |
+| [11](issues/11-assemble-build-ready-spec.md) | Assemble the build-ready spec | task | resolved | 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 12 |
 | [12](issues/12-author-the-10-demo-letters.md) | Author the demo letters | task | resolved | 07 |
 
-**Current frontier**: Ticket 10 is resolved; ticket 11 is unblocked now.
+**Current frontier**: All tickets 01-12 are resolved; the build-ready spec is published at `.scratch/santa-app/spec.md`.
