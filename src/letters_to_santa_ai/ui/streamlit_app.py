@@ -1,0 +1,309 @@
+"""Render the Letters to Santa AI flow as a Streamlit application."""
+
+import logging
+import time
+from collections.abc import Callable, Sequence
+from html import escape
+
+import streamlit as st
+
+from letters_to_santa_ai.schemas import GeoCoord, LetterDraft
+from letters_to_santa_ai.services.demo_catalog import DemoUnavailable
+from letters_to_santa_ai.services.demo_runner import DemoRunner
+from letters_to_santa_ai.ui.presenter import UiPresenter
+from letters_to_santa_ai.ui.runtime import UiServices
+from letters_to_santa_ai.ui.views import (
+    ComposeView,
+    HighlightRole,
+    ProductRowView,
+    ResultView,
+    RouteView,
+    ShoppingView,
+    WishCardView,
+)
+from letters_to_santa_ai.workflow.assemble import SubmissionResult
+
+LOGGER = logging.getLogger(__name__)
+
+
+class SantaApp:
+    """Drive one visitor from the landing hero to the workshop finale."""
+
+    def __init__(
+        self,
+        services: UiServices,
+        presenter: UiPresenter,
+        sleeper: Callable[[float], None] | None = None,
+    ) -> None:
+        """Store the services, the presenter and the pacing function."""
+        self._services = services
+        self._presenter = presenter
+        self._sleeper = sleeper if sleeper is not None else time.sleep
+
+    def run(self) -> None:
+        """Configure the page and render the stage the visitor is on."""
+        ui = self._services.config.ui
+        st.set_page_config(page_title=ui.title, page_icon=ui.santa_mark)
+        st.markdown(f"<style>{ui.theme_css}</style>", unsafe_allow_html=True)
+        if "stage" not in st.session_state:
+            st.session_state["stage"] = "landing"
+        stage = st.session_state["stage"]
+        if stage == "landing":
+            self._render_landing()
+        elif stage in ("compose", "compose-batch"):
+            self._render_compose(stage)
+        elif stage == "demo":
+            self._render_demo_picker()
+        elif stage == "reading":
+            self._render_reading()
+        else:
+            self._render_result()
+
+    def _render_landing(self) -> None:
+        """Render the hero with the three starting choices."""
+        view = self._presenter.landing()
+        st.markdown(
+            "<div class='hero'>"
+            f"<div class='santa'>{view.santa_mark}</div>"
+            f"<h1>{view.title}</h1>"
+            f"<p class='cta'>{view.tagline}</p>"
+            f"<p class='sub'>{view.subtitle}</p>"
+            "</div>",
+            unsafe_allow_html=True,
+        )
+        columns = st.columns(len(view.choices))
+        for column, choice in zip(columns, view.choices, strict=True):
+            with column:
+                st.markdown(
+                    "<div class='wood choice'>"
+                    f"<strong>{choice.label}</strong><br/><span>{choice.detail}</span>"
+                    "</div>",
+                    unsafe_allow_html=True,
+                )
+                if st.button(choice.label, key=f"choice-{choice.key}"):
+                    self._start(choice.key)
+
+    def _render_compose(self, stage: str) -> None:
+        """Render the letter-writing screen for single or batch mode."""
+        view = self._presenter.compose("batch" if stage == "compose-batch" else "single")
+        st.markdown(f"<h2>{view.heading}</h2>", unsafe_allow_html=True)
+        st.caption(view.hint)
+        st.markdown(
+            f"<p class='privacy'>{view.privacy_notice}</p>"
+            f"<p class='privacy'>{view.commission_note}</p>",
+            unsafe_allow_html=True,
+        )
+        drafts = self._batch_drafts(view) if view.mode == "batch" else self._single_drafts(view)
+        if drafts is not None:
+            self._submit(drafts)
+
+    def _single_drafts(self, view: ComposeView) -> Sequence[LetterDraft] | None:
+        """Render the write and photo tabs of a single letter and its send button."""
+        formats = tuple(name.lower() for name in self._services.config.safety.image_formats)
+        write_tab, photo_tab = st.tabs([view.tab_write, view.tab_photo])
+        with write_tab:
+            text = st.text_area(view.letter_placeholder, key="single-text")
+        with photo_tab:
+            upload = st.file_uploader(
+                view.photo_prompt, type=list(formats), key="single-photo"
+            )
+            st.caption(view.photo_browse)
+        if not st.button(view.send_button, key="send-single"):
+            return None
+        images = (upload.getvalue(),) if upload is not None else ()
+        return (LetterDraft(text=text, images=images),)
+
+    def _batch_drafts(self, view: ComposeView) -> Sequence[LetterDraft] | None:
+        """Render one field per child with an add-letter control and its send button."""
+        if "batch-count" not in st.session_state:
+            st.session_state["batch-count"] = 1
+        count = st.session_state["batch-count"]
+        drafts: list[LetterDraft] = []
+        for index in range(count):
+            st.markdown(f"<p class='from'>{view.from_label}</p>", unsafe_allow_html=True)
+            text = st.text_area(
+                view.letter_placeholder, key=f"batch-text-{index}", label_visibility="collapsed"
+            )
+            drafts.append(LetterDraft(text=text))
+        if st.button(view.add_letter, key="add-letter"):
+            st.session_state["batch-count"] = count + 1
+            st.rerun()
+        if not st.button(view.send_button, key="send-batch"):
+            return None
+        return tuple(draft for draft in drafts if draft.text.strip())
+
+    def _render_demo_picker(self) -> None:
+        """Render the demo envelopes by theme name."""
+        view = self._presenter.demo_picker()
+        st.markdown(f"<h2>{view.heading}</h2>", unsafe_allow_html=True)
+        st.caption(view.hint)
+        columns = st.columns(2)
+        for index, choice in enumerate(view.choices):
+            with columns[index % 2]:
+                if st.button(choice.name, key=f"demo-{choice.id}"):
+                    self._run_demo(choice.id)
+
+    def _render_reading(self) -> None:
+        """Animate Santa reading the submission, then reveal the result."""
+        plan = self._presenter.reading_plan(self._result())
+        placeholder = st.empty()
+        for index, _step in enumerate(plan.steps):
+            lines = [f"**{plan.heading}**"] + [
+                f"- {step}" for step in plan.steps[: index + 1]
+            ]
+            with placeholder.container():
+                st.markdown("\n".join(lines))
+                st.progress((index + 1) / len(plan.steps))
+            self._sleeper(plan.delay_seconds)
+        placeholder.empty()
+        st.session_state["stage"] = "result"
+        st.rerun()
+
+    def _render_result(self) -> None:
+        """Render every revealed section of the submission result."""
+        view = self._presenter.result_view(self._result())
+        for banner in view.banners:
+            st.warning(banner)
+        self._render_stamp(view)
+        self._render_magic(view)
+        self._render_wishes(view)
+        if view.shopping is not None:
+            self._render_shopping(view.shopping)
+        if view.route is not None:
+            self._render_route(view.route)
+        if view.no_address_notice is not None:
+            st.markdown(
+                f"<div class='nomap'>🧭 {view.no_address_notice}</div>",
+                unsafe_allow_html=True,
+            )
+        if view.finale_heading is not None:
+            st.markdown(
+                "<div class='finale'><div class='elf'>🧝</div>"
+                f"<h2>{view.finale_heading}</h2>"
+                f"<p>{view.finale_copy}</p></div>",
+                unsafe_allow_html=True,
+            )
+        self._render_restart(view)
+
+    def _render_stamp(self, view: ResultView) -> None:
+        """Render the not-a-letter stamp when it is present."""
+        if view.stamp is None:
+            return
+        st.markdown(f"<div class='stamp'>{view.stamp}</div>", unsafe_allow_html=True)
+        st.markdown(f"<p>{view.stamp_reason}</p>", unsafe_allow_html=True)
+
+    def _render_magic(self, view: ResultView) -> None:
+        """Render the warm magic card when it is present."""
+        if view.magic_heading is None:
+            return
+        st.markdown(
+            "<div class='magic'>"
+            f"<h2>{view.magic_heading}</h2>"
+            f"<p>{view.magic_copy}</p>"
+            f"<blockquote>{view.magic_quote}</blockquote>"
+            "</div>",
+            unsafe_allow_html=True,
+        )
+
+    def _render_wishes(self, view: ResultView) -> None:
+        """Render the letter cards when the submission carries any wishes."""
+        if not view.wish_cards:
+            return
+        st.markdown(f"<h2>{view.letter_heading}</h2>", unsafe_allow_html=True)
+        st.caption(view.letter_hint)
+        for card in view.wish_cards:
+            self._render_wish_card(card)
+
+    def _render_wish_card(self, card: WishCardView) -> None:
+        """Render one letter as a paper card with its coloured highlights."""
+        ui = self._services.config.ui
+        colours = {
+            HighlightRole.NAME: ui.highlight_name_color,
+            HighlightRole.ADDRESS: ui.highlight_address_color,
+            HighlightRole.WISH: ui.highlight_wish_color,
+        }
+        body = "".join(
+            (
+                f"<span style='color:{colours[segment.role]}'>{escape(segment.text)}</span>"
+                if segment.role in colours
+                else escape(segment.text)
+            )
+            for segment in card.segments
+        )
+        st.markdown(f"<div class='wishcard'>{body}</div>", unsafe_allow_html=True)
+        if card.toy_cap_notice is not None:
+            st.info(card.toy_cap_notice)
+
+    def _render_shopping(self, view: ShoppingView) -> None:
+        """Render the shopping list from the catalogue or the workshop shelf."""
+        st.markdown(f"<h2>{view.heading}</h2>", unsafe_allow_html=True)
+        st.caption(view.hint)
+        st.markdown("<div class='belt'></div>", unsafe_allow_html=True)
+        if not view.available:
+            st.markdown(
+                f"<div class='badge'>{view.shelf_badge}</div>", unsafe_allow_html=True
+            )
+            st.markdown(f"<p>{view.shelf_explanation}</p>", unsafe_allow_html=True)
+            for name in view.shelf_names:
+                st.markdown(f"<div class='prod'>{name}</div>", unsafe_allow_html=True)
+            return
+        for row in view.rows:
+            self._render_product(row)
+        st.caption(view.disclosure)
+
+    def _render_product(self, row: ProductRowView) -> None:
+        """Render one matched product with its price and buy link."""
+        st.markdown(f"<div class='prod'><strong>{escape(row.title)}</strong></div>", unsafe_allow_html=True)
+        details = [row.price, row.compare_at_price, row.domain]
+        st.markdown(" · ".join(part for part in details if part), unsafe_allow_html=True)
+        if row.buy_url is not None:
+            st.link_button(row.view_label, row.buy_url)
+
+    def _render_route(self, view: RouteView) -> None:
+        """Render the route section as an ordered list of stops, without a map."""
+        st.markdown(f"<h2>{view.heading}</h2>", unsafe_allow_html=True)
+        st.markdown(f"<div class='badge'>{view.mode_label}</div>", unsafe_allow_html=True)
+        st.caption(view.base_label)
+        st.markdown(f"<div class='nomap'>{view.note}</div>", unsafe_allow_html=True)
+        st.markdown(" → ".join(escape(stop) for stop in view.stops), unsafe_allow_html=True)
+        if view.fallback_notice is not None:
+            st.info(view.fallback_notice)
+
+    def _render_restart(self, view: ResultView) -> None:
+        """Render the try-again or start-over control that resets the session."""
+        label = view.try_again or self._services.config.ui.restart
+        if st.button(label, key="restart"):
+            st.session_state.clear()
+            st.rerun()
+
+    def _start(self, key: str) -> None:
+        """Switch to the stage that the chosen landing option opens."""
+        stages = {"single": "compose", "batch": "compose-batch", "demo": "demo"}
+        st.session_state["stage"] = stages[key]
+        st.rerun()
+
+    def _submit(self, drafts: Sequence[LetterDraft]) -> None:
+        """Run live letters through the service and move on to the reading."""
+        default_base = self._services.config.routing.default_base
+        base = GeoCoord(latitude=default_base.latitude, longitude=default_base.longitude)
+        self._store(self._services.service.process(drafts, base))
+
+    def _run_demo(self, demo_id: str) -> None:
+        """Run a committed demo with no live calls and move on to the reading."""
+        try:
+            artifacts = self._services.demos.load(demo_id)
+        except DemoUnavailable as error:
+            LOGGER.warning("Demo %s is unavailable: %s", demo_id, error.detail)
+            st.warning(error.notice)
+            return
+        self._store(DemoRunner(self._services.config, artifacts).run())
+
+    def _store(self, result: SubmissionResult) -> None:
+        """Keep the finished result and move on to the reading stage."""
+        st.session_state["result"] = result
+        st.session_state["stage"] = "reading"
+        st.rerun()
+
+    def _result(self) -> SubmissionResult:
+        """Return the submission result kept for this visit."""
+        return st.session_state["result"]

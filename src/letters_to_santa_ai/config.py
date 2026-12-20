@@ -232,6 +232,79 @@ class NoticesConfig:
 
 
 @dataclass(frozen=True)
+class DemoChoiceConfig:
+    """Hold one demo picker choice as a theme name and its demo id."""
+
+    id: str
+    name: str
+
+
+@dataclass(frozen=True)
+class UiConfig:
+    """Hold the visitor-facing copy and styling of the Streamlit interface."""
+
+    title: str
+    tagline: str
+    hero_subtitle: str
+    santa_mark: str
+    choice_single_label: str
+    choice_single_detail: str
+    choice_batch_label: str
+    choice_batch_detail: str
+    choice_demo_label: str
+    choice_demo_detail: str
+    compose_heading: str
+    compose_batch_heading: str
+    compose_hint_single: str
+    compose_hint_batch: str
+    tab_write: str
+    tab_photo: str
+    letter_placeholder: str
+    from_label: str
+    add_letter: str
+    send_button: str
+    photo_prompt: str
+    photo_browse: str
+    privacy_notice: str
+    commission_note: str
+    demo_heading: str
+    demo_hint: str
+    demo_choices: tuple[DemoChoiceConfig, ...]
+    reading_heading: str
+    reading_steps: tuple[str, ...]
+    reading_step_stopped: str
+    reading_step_delay_seconds: float
+    letter_heading: str
+    letter_hint: str
+    toy_cap_notice: str
+    shopping_heading: str
+    shopping_hint: str
+    shelf_badge: str
+    shelf_explanation: str
+    route_heading: str
+    route_base_prefix: str
+    route_mode_sleigh: str
+    route_mode_car: str
+    route_note_sleigh: str
+    route_note_car: str
+    map_unavailable: str
+    disclosure: str
+    view_toy: str
+    finale_heading: str
+    finale_copy: str
+    stamp: str
+    stamp_reason: str
+    try_again: str
+    magic_heading: str
+    magic_copy: str
+    restart: str
+    highlight_name_color: str
+    highlight_address_color: str
+    highlight_wish_color: str
+    theme_css: str
+
+
+@dataclass(frozen=True)
 class AppConfig:
     """Hold the complete typed application configuration."""
 
@@ -243,6 +316,7 @@ class AppConfig:
     notices: NoticesConfig
     routing: RoutingConfig
     logging: LoggingConfig
+    ui: UiConfig
 
 
 class ConfigLoader:
@@ -264,6 +338,7 @@ class ConfigLoader:
                 "NOTICES",
                 "ROUTING",
                 "LOGGING",
+                "UI",
             ),
             "config",
         )
@@ -292,6 +367,7 @@ class ConfigLoader:
         logging_config = self._parse_logging(
             self._expect_mapping(root["LOGGING"], "LOGGING")
         )
+        ui = self._parse_ui(self._expect_mapping(root["UI"], "UI"))
         if len(model.tiers) != len(safety.tier_worst_case_usd):
             raise ConfigError(
                 "MODEL.tiers and SAFETY.tier_worst_case_usd must have matching lengths"
@@ -306,6 +382,7 @@ class ConfigLoader:
             notices=notices,
             routing=routing,
             logging=logging_config,
+            ui=ui,
         )
 
     def _resolve_config_path(self, config_path: Path | None) -> Path:
@@ -981,6 +1058,273 @@ class ConfigLoader:
                 section["quiet_loggers"], "LOGGING.quiet_loggers"
             ),
         )
+
+    def _parse_ui(self, section: dict[str, object]) -> UiConfig:
+        """Validate and build the UI section."""
+        self._check_keys(
+            section,
+            (
+                "title",
+                "tagline",
+                "hero_subtitle",
+                "santa_mark",
+                "choice_single_label",
+                "choice_single_detail",
+                "choice_batch_label",
+                "choice_batch_detail",
+                "choice_demo_label",
+                "choice_demo_detail",
+                "compose_heading",
+                "compose_batch_heading",
+                "compose_hint_single",
+                "compose_hint_batch",
+                "tab_write",
+                "tab_photo",
+                "letter_placeholder",
+                "from_label",
+                "add_letter",
+                "send_button",
+                "photo_prompt",
+                "photo_browse",
+                "privacy_notice",
+                "commission_note",
+                "demo_heading",
+                "demo_hint",
+                "demo_choices",
+                "reading_heading",
+                "reading_steps",
+                "reading_step_stopped",
+                "reading_step_delay_seconds",
+                "letter_heading",
+                "letter_hint",
+                "toy_cap_notice",
+                "shopping_heading",
+                "shopping_hint",
+                "shelf_badge",
+                "shelf_explanation",
+                "route_heading",
+                "route_base_prefix",
+                "route_mode_sleigh",
+                "route_mode_car",
+                "route_note_sleigh",
+                "route_note_car",
+                "map_unavailable",
+                "disclosure",
+                "view_toy",
+                "finale_heading",
+                "finale_copy",
+                "stamp",
+                "stamp_reason",
+                "try_again",
+                "magic_heading",
+                "magic_copy",
+                "restart",
+                "highlight_name_color",
+                "highlight_address_color",
+                "highlight_wish_color",
+                "theme_css",
+            ),
+            "UI",
+        )
+        reading_steps = self._expect_string_tuple(
+            section["reading_steps"], "UI.reading_steps"
+        )
+        if len(reading_steps) < 2:
+            raise ConfigError("UI.reading_steps must list at least two steps")
+        return UiConfig(
+            title=self._expect_non_empty_str(section["title"], "UI.title"),
+            tagline=self._expect_non_empty_str(section["tagline"], "UI.tagline"),
+            hero_subtitle=self._expect_non_empty_str(
+                section["hero_subtitle"], "UI.hero_subtitle"
+            ),
+            santa_mark=self._expect_non_empty_str(
+                section["santa_mark"], "UI.santa_mark"
+            ),
+            choice_single_label=self._expect_non_empty_str(
+                section["choice_single_label"], "UI.choice_single_label"
+            ),
+            choice_single_detail=self._expect_non_empty_str(
+                section["choice_single_detail"], "UI.choice_single_detail"
+            ),
+            choice_batch_label=self._expect_non_empty_str(
+                section["choice_batch_label"], "UI.choice_batch_label"
+            ),
+            choice_batch_detail=self._expect_non_empty_str(
+                section["choice_batch_detail"], "UI.choice_batch_detail"
+            ),
+            choice_demo_label=self._expect_non_empty_str(
+                section["choice_demo_label"], "UI.choice_demo_label"
+            ),
+            choice_demo_detail=self._expect_non_empty_str(
+                section["choice_demo_detail"], "UI.choice_demo_detail"
+            ),
+            compose_heading=self._expect_non_empty_str(
+                section["compose_heading"], "UI.compose_heading"
+            ),
+            compose_batch_heading=self._expect_non_empty_str(
+                section["compose_batch_heading"], "UI.compose_batch_heading"
+            ),
+            compose_hint_single=self._expect_non_empty_str(
+                section["compose_hint_single"], "UI.compose_hint_single"
+            ),
+            compose_hint_batch=self._expect_non_empty_str(
+                section["compose_hint_batch"], "UI.compose_hint_batch"
+            ),
+            tab_write=self._expect_non_empty_str(
+                section["tab_write"], "UI.tab_write"
+            ),
+            tab_photo=self._expect_non_empty_str(
+                section["tab_photo"], "UI.tab_photo"
+            ),
+            letter_placeholder=self._expect_non_empty_str(
+                section["letter_placeholder"], "UI.letter_placeholder"
+            ),
+            from_label=self._expect_non_empty_str(
+                section["from_label"], "UI.from_label"
+            ),
+            add_letter=self._expect_non_empty_str(
+                section["add_letter"], "UI.add_letter"
+            ),
+            send_button=self._expect_non_empty_str(
+                section["send_button"], "UI.send_button"
+            ),
+            photo_prompt=self._expect_non_empty_str(
+                section["photo_prompt"], "UI.photo_prompt"
+            ),
+            photo_browse=self._expect_non_empty_str(
+                section["photo_browse"], "UI.photo_browse"
+            ),
+            privacy_notice=self._expect_non_empty_str(
+                section["privacy_notice"], "UI.privacy_notice"
+            ),
+            commission_note=self._expect_non_empty_str(
+                section["commission_note"], "UI.commission_note"
+            ),
+            demo_heading=self._expect_non_empty_str(
+                section["demo_heading"], "UI.demo_heading"
+            ),
+            demo_hint=self._expect_non_empty_str(
+                section["demo_hint"], "UI.demo_hint"
+            ),
+            demo_choices=self._expect_demo_choices(
+                section["demo_choices"], "UI.demo_choices"
+            ),
+            reading_heading=self._expect_non_empty_str(
+                section["reading_heading"], "UI.reading_heading"
+            ),
+            reading_steps=reading_steps,
+            reading_step_stopped=self._expect_non_empty_str(
+                section["reading_step_stopped"], "UI.reading_step_stopped"
+            ),
+            reading_step_delay_seconds=self._expect_non_negative_number(
+                section["reading_step_delay_seconds"],
+                "UI.reading_step_delay_seconds",
+            ),
+            letter_heading=self._expect_non_empty_str(
+                section["letter_heading"], "UI.letter_heading"
+            ),
+            letter_hint=self._expect_non_empty_str(
+                section["letter_hint"], "UI.letter_hint"
+            ),
+            toy_cap_notice=self._expect_non_empty_str(
+                section["toy_cap_notice"], "UI.toy_cap_notice"
+            ),
+            shopping_heading=self._expect_non_empty_str(
+                section["shopping_heading"], "UI.shopping_heading"
+            ),
+            shopping_hint=self._expect_non_empty_str(
+                section["shopping_hint"], "UI.shopping_hint"
+            ),
+            shelf_badge=self._expect_non_empty_str(
+                section["shelf_badge"], "UI.shelf_badge"
+            ),
+            shelf_explanation=self._expect_non_empty_str(
+                section["shelf_explanation"], "UI.shelf_explanation"
+            ),
+            route_heading=self._expect_non_empty_str(
+                section["route_heading"], "UI.route_heading"
+            ),
+            route_base_prefix=self._expect_non_empty_str(
+                section["route_base_prefix"], "UI.route_base_prefix"
+            ),
+            route_mode_sleigh=self._expect_non_empty_str(
+                section["route_mode_sleigh"], "UI.route_mode_sleigh"
+            ),
+            route_mode_car=self._expect_non_empty_str(
+                section["route_mode_car"], "UI.route_mode_car"
+            ),
+            route_note_sleigh=self._expect_non_empty_str(
+                section["route_note_sleigh"], "UI.route_note_sleigh"
+            ),
+            route_note_car=self._expect_non_empty_str(
+                section["route_note_car"], "UI.route_note_car"
+            ),
+            map_unavailable=self._expect_non_empty_str(
+                section["map_unavailable"], "UI.map_unavailable"
+            ),
+            disclosure=self._expect_non_empty_str(
+                section["disclosure"], "UI.disclosure"
+            ),
+            view_toy=self._expect_non_empty_str(
+                section["view_toy"], "UI.view_toy"
+            ),
+            finale_heading=self._expect_non_empty_str(
+                section["finale_heading"], "UI.finale_heading"
+            ),
+            finale_copy=self._expect_non_empty_str(
+                section["finale_copy"], "UI.finale_copy"
+            ),
+            stamp=self._expect_non_empty_str(section["stamp"], "UI.stamp"),
+            stamp_reason=self._expect_non_empty_str(
+                section["stamp_reason"], "UI.stamp_reason"
+            ),
+            try_again=self._expect_non_empty_str(
+                section["try_again"], "UI.try_again"
+            ),
+            magic_heading=self._expect_non_empty_str(
+                section["magic_heading"], "UI.magic_heading"
+            ),
+            magic_copy=self._expect_non_empty_str(
+                section["magic_copy"], "UI.magic_copy"
+            ),
+            restart=self._expect_non_empty_str(
+                section["restart"], "UI.restart"
+            ),
+            highlight_name_color=self._expect_non_empty_str(
+                section["highlight_name_color"], "UI.highlight_name_color"
+            ),
+            highlight_address_color=self._expect_non_empty_str(
+                section["highlight_address_color"], "UI.highlight_address_color"
+            ),
+            highlight_wish_color=self._expect_non_empty_str(
+                section["highlight_wish_color"], "UI.highlight_wish_color"
+            ),
+            theme_css=self._expect_non_empty_str(
+                section["theme_css"], "UI.theme_css"
+            ),
+        )
+
+    def _expect_demo_choices(
+        self, value: object, context: str
+    ) -> tuple[DemoChoiceConfig, ...]:
+        """Require demo picker choices with an id and a theme name."""
+        items = self._expect_sequence(value, context)
+        choices: list[DemoChoiceConfig] = []
+        for index, item in enumerate(items):
+            entry_context = f"{context}[{index}]"
+            entry = self._expect_mapping(item, entry_context)
+            self._check_keys(entry, ("id", "name"), entry_context)
+            choices.append(
+                DemoChoiceConfig(
+                    id=self._expect_non_empty_str(
+                        entry["id"], f"{entry_context}.id"
+                    ),
+                    name=self._expect_non_empty_str(
+                        entry["name"], f"{entry_context}.name"
+                    ),
+                )
+            )
+        return tuple(choices)
 
     def _expect_log_level(self, value: object, context: str) -> str:
         """Require a valid logging level name."""

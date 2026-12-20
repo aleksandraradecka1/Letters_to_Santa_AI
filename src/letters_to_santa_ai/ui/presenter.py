@@ -1,0 +1,323 @@
+"""Turns configuration and submission results into visitor-facing views."""
+
+import logging
+
+from letters_to_santa_ai.config import AppConfig
+from letters_to_santa_ai.schemas import GeoCoord, LetterState, ProductMatch
+from letters_to_santa_ai.ui.views import (
+    ChoiceView,
+    ComposeView,
+    DemoChoiceView,
+    DemoPickerView,
+    HighlightRole,
+    LandingView,
+    ProductRowView,
+    ReadingPlan,
+    ResultView,
+    RouteView,
+    SegmentView,
+    ShoppingView,
+    WishCardView,
+)
+from letters_to_santa_ai.workflow.assemble import SubmissionResult
+from letters_to_santa_ai.workflow.route import RouteMode
+
+LOGGER = logging.getLogger(__name__)
+
+
+class UiPresenter:
+    """Builds every visitor-facing view from configuration and a submission result."""
+
+    def __init__(self, config: AppConfig) -> None:
+        """Store the configuration whose UI copy every view is built from."""
+        self._config = config
+
+    def landing(self) -> LandingView:
+        """Build the landing hero with the three starting choices."""
+        ui = self._config.ui
+        choices = (
+            ChoiceView("single", ui.choice_single_label, ui.choice_single_detail),
+            ChoiceView("batch", ui.choice_batch_label, ui.choice_batch_detail),
+            ChoiceView("demo", ui.choice_demo_label, ui.choice_demo_detail),
+        )
+        return LandingView(
+            santa_mark=ui.santa_mark,
+            title=ui.title,
+            tagline=ui.tagline,
+            subtitle=ui.hero_subtitle,
+            choices=choices,
+        )
+
+    def compose(self, mode: str) -> ComposeView:
+        """Build the letter-writing screen for single or batch mode."""
+        ui = self._config.ui
+        batch = mode == "batch"
+        return ComposeView(
+            mode="batch" if batch else "single",
+            heading=ui.compose_batch_heading if batch else ui.compose_heading,
+            hint=ui.compose_hint_batch if batch else ui.compose_hint_single,
+            tab_write=ui.tab_write,
+            tab_photo=ui.tab_photo,
+            letter_placeholder=ui.letter_placeholder,
+            from_label=ui.from_label,
+            add_letter=ui.add_letter,
+            send_button=ui.send_button,
+            photo_prompt=ui.photo_prompt,
+            photo_browse=ui.photo_browse,
+            privacy_notice=ui.privacy_notice,
+            commission_note=ui.commission_note,
+        )
+
+    def demo_picker(self) -> DemoPickerView:
+        """Build the demo picker listing every theme by name."""
+        ui = self._config.ui
+        choices = tuple(
+            DemoChoiceView(id=choice.id, name=choice.name) for choice in ui.demo_choices
+        )
+        return DemoPickerView(heading=ui.demo_heading, hint=ui.demo_hint, choices=choices)
+
+    def reading_plan(self, result: SubmissionResult) -> ReadingPlan:
+        """Build the reading substeps, stopping early on the rejected paths."""
+        ui = self._config.ui
+        steps = ui.reading_steps
+        if not result.letters or all(self._unreadable(letter) for letter in result.letters):
+            return ReadingPlan(
+                heading=ui.reading_heading,
+                steps=steps[:1],
+                delay_seconds=ui.reading_step_delay_seconds,
+                stopped=True,
+            )
+        if any(self._not_a_letter(letter) for letter in result.letters):
+            return ReadingPlan(
+                heading=ui.reading_heading,
+                steps=(steps[0], ui.reading_step_stopped),
+                delay_seconds=ui.reading_step_delay_seconds,
+                stopped=True,
+            )
+        return ReadingPlan(
+            heading=ui.reading_heading,
+            steps=steps,
+            delay_seconds=ui.reading_step_delay_seconds,
+            stopped=False,
+        )
+
+    def result_view(self, result: SubmissionResult) -> ResultView:
+        """Build every result section, revealing only the sections that carry news."""
+        ui = self._config.ui
+        notices = self._config.notices
+        letters = result.letters
+        not_letters = [letter for letter in letters if self._not_a_letter(letter)]
+        emotional = [letter for letter in letters if self._emotional(letter)]
+        wishes = [letter for letter in letters if self._is_wish(letter)]
+        has_toys = any(letter.toys for letter in letters)
+        catalogue_available = notices.catalogue_unavailable not in result.notices
+        wish_cards = tuple(self._wish_card(letter) for letter in wishes)
+        shopping = self._shopping(letters, catalogue_available) if has_toys else None
+        route = self._route(result) if result.route is not None else None
+        no_address_notice = (
+            notices.no_address if result.route is None and has_toys else None
+        )
+        banners = tuple(
+            notice
+            for notice in result.notices
+            if notice not in (notices.no_address, notices.catalogue_unavailable)
+        )
+        has_news = bool(wish_cards) or bool(emotional)
+        return ResultView(
+            banners=banners,
+            letter_heading=ui.letter_heading,
+            letter_hint=ui.letter_hint,
+            wish_cards=wish_cards,
+            stamp=ui.stamp if not_letters else None,
+            stamp_reason=ui.stamp_reason if not_letters else None,
+            try_again=ui.try_again if not_letters else None,
+            magic_heading=ui.magic_heading if emotional else None,
+            magic_copy=ui.magic_copy if emotional else None,
+            magic_quote=notices.emotional_wish if emotional else None,
+            shopping=shopping,
+            route=route,
+            no_address_notice=no_address_notice,
+            finale_heading=ui.finale_heading if has_news else None,
+            finale_copy=ui.finale_copy if has_news else None,
+        )
+
+    def highlight(
+        self,
+        text: str,
+        name: str,
+        address: str | None,
+        toys: tuple[str, ...],
+    ) -> tuple[SegmentView, ...]:
+        """Split a letter into coloured segments for the name, address and wishes."""
+        candidates = (
+            (name, HighlightRole.NAME),
+            (address, HighlightRole.ADDRESS),
+            *((toy, HighlightRole.WISH) for toy in toys),
+        )
+        located = self._locate_spans(text, candidates)
+        if not located:
+            return (SegmentView(text, HighlightRole.PLAIN),)
+        segments: list[SegmentView] = []
+        cursor = 0
+        for start, end, role in located:
+            if start > cursor:
+                segments.append(SegmentView(text[cursor:start], HighlightRole.PLAIN))
+            segments.append(SegmentView(text[start:end], role))
+            cursor = end
+        if cursor < len(text):
+            segments.append(SegmentView(text[cursor:], HighlightRole.PLAIN))
+        return tuple(segments)
+
+    def _locate_spans(
+        self,
+        text: str,
+        candidates: tuple[tuple[str | None, HighlightRole], ...],
+    ) -> tuple[tuple[int, int, HighlightRole], ...]:
+        """Find the first non-overlapping span of every candidate value."""
+        lowered = text.lower()
+        taken: list[tuple[int, int]] = []
+        located: list[tuple[int, int, HighlightRole]] = []
+        for value, role in candidates:
+            if not value:
+                continue
+            start = lowered.find(value.lower())
+            if start < 0:
+                continue
+            end = start + len(value)
+            if any(start < taken_end and taken_start < end for taken_start, taken_end in taken):
+                continue
+            taken.append((start, end))
+            located.append((start, end, role))
+        located.sort(key=lambda span: span[0])
+        return tuple(located)
+
+    def _is_wish(self, letter: LetterState) -> bool:
+        """Tell whether the letter is a genuine Santa letter carrying toys."""
+        return (
+            letter.is_letter_to_santa
+            and letter.rejection_message is None
+            and bool(letter.toys)
+        )
+
+    def _not_a_letter(self, letter: LetterState) -> bool:
+        """Tell whether the letter is not addressed to Santa at all."""
+        return letter.rejection_message is None and not letter.is_letter_to_santa
+
+    def _emotional(self, letter: LetterState) -> bool:
+        """Tell whether the letter carries only emotional wishes."""
+        return letter.rejection_message == self._config.notices.emotional_wish
+
+    def _unreadable(self, letter: LetterState) -> bool:
+        """Tell whether the letter could not be read or was rejected on input."""
+        return letter.rejection_message is not None and not self._emotional(letter)
+
+    def _wish_card(self, letter: LetterState) -> WishCardView:
+        """Build one paper letter card with its colours, toys and cap notice."""
+        ui = self._config.ui
+        toys = tuple(toy.name for toy in letter.toys)
+        maximum = self._config.safety.max_toys_per_letter
+        cap_notice = (
+            ui.toy_cap_notice.format(max_toys=maximum)
+            if len(letter.toys) > maximum
+            else None
+        )
+        return WishCardView(
+            child_name=letter.child_name,
+            address=letter.address,
+            segments=self.highlight(
+                letter.raw_input, letter.child_name, letter.address, toys
+            ),
+            toys=toys,
+            toy_cap_notice=cap_notice,
+        )
+
+    def _shopping(self, letters: tuple[LetterState, ...], available: bool) -> ShoppingView:
+        """Build the shopping list from the catalogue or the workshop shelf."""
+        ui = self._config.ui
+        rows = (
+            tuple(
+                self._product_row(product)
+                for letter in letters
+                for product in letter.product_matches
+            )
+            if available
+            else ()
+        )
+        shelf_names = (
+            ()
+            if available
+            else tuple(toy.name for letter in letters for toy in letter.toys)
+        )
+        return ShoppingView(
+            heading=ui.shopping_heading,
+            hint=ui.shopping_hint,
+            available=available,
+            rows=rows,
+            shelf_names=shelf_names,
+            shelf_badge=ui.shelf_badge,
+            shelf_explanation=ui.shelf_explanation,
+            disclosure=ui.disclosure,
+            view_label=ui.view_toy,
+        )
+
+    def _product_row(self, product: ProductMatch) -> ProductRowView:
+        """Build one shopping row from a matched product."""
+        ui = self._config.ui
+        offer = product.offers[0] if product.offers else None
+        images = product.images or []
+        main = next(
+            (image for image in images if image.is_main_image),
+            images[0] if images else None,
+        )
+        image_url = (main.cleaned_url or main.url) if main is not None else None
+        return ProductRowView(
+            title=product.title,
+            buy_url=offer.url if offer is not None else None,
+            domain=offer.domain if offer is not None else None,
+            price=(
+                self._format_price(offer.price.price, offer.price.currency)
+                if offer is not None
+                else None
+            ),
+            compare_at_price=(
+                self._format_price(
+                    offer.price.compare_at_price, offer.price.currency
+                )
+                if offer is not None and offer.price.compare_at_price is not None
+                else None
+            ),
+            image_url=image_url,
+            view_label=ui.view_toy,
+        )
+
+    def _route(self, result: SubmissionResult) -> RouteView:
+        """Build the route section with its mode, note and ordered stop addresses."""
+        ui = self._config.ui
+        assert result.route is not None
+        route = result.route
+        is_car = route.mode is RouteMode.XMAS_CAR
+        addresses = {
+            self._coord_key(letter.geocoded_address): letter.address
+            for letter in result.letters
+            if letter.geocoded_address is not None
+        }
+        stops = tuple(addresses.get(self._coord_key(stop), "") for stop in route.stops)
+        return RouteView(
+            heading=ui.route_heading,
+            mode=route.mode.value,
+            mode_label=ui.route_mode_car if is_car else ui.route_mode_sleigh,
+            note=ui.route_note_car if is_car else ui.route_note_sleigh,
+            base_label=f"{ui.route_base_prefix}{self._config.routing.default_base.name}",
+            stops=stops,
+            fallback_notice=route.fallback_notice,
+        )
+
+    def _format_price(self, amount: float, currency: str) -> str:
+        """Format a price as its currency code and amount."""
+        return f"{currency} {amount:.2f}"
+
+    def _coord_key(self, coord: GeoCoord | None) -> tuple[float, float] | None:
+        """Round a coordinate so stops can be matched back to their letters."""
+        if coord is None:
+            return None
+        return (round(coord.latitude, 6), round(coord.longitude, 6))

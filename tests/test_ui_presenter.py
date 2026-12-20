@@ -1,0 +1,274 @@
+"""Tests for the pure UI presenter that turns results into visitor-facing views."""
+
+from letters_to_santa_ai.config import ConfigLoader
+from letters_to_santa_ai.schemas import (
+    GeoCoord,
+    LetterState,
+    Offer,
+    Price,
+    ProductImage,
+    ProductMatch,
+    ToyExtraction,
+)
+from letters_to_santa_ai.ui.presenter import UiPresenter
+from letters_to_santa_ai.ui.views import HighlightRole
+from letters_to_santa_ai.workflow.assemble import SubmissionResult
+from letters_to_santa_ai.workflow.route import RouteMode, RouteResult
+
+BASE = GeoCoord(latitude=66.5039, longitude=25.7294)
+STOP_A = GeoCoord(latitude=66.497551, longitude=25.7247793)
+STOP_B = GeoCoord(latitude=66.5029176, longitude=25.7292955)
+
+TITLE = "Letters to Santa AI"
+TAGLINE = "Share your wishes with Santa"
+CHOICE_LABELS = ("Single letter", "Batch of letters", "Demo")
+DEMO_NAMES = (
+    "Space enthusiast",
+    "Train lover next door",
+    "Bear hug seeker",
+    "Wish from the heart",
+    "Star gazer",
+)
+STAMP = "Don't mess with the Santa"
+MAGIC = "Good luck! Santa Claus will know where you are, no worries, he will use his magic."
+NO_ADDRESS = "Santa Claus will know where you are, no worries, he will use his magic."
+NOTICES = ConfigLoader().load().notices
+
+
+def _presenter() -> UiPresenter:
+    """Build a presenter over the repository configuration."""
+    return UiPresenter(ConfigLoader().load())
+
+
+def _letter(
+    text: str = "Dear Santa, I would love a wooden train.",
+    *,
+    name: str = "Aino",
+    toys: tuple[str, ...] = (),
+    address: str | None = None,
+    geocoded: GeoCoord | None = None,
+    rejection: str | None = None,
+    to_santa: bool = True,
+) -> LetterState:
+    """Build one letter state with the given outcome."""
+    return LetterState(
+        raw_input=text,
+        is_letter_to_santa=to_santa,
+        child_name=name,
+        toys=[ToyExtraction(name=toy) for toy in toys],
+        address=address,
+        rejection_message=rejection,
+        geocoded_address=geocoded,
+    )
+
+
+def _product(title: str = "Wooden train", price: float = 92.48) -> ProductMatch:
+    """Build one matched product with a single offer."""
+    return ProductMatch(
+        id="p1",
+        title=title,
+        images=[ProductImage(url="https://img.example/train.png")],
+        offers=[
+            Offer(
+                url="https://buy.trychannel3.com/train",
+                domain="shop.example",
+                price=Price(price=price, currency="USD"),
+                availability="InStock",
+            )
+        ],
+    )
+
+
+def _result(
+    letters: tuple[LetterState, ...],
+    *,
+    route: RouteResult | None = None,
+    notices: tuple[str, ...] = (),
+) -> SubmissionResult:
+    """Build a submission result with the given letters, route and notices."""
+    return SubmissionResult(letters=letters, base=BASE, route=route, notices=notices)
+
+
+def test_landing_offers_the_three_choices():
+    """Landing shows the big Santa hero with the title, tagline and three choices."""
+    view = _presenter().landing()
+
+    assert view.title == TITLE
+    assert view.tagline == TAGLINE
+    assert view.santa_mark
+    assert tuple(choice.label for choice in view.choices) == CHOICE_LABELS
+    assert tuple(choice.key for choice in view.choices) == ("single", "batch", "demo")
+
+
+def test_compose_single_offers_write_and_photo_tabs():
+    """Single compose shows the write/photo tabs and the privacy and commission notes."""
+    view = _presenter().compose("single")
+
+    assert view.mode == "single"
+    assert view.tab_write
+    assert view.tab_photo
+    assert view.privacy_notice.startswith("Please don't include real names, addresses")
+    assert view.commission_note == (
+        "Channel 3 enables a commission from the items bought using the provided links."
+    )
+
+
+def test_compose_batch_offers_one_field_per_child():
+    """Batch compose shows the add-letter control and the batch hint."""
+    view = _presenter().compose("batch")
+
+    assert view.mode == "batch"
+    assert view.add_letter == "＋ Add another letter"
+    assert view.from_label == "From (optional)"
+    assert view.hint == "One field per child — each letter can end at a different address."
+
+
+def test_demo_picker_names_the_five_themes_in_order():
+    """Demo picker lists the five theme names in spec order mapped to the demo ids."""
+    view = _presenter().demo_picker()
+
+    assert view.heading
+    assert tuple(choice.name for choice in view.choices) == DEMO_NAMES
+    assert tuple(choice.id for choice in view.choices) == (
+        "sleigh-batch",
+        "car-batch",
+        "no-address",
+        "heart",
+        "car-single",
+    )
+
+
+def test_reading_plan_walks_all_five_steps_for_a_wish_letter():
+    """A readable wish letter walks the five substeps and does not stop."""
+    result = _result((_letter(toys=("wooden train",)),))
+
+    plan = _presenter().reading_plan(result)
+
+    assert plan.heading == "Santa is reading…"
+    assert len(plan.steps) == 5
+    assert plan.stopped is False
+    assert plan.delay_seconds == 0.65
+
+
+def test_reading_plan_stops_at_the_santa_check_for_a_non_letter():
+    """A message that is not a letter to Santa stops at the Santa check step."""
+    result = _result((_letter(to_santa=False),))
+
+    plan = _presenter().reading_plan(result)
+
+    assert len(plan.steps) == 2
+    assert plan.stopped is True
+    assert plan.steps[1] == "Hmm — is this really for Santa? 🤔"
+
+
+def test_reading_plan_stops_early_when_a_letter_cannot_be_read():
+    """An unreadable letter stops right after the envelope is opened."""
+    result = _result((_letter(rejection="Santa's elves couldn't read this letter right now."),))
+
+    plan = _presenter().reading_plan(result)
+
+    assert len(plan.steps) == 1
+    assert plan.stopped is True
+
+
+def test_result_view_marks_a_non_letter_with_the_stamp():
+    """A message that is not for Santa shows the stamp and nothing else."""
+    view = _presenter().result_view(_result((_letter(to_santa=False),)))
+
+    assert view.stamp == STAMP
+    assert view.stamp_reason
+    assert view.try_again
+    assert view.wish_cards == ()
+    assert view.shopping is None
+    assert view.route is None
+    assert view.finale_heading is None
+
+
+def test_result_view_shows_the_magic_card_for_emotional_wishes():
+    """A heart-only letter shows the warm magic card with its exact text."""
+    view = _presenter().result_view(
+        _result((_letter(toys=(), rejection=NOTICES.emotional_wish),))
+    )
+
+    assert view.magic_heading == "Santa will work on it"
+    assert view.magic_quote == MAGIC
+    assert view.stamp is None
+    assert view.finale_heading == "The elves have started work already!"
+
+
+def test_result_view_lists_wishes_shopping_and_route():
+    """A deliverable letter shows the wish card, the shopping list and the route."""
+    presenter = _presenter()
+    first = _letter(
+        "Dear Santa, Aino would love a wooden train.",
+        name="Aino",
+        toys=("wooden train",),
+        address="Rovakatu 1",
+        geocoded=STOP_A,
+    )
+    first = first.model_copy(update={"product_matches": [_product("Wooden train")]})
+    second = _letter(
+        "Dear Santa, Eetu would love some train tracks.",
+        name="Eetu",
+        toys=("train tracks",),
+        address="Koskikatu 20",
+        geocoded=STOP_B,
+    )
+    second = second.model_copy(update={"product_matches": [_product("Train tracks")]})
+    route = RouteResult(
+        mode=RouteMode.XMAS_CAR,
+        stops=(STOP_B, STOP_A),
+        geometry={"type": "LineString", "coordinates": []},
+        fallback_notice=None,
+    )
+
+    view = presenter.result_view(_result((first, second), route=route))
+
+    assert tuple(card.child_name for card in view.wish_cards) == ("Aino", "Eetu")
+    assert view.shopping is not None
+    assert view.shopping.available is True
+    assert len(view.shopping.rows) == 2
+    assert view.route is not None
+    assert view.route.mode_label == "Xmas Car"
+    assert view.route.note == "Close to home, so Santa is driving this year."
+    assert view.route.base_label == "Base of Operations: Rovaniemi, Finland"
+    assert view.route.stops == ("Koskikatu 20", "Rovakatu 1")
+    assert view.finale_heading == "The elves have started work already!"
+
+
+def test_result_view_keeps_the_shopping_list_without_an_address():
+    """A letter without an address still shows its shopping list and no route."""
+    view = _presenter().result_view(
+        _result((_letter(toys=("teddy bear",)),), notices=(NO_ADDRESS,))
+    )
+
+    assert view.shopping is not None
+    assert view.route is None
+    assert view.no_address_notice == NO_ADDRESS
+
+
+def test_result_view_uses_the_workshop_shelf_when_the_catalogue_is_down():
+    """A down catalogue lists toys by name from the workshop shelf."""
+    view = _presenter().result_view(
+        _result((_letter(toys=("wooden train", "train tracks"),),), notices=(NOTICES.catalogue_unavailable,))
+    )
+
+    assert view.shopping is not None
+    assert view.shopping.available is False
+    assert view.shopping.rows == ()
+    assert view.shopping.shelf_names == ("wooden train", "train tracks")
+    assert view.shopping.shelf_badge == "🏭 FROM THE WORKSHOP SHELF"
+
+
+def test_highlight_segments_rebuild_the_letter_text():
+    """Highlighting returns segments whose text joins back to the letter."""
+    text = "Dear Santa, Aino at Rovakatu 1 would love a wooden train."
+    presenter = _presenter()
+
+    segments = presenter.highlight(text, "Aino", "Rovakatu 1", ("wooden train",))
+
+    assert "".join(segment.text for segment in segments) == text
+    roles = {segment.role for segment in segments}
+    assert HighlightRole.NAME in roles
+    assert HighlightRole.ADDRESS in roles
+    assert HighlightRole.WISH in roles

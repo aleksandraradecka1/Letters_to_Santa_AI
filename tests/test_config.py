@@ -167,6 +167,33 @@ def test_loads_repository_config() -> None:
         "httpcore": "WARNING",
         "urllib3": "WARNING",
     }
+    assert config.ui.title == "Letters to Santa AI"
+    assert config.ui.tagline == "Share your wishes with Santa"
+    assert config.ui.hero_subtitle
+    assert config.ui.privacy_notice.startswith("Please don't include real names")
+    assert config.ui.commission_note == (
+        "Channel 3 enables a commission from the items bought using the "
+        "provided links."
+    )
+    assert [choice.id for choice in config.ui.demo_choices] == [
+        "sleigh-batch",
+        "car-batch",
+        "no-address",
+        "heart",
+        "car-single",
+    ]
+    assert config.ui.reading_step_delay_seconds == 0.65
+    assert len(config.ui.reading_steps) == 5
+
+
+def test_ui_reading_steps_need_two(tmp_path: Path) -> None:
+    """Raise a config error when the reading plan lists fewer than two steps."""
+    def shorten_steps(data: dict[str, object]) -> None:
+        """Reduce the reading steps to a single entry."""
+        data["UI"]["reading_steps"] = ["Opening the envelope"]
+
+    with pytest.raises(ConfigError):
+        ConfigLoader().load(_write_mutated_config(tmp_path, shorten_steps))
 
 
 def test_missing_config_file_fails_loudly(tmp_path: Path) -> None:

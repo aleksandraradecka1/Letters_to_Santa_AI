@@ -154,3 +154,101 @@ LOGGING:
     httpx: WARNING
     httpcore: WARNING
     urllib3: WARNING
+
+UI:
+  title: "Letters to Santa AI"
+  tagline: "Share your wishes with Santa"
+  hero_subtitle: "Write a letter and watch the workshop turn it into gifts — and a delivery route."
+  santa_mark: "🧑‍🎄"
+  choice_single_label: "Single letter"
+  choice_single_detail: "One letter, one wish list"
+  choice_batch_label: "Batch of letters"
+  choice_batch_detail: "Letters from lots of children"
+  choice_demo_label: "Demo"
+  choice_demo_detail: "See how the magic works"
+  compose_heading: "✉️ Your letter"
+  compose_batch_heading: "🧒 Batch of letters"
+  compose_hint_single: "Type it, or photograph handwriting — Santa reads both."
+  compose_hint_batch: "One field per child — each letter can end at a different address."
+  tab_write: "✍️ Write it"
+  tab_photo: "📷 Photo of a letter"
+  letter_placeholder: "Dear Santa, I would love…"
+  from_label: "From (optional)"
+  add_letter: "＋ Add another letter"
+  send_button: "Send to Santa 🎄"
+  photo_prompt: "📷 Drop photos of handwritten letters here"
+  photo_browse: "Browse photos"
+  privacy_notice: "Please don't include real names, addresses, school details, phone numbers, or other personal information. Santa's demo works fine with pretend details — and anything you type or upload may be sent to external AI and product-search services to work its magic."
+  commission_note: "Channel 3 enables a commission from the items bought using the provided links."
+  demo_heading: "🎁 Demo letters"
+  demo_hint: "Pick an envelope and peek at how a letter turns into gifts."
+  demo_choices:
+    - id: sleigh-batch
+      name: "Space enthusiast"
+    - id: car-batch
+      name: "Train lover next door"
+    - id: no-address
+      name: "Bear hug seeker"
+    - id: heart
+      name: "Wish from the heart"
+    - id: car-single
+      name: "Star gazer"
+  reading_heading: "Santa is reading…"
+  reading_steps:
+    - "Opening the envelope 📩"
+    - "Checking it is really for Santa 🎅"
+    - "Listening for wishes ✨"
+    - "Tying up the shopping list 🎁"
+    - "Asking the reindeer the way 🦌"
+  reading_step_stopped: "Hmm — is this really for Santa? 🤔"
+  reading_step_delay_seconds: 0.65
+  letter_heading: "💭 Letter with wishes"
+  letter_hint: "Straight from the letter, in Santa's own words:"
+  toy_cap_notice: "We took the first {max_toys} wishes from this letter — Santa needs to save some $$$ for other wishes too!"
+  shopping_heading: "🎁 Shopping list"
+  shopping_hint: "The elves found these for each wish:"
+  shelf_badge: "🏭 FROM THE WORKSHOP SHELF"
+  shelf_explanation: "The toy catalogue is having a little nap, so the elves grabbed these beauties from the shelf."
+  route_heading: "🗺️ Santa's route"
+  route_base_prefix: "Base of Operations: "
+  route_mode_sleigh: "Sleigh Mode"
+  route_mode_car: "Xmas Car"
+  route_note_sleigh: "The reindeer re-ordered the stops so nobody waits too long."
+  route_note_car: "Close to home, so Santa is driving this year."
+  map_unavailable: "Santa's map is unavailable right now"
+  disclosure: "We may earn a commission when you buy through links on this page."
+  view_toy: "View toy →"
+  finale_heading: "The elves have started work already!"
+  finale_copy: "Toys are being wrapped, the route is plotted, and the reindeer are warming up. Merry Christmas! 🎄"
+  stamp: "Don't mess with the Santa"
+  stamp_reason: "This doesn't look like a letter to Santa — and Santa's workshop only answers letters written to him. Try again starting with 'Dear Santa…' and he will read every word."
+  try_again: "Try a different letter ✉️"
+  magic_heading: "Santa will work on it"
+  magic_copy: "Some wishes cannot be wrapped in paper — but Santa has read yours, and he will work on it."
+  restart: "↺ Start over"
+  highlight_name_color: "#b3261e"
+  highlight_address_color: "#1a7f37"
+  highlight_wish_color: "#8a5a00"
+  theme_css: |
+    .stApp { background: repeating-linear-gradient(90deg, #8c2f27 0 22px, #812a22 22px 24px); }
+    .lights { text-align: center; font-size: 22px; letter-spacing: 6px; }
+    .hero { text-align: center; color: #fff3dc; }
+    .hero .santa { font-size: 84px; line-height: 1; }
+    .hero h1 { margin: 4px 0; }
+    .wood { background: #6b3f21; border-radius: 14px; padding: 18px;
+            box-shadow: inset 0 0 0 3px #4a2a13, 0 6px 0 #3a2010; color: #ffe9c9; }
+    .wishcard { background: #fffaf0; border: 1px dashed #c9a86a; border-radius: 10px;
+                padding: 14px; margin: 6px 0; color: #3a2c1a; transform: rotate(-0.6deg); }
+    .wishcard blockquote { margin: 6px 0; }
+    .belt { height: 18px; border-radius: 6px; margin: 10px 0;
+            background: repeating-linear-gradient(90deg, #4a4a4a 0 14px, #333 14px 28px); }
+    .prod { background: #5a3418; border-radius: 10px; padding: 12px; margin: 8px 0; color: #ffe9c9; }
+    .badge { display: inline-block; background: #d9a441; color: #3a2c1a; border-radius: 8px;
+             padding: 4px 10px; font-weight: 700; letter-spacing: 1px; }
+    .stamp { display: inline-block; border: 4px solid #b3261e; color: #b3261e; border-radius: 10px;
+             padding: 10px 18px; font-weight: 800; letter-spacing: 2px; transform: rotate(-8deg); }
+    .magic { background: #fff4d6; border: 2px solid #e3b23c; border-radius: 12px;
+             padding: 16px; margin: 10px 0; color: #4a3410; }
+    .nomap { background: #4a2a13; border-radius: 10px; padding: 14px; color: #ffe9c9; }
+    .finale { text-align: center; color: #fff3dc; }
+    .finale .elf { font-size: 64px; }
