@@ -1,6 +1,8 @@
 # Letters to Santa AI
 
-Share a child's letter to Santa and watch it turn into a toy shopping list and a Santa delivery route from Rovaniemi — or try one of the ready-made demo letters.
+This is a Streamlit app that allows the user to input a letter to Santa (typed or photographed) and then turns it into a toy shopping list and a Santa delivery route. LangGraph orchestrates the workflow: OpenRouter reads the letter, Channel3 performs a semantic search to obtain the toys, Nominatim geocodes the address, OSRM plans the route, and Folium draws the map.
+
+<img src="images/streamlit.png" width="120" alt="Streamlit"> <img src="images/langgraph.png" width="120" alt="LangGraph"> <img src="images/openrouter.png" width="120" alt="OpenRouter"> <img src="images/channel3.svg" width="120" alt="Channel3"> <img src="images/osm.jpg" width="120" alt="Nominatim"> <img src="images/osrm.svg" width="120" alt="OSRM"> <img src="images/folium.png" width="120" alt="Folium">
 
 ## Setup
 
@@ -26,14 +28,8 @@ Share a child's letter to Santa and watch it turn into a toy shopping list and a
 uv run streamlit run app.py
 ```
 
-## Test
-
-```bash
-uv run pytest
-```
-
 ## Deploy
 
-The app runs as one Streamlit app on Streamlit Community Cloud. See
-[docs/deployment.md](docs/deployment.md) for the deploy steps and the release
-smoke checklist.
+The app runs on Streamlit Community Cloud. Please visit the link: <xxx>
+
+![Demo](images/app_demo.png)
