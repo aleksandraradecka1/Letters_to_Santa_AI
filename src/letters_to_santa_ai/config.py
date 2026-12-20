@@ -177,6 +177,7 @@ class NoticesConfig:
     image_reasons: dict[str, str]
     too_many_images: str
     extraction_failed: str
+    emotional_wish: str
 
 
 @dataclass(frozen=True)
@@ -680,6 +681,7 @@ class ConfigLoader:
                 "image_reasons",
                 "too_many_images",
                 "extraction_failed",
+                "emotional_wish",
             ),
             "NOTICES",
         )
@@ -723,6 +725,9 @@ class ConfigLoader:
             ),
             extraction_failed=self._expect_non_empty_str(
                 section["extraction_failed"], "NOTICES.extraction_failed"
+            ),
+            emotional_wish=self._expect_non_empty_str(
+                section["emotional_wish"], "NOTICES.emotional_wish"
             ),
         )
 

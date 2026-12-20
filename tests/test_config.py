@@ -109,6 +109,10 @@ def test_loads_repository_config() -> None:
         "Santa's elves couldn't read this letter right now. Please try a demo "
         "letter or try again in a moment."
     )
+    assert config.notices.emotional_wish == (
+        "Good luck! Santa Claus will know where you are, no worries, he will "
+        "use his magic."
+    )
     assert config.logging.level == "INFO"
     assert config.logging.format
 
