@@ -3,6 +3,7 @@
 from letters_to_santa_ai.config import ConfigLoader
 from letters_to_santa_ai.schemas import (
     GeoCoord,
+    LetterImage,
     LetterState,
     Offer,
     Price,
@@ -59,6 +60,17 @@ def _letter(
         address=address,
         rejection_message=rejection,
         geocoded_address=geocoded,
+    )
+
+
+def _photo() -> LetterImage:
+    """Build one small uploaded letter photo."""
+    return LetterImage(
+        data=b"\xff\xd8\xff\xe0photo",
+        media_type="image/jpeg",
+        format="JPEG",
+        width=40,
+        height=20,
     )
 
 
@@ -401,3 +413,32 @@ def test_highlight_segments_rebuild_the_letter_text():
     assert HighlightRole.NAME in roles
     assert HighlightRole.ADDRESS in roles
     assert HighlightRole.WISH in roles
+
+
+def test_wish_card_shows_the_photo_when_a_letter_has_no_text():
+    """A letter sent as a photo alone carries its uploaded photo, not empty text."""
+    letter = _letter("", toys=("wooden train",)).model_copy(
+        update={"image": _photo()}
+    )
+
+    view = _presenter().result_view(_result((letter,)))
+
+    card = view.wish_cards[0]
+    assert card.photo is not None
+    assert card.photo.startswith("data:image/jpeg;base64,")
+    assert "".join(segment.text for segment in card.segments) == ""
+
+
+def test_wish_card_keeps_the_text_when_the_letter_was_typed():
+    """A typed letter draws its own words and never its uploaded photo."""
+    letter = _letter(
+        "Dear Santa, I would love a wooden train.", toys=("wooden train",)
+    ).model_copy(update={"image": _photo()})
+
+    view = _presenter().result_view(_result((letter,)))
+
+    card = view.wish_cards[0]
+    assert card.photo is None
+    assert "".join(segment.text for segment in card.segments) == (
+        "Dear Santa, I would love a wooden train."
+    )

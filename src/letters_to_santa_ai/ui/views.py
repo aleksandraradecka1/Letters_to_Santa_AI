@@ -89,13 +89,14 @@ class ReadingPlan:
 
 @dataclass(frozen=True)
 class WishCardView:
-    """Represent one letter drawn as a paper card with highlights and toys."""
+    """Represent one letter drawn as a paper card with highlights, toys and photo."""
 
     child_name: str
     address: str | None
     segments: tuple[SegmentView, ...]
     toys: tuple[str, ...]
     toy_cap_notice: str | None
+    photo: str | None = None
 
 
 @dataclass(frozen=True)

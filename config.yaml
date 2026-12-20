@@ -255,6 +255,9 @@ UI:
   highlight_address_background: "rgba(26, 127, 55, 0.20)"
   highlight_wish_background: "rgba(138, 90, 0, 0.24)"
   highlight_span_html: "<span style='background:{background};border-radius:4px;padding:0 3px'>{text}</span>"
+  wish_photo_html: "<img class='wishphoto' src='{src}' alt='{alt}'/>"
+  wish_photo_alt: "The letter photo you sent"
+  image_data_uri: "data:{media_type};base64,{payload}"
   product_image_width: 120
   landing_choice_css: |
     .stApp [class*="st-key-choice-"] button {
@@ -343,6 +346,7 @@ UI:
     .cards .wishcard:nth-child(3n) { transform: rotate(1.4deg); }
     .wishcard .cap { margin-top: 8px; font-size: 0.82rem; color: #8a5a00; }
     .wishcard blockquote { margin: 6px 0; }
+    .wishcard .wishphoto { display: block; width: 100%; height: auto; border-radius: 8px; }
     .belt { height: 18px; border-radius: 6px; margin: 10px 0;
             background: repeating-linear-gradient(90deg, #4a4a4a 0 14px, #333 14px 28px); }
     .prod { background: #5a3418; border-radius: 10px; padding: 12px; margin: 8px 0; color: #ffe9c9; }

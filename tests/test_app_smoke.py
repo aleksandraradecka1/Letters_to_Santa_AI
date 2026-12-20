@@ -46,6 +46,7 @@ def _run_fake_app() -> None:
     from letters_to_santa_ai.schemas import (
         GeoCoord,
         LetterDraft,
+        LetterImage,
         LetterState,
         Offer,
         Price,
@@ -106,6 +107,28 @@ def _run_fake_app() -> None:
         route=route,
         notices=(),
     )
+    photo_letter = LetterState(
+        raw_input="",
+        image=LetterImage(
+            data=b"\xff\xd8\xff\xe0photo",
+            media_type="image/jpeg",
+            format="JPEG",
+            width=40,
+            height=20,
+        ),
+        is_letter_to_santa=True,
+        child_name="Aino",
+        toys=[ToyExtraction(name="Wooden train")],
+        address="Koskikatu 20",
+        product_matches=[product],
+        geocoded_address=stop,
+    )
+    photo_result = SubmissionResult(
+        letters=(photo_letter,),
+        base=GeoCoord(latitude=66.5039, longitude=25.7294),
+        route=route,
+        notices=(),
+    )
 
     class FakeService:
         """Return one scripted submission result."""
@@ -113,7 +136,9 @@ def _run_fake_app() -> None:
         def process(
             self, drafts: Sequence[LetterDraft], base: GeoCoord, *, live: bool = True
         ) -> SubmissionResult:
-            """Return the scripted result for any submission."""
+            """Return the photo result for a letter sent without any typed text."""
+            if drafts and not drafts[0].text.strip():
+                return photo_result
             return result
 
     class FakeBaseResolver:
@@ -353,6 +378,20 @@ def test_start_over_returns_the_compose_page_to_the_landing() -> None:
     at.run()
     assert at.session_state["stage"] == "landing"
     assert not at.session_state.get("result")
+
+
+def test_photo_letter_card_shows_the_uploaded_photo() -> None:
+    """A letter sent as a photo alone draws the photo instead of a blank card."""
+    at = AppTest.from_function(_run_fake_app).run()
+    at.button(key="choice-single").click()
+    at.run()
+    at.button(key="send-single").click()
+    at.run()
+    assert not at.exception
+    assert at.session_state["stage"] == "result"
+    markdown = _markdown(at)
+    assert "wishphoto" in markdown
+    assert "data:image/jpeg;base64," in markdown
 
 
 def test_start_over_returns_the_result_page_to_the_landing() -> None:

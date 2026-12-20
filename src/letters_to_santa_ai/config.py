@@ -322,6 +322,9 @@ class UiConfig:
     highlight_address_background: str
     highlight_wish_background: str
     highlight_span_html: str
+    wish_photo_html: str
+    wish_photo_alt: str
+    image_data_uri: str
     product_image_width: int
     landing_choice_css: str
     elf_svg: str
@@ -1166,6 +1169,9 @@ class ConfigLoader:
                 "highlight_address_background",
                 "highlight_wish_background",
                 "highlight_span_html",
+                "wish_photo_html",
+                "wish_photo_alt",
+                "image_data_uri",
                 "product_image_width",
                 "landing_choice_css",
                 "elf_svg",
@@ -1409,6 +1415,15 @@ class ConfigLoader:
             ),
             highlight_span_html=self._expect_non_empty_str(
                 section["highlight_span_html"], "UI.highlight_span_html"
+            ),
+            wish_photo_html=self._expect_non_empty_str(
+                section["wish_photo_html"], "UI.wish_photo_html"
+            ),
+            wish_photo_alt=self._expect_non_empty_str(
+                section["wish_photo_alt"], "UI.wish_photo_alt"
+            ),
+            image_data_uri=self._expect_non_empty_str(
+                section["image_data_uri"], "UI.image_data_uri"
             ),
             product_image_width=self._expect_positive_int(
                 section["product_image_width"], "UI.product_image_width"

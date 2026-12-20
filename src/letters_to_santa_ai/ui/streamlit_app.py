@@ -282,7 +282,7 @@ class SantaApp:
         )
 
     def _wish_card_html(self, card: WishCardView) -> str:
-        """Render one letter as a paper card with its coloured highlights."""
+        """Render one letter as a paper card with its highlights or its photo."""
         ui = self._services.config.ui
         backgrounds = {
             HighlightRole.NAME: ui.highlight_name_background,
@@ -299,6 +299,10 @@ class SantaApp:
             )
             for segment in card.segments
         )
+        if card.photo is not None:
+            body = ui.wish_photo_html.format(
+                src=card.photo, alt=escape(ui.wish_photo_alt)
+            )
         cap = (
             f"<p class='cap'>{escape(card.toy_cap_notice)}</p>"
             if card.toy_cap_notice is not None

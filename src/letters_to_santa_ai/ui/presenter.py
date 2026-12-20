@@ -1,10 +1,11 @@
 """Turn configuration and submission results into visitor-facing views."""
 
+import base64
 import logging
 from collections.abc import Sequence
 
 from letters_to_santa_ai.config import AppConfig
-from letters_to_santa_ai.schemas import GeoCoord, LetterState, ProductMatch
+from letters_to_santa_ai.schemas import GeoCoord, LetterImage, LetterState, ProductMatch
 from letters_to_santa_ai.ui.views import (
     ChoiceView,
     ComposeView,
@@ -245,6 +246,20 @@ class UiPresenter:
             ),
             toys=toys,
             toy_cap_notice=cap_notice,
+            photo=self._letter_photo(letter),
+        )
+
+    def _letter_photo(self, letter: LetterState) -> str | None:
+        """Show the uploaded photo when the letter carries no typed text."""
+        if letter.image is None or letter.raw_input.strip():
+            return None
+        return self._photo_data_uri(letter.image)
+
+    def _photo_data_uri(self, image: LetterImage) -> str:
+        """Encode a letter photo as a data URI the card can display inline."""
+        payload = base64.b64encode(image.data).decode("ascii")
+        return self._config.ui.image_data_uri.format(
+            media_type=image.media_type, payload=payload
         )
 
     def _shopping(self, letters: tuple[LetterState, ...], available: bool) -> ShoppingView:
