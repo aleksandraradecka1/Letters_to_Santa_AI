@@ -1,0 +1,67 @@
+MODEL:
+  base_url: https://openrouter.ai/api/v1
+  tiers:
+    - openai/gpt-6-luna
+    - google/gemini-3.5-flash
+    - openai/gpt-6.2-sol
+  max_completion_tokens: 1500
+  prompt_tokens_max: 20000
+  cap_per_letter_usd: 0.11
+  reasoning_effort: low
+
+SAFETY:
+  max_letters_per_submission: 10
+  max_toys_per_letter: 5
+  max_distinct_searches_per_submission: 20
+  max_text_characters_per_letter: 4000
+  max_image_bytes: 10000000
+  max_image_pixels: 25000000
+  max_image_side: 1568
+  llm_timeout_seconds: 60
+  channel3_timeout_seconds: 15
+  nominatim_timeout_seconds: 10
+  osrm_timeout_seconds: 10
+  max_llm_retries: 2
+  retry_backoff_seconds:
+    - 1
+    - 2
+  max_retry_wait_seconds: 30
+  openrouter_monthly_limit_usd: 20.0
+  breaker:
+    live_letters_per_hour: 300
+    spend_usd_per_day: 5.0
+    distinct_searches_per_day: 2000
+  sleigh_mode_distance_km: 50.0
+  tier_worst_case_usd:
+    - 0.00325
+    - 0.0435
+    - 0.055
+
+PATHS:
+  config_file: config.yaml
+  demos_dir: demos
+
+SERVICES:
+  openrouter:
+    endpoint: https://openrouter.ai/api/v1
+  channel3:
+    endpoint: https://api.trychannel3.com/v1/search
+    auth_header: x-api-key
+  nominatim:
+    endpoint: https://nominatim.openstreetmap.org
+    requests_per_second: 1
+    user_agent: letters-to-santa-ai/0.1 (public demo)
+  osrm:
+    endpoint: https://router.project-osrm.org
+    profile: driving
+  map:
+    tile_provider: OpenStreetMap
+    tiles_url: https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png
+    attribution: "© OpenStreetMap contributors"
+  secrets:
+    openrouter_api_key: OPENROUTER_API_KEY
+    channel3_token: CHANNEL3_TOKEN
+
+LOGGING:
+  level: INFO
+  format: "%(asctime)s - %(levelname)s - %(name)s - %(message)s"

@@ -4,9 +4,9 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] `uv sync` installs all runtime dependencies (streamlit, pydantic, pyyaml, python-dotenv, langgraph, langchain, langchain-openai, the Channel3 client (SDK or requests), geopy, requests, pillow) plus dev pytest
-- [ ] config.yaml loads through the typed loader into dataclasses; missing or invalid config fails loudly at startup
-- [ ] every module logs through `logging.getLogger(__name__)`; no `print`; handlers, level, and format are set once from the config
-- [ ] `osmnx` and `geopandas` are never imported on the deployed path
+- [x] `uv sync` installs all runtime dependencies (streamlit, pydantic, pyyaml, python-dotenv, langgraph, langchain, langchain-openai, the Channel3 client (SDK or requests), geopy, requests, pillow) plus dev pytest
+- [x] config.yaml loads through the typed loader into dataclasses; missing or invalid config fails loudly at startup
+- [x] every module logs through `logging.getLogger(__name__)`; no `print`; handlers, level, and format are set once from the config
+- [x] `osmnx` and `geopandas` are never imported on the deployed path

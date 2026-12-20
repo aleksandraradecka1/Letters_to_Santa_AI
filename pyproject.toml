@@ -1,19 +1,25 @@
 [project]
 name = "letters-to-santa-ai"
 version = "0.1.0"
-description = "Generate letters to Santa with AI"
+description = "Turn children's letters to Santa into a toy shopping list and a Santa delivery route"
 readme = "README.md"
 authors = [
     { name = "aleksandraradecka1", email = "aleksandra.radecka1@gmail.com" }
 ]
 requires-python = ">=3.12"
 dependencies = [
+    "geopy>=2.5.0",
+    "langchain>=1.7.0",
+    "langchain-openai>=1.8.11",
+    "langgraph>=1.3.5",
+    "pillow>=13.0.0",
     "pydantic>=2.14.4",
     "python-dotenv>=1.2.4",
+    "pyyaml>=6.0.5",
+    "requests>=2.34.2",
+    "streamlit>=1.68.0",
+    "streamlit-folium>=0.28.1",
 ]
-
-[project.scripts]
-letters-to-santa-ai = "letters_to_santa_ai.main:main"
 
 [build-system]
 requires = ["uv_build>=0.13.9,<0.14.0"]

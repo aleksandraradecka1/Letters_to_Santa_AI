@@ -1,0 +1,143 @@
+"""Test typed configuration loading and validation."""
+
+from collections.abc import Callable
+from pathlib import Path
+
+import pytest
+import yaml
+
+from letters_to_santa_ai.config import ConfigError, ConfigLoader
+
+
+def _write_mutated_config(
+    tmp_path: Path, mutator: Callable[[dict[str, object]], None]
+) -> Path:
+    """Write a temporary config produced by a mutation callback."""
+    source = Path(__file__).resolve().parents[1] / "config.yaml"
+    data = yaml.safe_load(source.read_text(encoding="utf-8"))
+    mutator(data)
+    target = tmp_path / "config.yaml"
+    target.write_text(yaml.safe_dump(data), encoding="utf-8")
+    return target
+
+
+def test_loads_repository_config() -> None:
+    """Load the repository configuration into typed dataclasses."""
+    config = ConfigLoader().load()
+    assert config.model.tiers == (
+        "openai/gpt-6-luna",
+        "google/gemini-3.5-flash",
+        "openai/gpt-6.2-sol",
+    )
+    assert config.model.max_completion_tokens == 1500
+    assert config.model.prompt_tokens_max == 20000
+    assert config.model.cap_per_letter_usd == 0.11
+    assert config.model.reasoning_effort == "low"
+    assert config.model.base_url == "https://openrouter.ai/api/v1"
+    assert config.safety.max_letters_per_submission == 10
+    assert config.safety.max_toys_per_letter == 5
+    assert config.safety.max_distinct_searches_per_submission == 20
+    assert config.safety.max_text_characters_per_letter == 4000
+    assert config.safety.max_image_bytes == 10000000
+    assert config.safety.max_image_pixels == 25000000
+    assert config.safety.max_image_side == 1568
+    assert config.safety.llm_timeout_seconds == 60.0
+    assert config.safety.channel3_timeout_seconds == 15.0
+    assert config.safety.nominatim_timeout_seconds == 10.0
+    assert config.safety.osrm_timeout_seconds == 10.0
+    assert config.safety.max_llm_retries == 2
+    assert config.safety.retry_backoff_seconds == (1.0, 2.0)
+    assert config.safety.max_retry_wait_seconds == 30.0
+    assert config.safety.openrouter_monthly_limit_usd == 20.0
+    assert config.safety.breaker.live_letters_per_hour == 300
+    assert config.safety.breaker.spend_usd_per_day == 5.0
+    assert config.safety.breaker.distinct_searches_per_day == 2000
+    assert config.safety.sleigh_mode_distance_km == 50.0
+    assert config.safety.tier_worst_case_usd == (0.00325, 0.0435, 0.055)
+    assert config.paths.config_file == Path(__file__).resolve().parents[1] / "config.yaml"
+    assert config.paths.demos_dir == Path(__file__).resolve().parents[1] / "demos"
+    assert config.services.openrouter.endpoint == "https://openrouter.ai/api/v1"
+    assert config.services.channel3.endpoint == "https://api.trychannel3.com/v1/search"
+    assert config.services.channel3.auth_header == "x-api-key"
+    assert config.services.nominatim.requests_per_second == 1.0
+    assert config.services.nominatim.user_agent
+    assert config.services.osrm.profile == "driving"
+    assert config.services.map.tile_provider == "OpenStreetMap"
+    assert config.services.secrets.openrouter_api_key == "OPENROUTER_API_KEY"
+    assert config.services.secrets.channel3_token == "CHANNEL3_TOKEN"
+    assert config.logging.level == "INFO"
+    assert config.logging.format
+
+
+def test_missing_config_file_fails_loudly(tmp_path: Path) -> None:
+    """Raise a config error when the config file does not exist."""
+    with pytest.raises(ConfigError):
+        ConfigLoader().load(tmp_path / "missing.yaml")
+
+
+def test_missing_section_fails_loudly(tmp_path: Path) -> None:
+    """Raise a config error when a required section is missing."""
+    def remove_safety(data: dict[str, object]) -> None:
+        """Remove the SAFETY section."""
+        del data["SAFETY"]
+
+    with pytest.raises(ConfigError):
+        ConfigLoader().load(_write_mutated_config(tmp_path, remove_safety))
+
+
+def test_missing_key_fails_loudly(tmp_path: Path) -> None:
+    """Raise a config error when a required key is missing."""
+    def remove_key(data: dict[str, object]) -> None:
+        """Remove a required model setting."""
+        del data["MODEL"]["cap_per_letter_usd"]
+
+    with pytest.raises(ConfigError):
+        ConfigLoader().load(_write_mutated_config(tmp_path, remove_key))
+
+
+def test_invalid_value_fails_loudly(tmp_path: Path) -> None:
+    """Raise a config error when a value has the wrong type."""
+    def invalidate(data: dict[str, object]) -> None:
+        """Set a text value where an integer is required."""
+        data["SAFETY"]["max_letters_per_submission"] = "ten"
+
+    with pytest.raises(ConfigError):
+        ConfigLoader().load(_write_mutated_config(tmp_path, invalidate))
+
+
+def test_invalid_logging_level_fails_loudly(tmp_path: Path) -> None:
+    """Raise a config error for an unknown logging level."""
+    def invalidate_level(data: dict[str, object]) -> None:
+        """Set an unknown logging level."""
+        data["LOGGING"]["level"] = "LOUD"
+
+    with pytest.raises(ConfigError):
+        ConfigLoader().load(_write_mutated_config(tmp_path, invalidate_level))
+
+
+def test_mismatched_tier_lengths_fail_loudly(tmp_path: Path) -> None:
+    """Raise a config error when tier names and worst-case costs differ."""
+    def shorten_tiers(data: dict[str, object]) -> None:
+        """Remove one model tier name."""
+        data["MODEL"]["tiers"] = ["openai/gpt-6-luna"]
+
+    with pytest.raises(ConfigError):
+        ConfigLoader().load(_write_mutated_config(tmp_path, shorten_tiers))
+
+
+def test_unknown_key_fails_loudly(tmp_path: Path) -> None:
+    """Raise a config error when an unknown key is present."""
+    def add_unknown(data: dict[str, object]) -> None:
+        """Add an unexpected model key."""
+        data["MODEL"]["unexpected"] = 1
+
+    with pytest.raises(ConfigError):
+        ConfigLoader().load(_write_mutated_config(tmp_path, add_unknown))
+
+
+def test_malformed_yaml_fails_loudly(tmp_path: Path) -> None:
+    """Raise a config error when yaml cannot be parsed."""
+    target = tmp_path / "config.yaml"
+    target.write_text("MODEL: [unclosed", encoding="utf-8")
+    with pytest.raises(ConfigError):
+        ConfigLoader().load(target)

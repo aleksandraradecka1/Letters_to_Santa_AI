@@ -1,0 +1,619 @@
+"""Load and validate the application configuration."""
+
+import logging
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
+from pathlib import Path
+from typing import cast
+
+import yaml
+from yaml import YAMLError
+
+LOGGER = logging.getLogger(__name__)
+
+
+class ConfigError(ValueError):
+    """Raised when the configuration file is missing or invalid."""
+
+
+@dataclass(frozen=True)
+class ModelConfig:
+    """Extraction model ladder and shared model settings."""
+
+    base_url: str
+    tiers: tuple[str, ...]
+    max_completion_tokens: int
+    prompt_tokens_max: int
+    cap_per_letter_usd: float
+    reasoning_effort: str
+
+
+@dataclass(frozen=True)
+class BreakerConfig:
+    """Process-wide circuit breaker thresholds."""
+
+    live_letters_per_hour: int
+    spend_usd_per_day: float
+    distinct_searches_per_day: int
+
+
+@dataclass(frozen=True)
+class SafetyConfig:
+    """Input limits, timeouts, and cost guardrails."""
+
+    max_letters_per_submission: int
+    max_toys_per_letter: int
+    max_distinct_searches_per_submission: int
+    max_text_characters_per_letter: int
+    max_image_bytes: int
+    max_image_pixels: int
+    max_image_side: int
+    llm_timeout_seconds: float
+    channel3_timeout_seconds: float
+    nominatim_timeout_seconds: float
+    osrm_timeout_seconds: float
+    max_llm_retries: int
+    retry_backoff_seconds: tuple[float, ...]
+    max_retry_wait_seconds: float
+    openrouter_monthly_limit_usd: float
+    breaker: BreakerConfig
+    sleigh_mode_distance_km: float
+    tier_worst_case_usd: tuple[float, ...]
+
+
+@dataclass(frozen=True)
+class PathsConfig:
+    """Resolved locations of repository files and folders."""
+
+    config_file: Path
+    demos_dir: Path
+
+
+@dataclass(frozen=True)
+class OpenRouterServiceConfig:
+    """OpenRouter endpoint settings."""
+
+    endpoint: str
+
+
+@dataclass(frozen=True)
+class Channel3ServiceConfig:
+    """Channel3 search endpoint and authentication header settings."""
+
+    endpoint: str
+    auth_header: str
+
+
+@dataclass(frozen=True)
+class NominatimServiceConfig:
+    """Nominatim endpoint and usage policy settings."""
+
+    endpoint: str
+    requests_per_second: float
+    user_agent: str
+
+
+@dataclass(frozen=True)
+class OsrmServiceConfig:
+    """OSRM endpoint and routing profile settings."""
+
+    endpoint: str
+    profile: str
+
+
+@dataclass(frozen=True)
+class MapServiceConfig:
+    """Background map tile provider settings."""
+
+    tile_provider: str
+    tiles_url: str
+    attribution: str
+
+
+@dataclass(frozen=True)
+class SecretsConfig:
+    """Environment and secret names for external services."""
+
+    openrouter_api_key: str
+    channel3_token: str
+
+
+@dataclass(frozen=True)
+class ServicesConfig:
+    """External service endpoints and secret names."""
+
+    openrouter: OpenRouterServiceConfig
+    channel3: Channel3ServiceConfig
+    nominatim: NominatimServiceConfig
+    osrm: OsrmServiceConfig
+    map: MapServiceConfig
+    secrets: SecretsConfig
+
+
+@dataclass(frozen=True)
+class LoggingConfig:
+    """Logging level and message format."""
+
+    level: str
+    format: str
+
+
+@dataclass(frozen=True)
+class AppConfig:
+    """Complete typed application configuration."""
+
+    model: ModelConfig
+    safety: SafetyConfig
+    paths: PathsConfig
+    services: ServicesConfig
+    logging: LoggingConfig
+
+
+class ConfigLoader:
+    """Load the YAML configuration into validated dataclasses."""
+
+    def load(self, config_path: Path | None = None) -> AppConfig:
+        """Load the configuration from a path or the repository default."""
+        resolved_path = self._resolve_config_path(config_path)
+        raw_config = self._read_yaml(resolved_path)
+        root = self._expect_mapping(raw_config, "config")
+        self._check_keys(
+            root,
+            ("MODEL", "SAFETY", "PATHS", "SERVICES", "LOGGING"),
+            "config",
+        )
+        model = self._parse_model(
+            self._expect_mapping(root["MODEL"], "MODEL")
+        )
+        safety = self._parse_safety(
+            self._expect_mapping(root["SAFETY"], "SAFETY")
+        )
+        paths = self._parse_paths(
+            self._expect_mapping(root["PATHS"], "PATHS"),
+            resolved_path.parent,
+        )
+        services = self._parse_services(
+            self._expect_mapping(root["SERVICES"], "SERVICES")
+        )
+        logging_config = self._parse_logging(
+            self._expect_mapping(root["LOGGING"], "LOGGING")
+        )
+        if len(model.tiers) != len(safety.tier_worst_case_usd):
+            raise ConfigError(
+                "MODEL.tiers and SAFETY.tier_worst_case_usd must have matching lengths"
+            )
+        LOGGER.debug("Configuration loaded from %s", resolved_path)
+        return AppConfig(
+            model=model,
+            safety=safety,
+            paths=paths,
+            services=services,
+            logging=logging_config,
+        )
+
+    def _resolve_config_path(self, config_path: Path | None) -> Path:
+        """Resolve the supplied config path or find the repository default."""
+        if config_path is None:
+            candidate = Path(__file__).resolve().parents[2] / "config.yaml"
+        else:
+            candidate = Path(config_path).expanduser()
+        resolved = candidate.resolve()
+        if not resolved.is_file():
+            raise ConfigError(f"Configuration file not found: {resolved}")
+        return resolved
+
+    def _read_yaml(self, path: Path) -> object:
+        """Read and parse the YAML file, reporting failures as config errors."""
+        try:
+            content = path.read_text(encoding="utf-8")
+        except OSError as error:
+            raise ConfigError(f"Could not read configuration: {path}") from error
+        try:
+            return yaml.safe_load(content)
+        except YAMLError as error:
+            raise ConfigError(f"Could not parse configuration YAML: {path}") from error
+
+    def _parse_model(self, section: dict[str, object]) -> ModelConfig:
+        """Validate and build the MODEL section."""
+        self._check_keys(
+            section,
+            (
+                "base_url",
+                "tiers",
+                "max_completion_tokens",
+                "prompt_tokens_max",
+                "cap_per_letter_usd",
+                "reasoning_effort",
+            ),
+            "MODEL",
+        )
+        tiers = self._expect_string_tuple(section["tiers"], "MODEL.tiers")
+        if not tiers:
+            raise ConfigError("MODEL.tiers must not be empty")
+        return ModelConfig(
+            base_url=self._expect_non_empty_str(
+                section["base_url"], "MODEL.base_url"
+            ),
+            tiers=tiers,
+            max_completion_tokens=self._expect_positive_int(
+                section["max_completion_tokens"], "MODEL.max_completion_tokens"
+            ),
+            prompt_tokens_max=self._expect_positive_int(
+                section["prompt_tokens_max"], "MODEL.prompt_tokens_max"
+            ),
+            cap_per_letter_usd=self._expect_positive_number(
+                section["cap_per_letter_usd"], "MODEL.cap_per_letter_usd"
+            ),
+            reasoning_effort=self._expect_non_empty_str(
+                section["reasoning_effort"], "MODEL.reasoning_effort"
+            ),
+        )
+
+    def _parse_safety(self, section: dict[str, object]) -> SafetyConfig:
+        """Validate and build the SAFETY section."""
+        self._check_keys(
+            section,
+            (
+                "max_letters_per_submission",
+                "max_toys_per_letter",
+                "max_distinct_searches_per_submission",
+                "max_text_characters_per_letter",
+                "max_image_bytes",
+                "max_image_pixels",
+                "max_image_side",
+                "llm_timeout_seconds",
+                "channel3_timeout_seconds",
+                "nominatim_timeout_seconds",
+                "osrm_timeout_seconds",
+                "max_llm_retries",
+                "retry_backoff_seconds",
+                "max_retry_wait_seconds",
+                "openrouter_monthly_limit_usd",
+                "breaker",
+                "sleigh_mode_distance_km",
+                "tier_worst_case_usd",
+            ),
+            "SAFETY",
+        )
+        breaker_section = self._expect_mapping(
+            section["breaker"], "SAFETY.breaker"
+        )
+        self._check_keys(
+            breaker_section,
+            (
+                "live_letters_per_hour",
+                "spend_usd_per_day",
+                "distinct_searches_per_day",
+            ),
+            "SAFETY.breaker",
+        )
+        breaker = BreakerConfig(
+            live_letters_per_hour=self._expect_positive_int(
+                breaker_section["live_letters_per_hour"],
+                "SAFETY.breaker.live_letters_per_hour",
+            ),
+            spend_usd_per_day=self._expect_positive_number(
+                breaker_section["spend_usd_per_day"],
+                "SAFETY.breaker.spend_usd_per_day",
+            ),
+            distinct_searches_per_day=self._expect_positive_int(
+                breaker_section["distinct_searches_per_day"],
+                "SAFETY.breaker.distinct_searches_per_day",
+            ),
+        )
+        backoff = self._expect_number_tuple(
+            section["retry_backoff_seconds"], "SAFETY.retry_backoff_seconds"
+        )
+        if any(value < 0 for value in backoff):
+            raise ConfigError("SAFETY.retry_backoff_seconds must not be negative")
+        tier_worst_case = self._expect_number_tuple(
+            section["tier_worst_case_usd"], "SAFETY.tier_worst_case_usd"
+        )
+        if any(value <= 0 for value in tier_worst_case):
+            raise ConfigError("SAFETY.tier_worst_case_usd must be positive")
+        return SafetyConfig(
+            max_letters_per_submission=self._expect_positive_int(
+                section["max_letters_per_submission"],
+                "SAFETY.max_letters_per_submission",
+            ),
+            max_toys_per_letter=self._expect_positive_int(
+                section["max_toys_per_letter"], "SAFETY.max_toys_per_letter"
+            ),
+            max_distinct_searches_per_submission=self._expect_positive_int(
+                section["max_distinct_searches_per_submission"],
+                "SAFETY.max_distinct_searches_per_submission",
+            ),
+            max_text_characters_per_letter=self._expect_positive_int(
+                section["max_text_characters_per_letter"],
+                "SAFETY.max_text_characters_per_letter",
+            ),
+            max_image_bytes=self._expect_positive_int(
+                section["max_image_bytes"], "SAFETY.max_image_bytes"
+            ),
+            max_image_pixels=self._expect_positive_int(
+                section["max_image_pixels"], "SAFETY.max_image_pixels"
+            ),
+            max_image_side=self._expect_positive_int(
+                section["max_image_side"], "SAFETY.max_image_side"
+            ),
+            llm_timeout_seconds=self._expect_positive_number(
+                section["llm_timeout_seconds"], "SAFETY.llm_timeout_seconds"
+            ),
+            channel3_timeout_seconds=self._expect_positive_number(
+                section["channel3_timeout_seconds"],
+                "SAFETY.channel3_timeout_seconds",
+            ),
+            nominatim_timeout_seconds=self._expect_positive_number(
+                section["nominatim_timeout_seconds"],
+                "SAFETY.nominatim_timeout_seconds",
+            ),
+            osrm_timeout_seconds=self._expect_positive_number(
+                section["osrm_timeout_seconds"], "SAFETY.osrm_timeout_seconds"
+            ),
+            max_llm_retries=self._expect_non_negative_int(
+                section["max_llm_retries"], "SAFETY.max_llm_retries"
+            ),
+            retry_backoff_seconds=backoff,
+            max_retry_wait_seconds=self._expect_positive_number(
+                section["max_retry_wait_seconds"], "SAFETY.max_retry_wait_seconds"
+            ),
+            openrouter_monthly_limit_usd=self._expect_positive_number(
+                section["openrouter_monthly_limit_usd"],
+                "SAFETY.openrouter_monthly_limit_usd",
+            ),
+            breaker=breaker,
+            sleigh_mode_distance_km=self._expect_positive_number(
+                section["sleigh_mode_distance_km"],
+                "SAFETY.sleigh_mode_distance_km",
+            ),
+            tier_worst_case_usd=tier_worst_case,
+        )
+
+    def _parse_paths(
+        self, section: dict[str, object], config_directory: Path
+    ) -> PathsConfig:
+        """Validate and resolve paths relative to the config file."""
+        self._check_keys(section, ("config_file", "demos_dir"), "PATHS")
+        config_file = self._resolve_relative_path(
+            self._expect_non_empty_str(
+                section["config_file"], "PATHS.config_file"
+            ),
+            config_directory,
+        )
+        demos_dir = self._resolve_relative_path(
+            self._expect_non_empty_str(section["demos_dir"], "PATHS.demos_dir"),
+            config_directory,
+        )
+        return PathsConfig(config_file=config_file, demos_dir=demos_dir)
+
+    def _parse_services(self, section: dict[str, object]) -> ServicesConfig:
+        """Validate and build the SERVICES section."""
+        self._check_keys(
+            section,
+            (
+                "openrouter",
+                "channel3",
+                "nominatim",
+                "osrm",
+                "map",
+                "secrets",
+            ),
+            "SERVICES",
+        )
+        openrouter_section = self._expect_mapping(
+            section["openrouter"], "SERVICES.openrouter"
+        )
+        self._check_keys(
+            openrouter_section, ("endpoint",), "SERVICES.openrouter"
+        )
+        channel3_section = self._expect_mapping(
+            section["channel3"], "SERVICES.channel3"
+        )
+        self._check_keys(
+            channel3_section,
+            ("endpoint", "auth_header"),
+            "SERVICES.channel3",
+        )
+        nominatim_section = self._expect_mapping(
+            section["nominatim"], "SERVICES.nominatim"
+        )
+        self._check_keys(
+            nominatim_section,
+            ("endpoint", "requests_per_second", "user_agent"),
+            "SERVICES.nominatim",
+        )
+        osrm_section = self._expect_mapping(section["osrm"], "SERVICES.osrm")
+        self._check_keys(
+            osrm_section, ("endpoint", "profile"), "SERVICES.osrm"
+        )
+        map_section = self._expect_mapping(section["map"], "SERVICES.map")
+        self._check_keys(
+            map_section,
+            ("tile_provider", "tiles_url", "attribution"),
+            "SERVICES.map",
+        )
+        secrets_section = self._expect_mapping(
+            section["secrets"], "SERVICES.secrets"
+        )
+        self._check_keys(
+            secrets_section,
+            ("openrouter_api_key", "channel3_token"),
+            "SERVICES.secrets",
+        )
+        return ServicesConfig(
+            openrouter=OpenRouterServiceConfig(
+                endpoint=self._expect_non_empty_str(
+                    openrouter_section["endpoint"],
+                    "SERVICES.openrouter.endpoint",
+                )
+            ),
+            channel3=Channel3ServiceConfig(
+                endpoint=self._expect_non_empty_str(
+                    channel3_section["endpoint"],
+                    "SERVICES.channel3.endpoint",
+                ),
+                auth_header=self._expect_non_empty_str(
+                    channel3_section["auth_header"],
+                    "SERVICES.channel3.auth_header",
+                ),
+            ),
+            nominatim=NominatimServiceConfig(
+                endpoint=self._expect_non_empty_str(
+                    nominatim_section["endpoint"],
+                    "SERVICES.nominatim.endpoint",
+                ),
+                requests_per_second=self._expect_positive_number(
+                    nominatim_section["requests_per_second"],
+                    "SERVICES.nominatim.requests_per_second",
+                ),
+                user_agent=self._expect_non_empty_str(
+                    nominatim_section["user_agent"],
+                    "SERVICES.nominatim.user_agent",
+                ),
+            ),
+            osrm=OsrmServiceConfig(
+                endpoint=self._expect_non_empty_str(
+                    osrm_section["endpoint"], "SERVICES.osrm.endpoint"
+                ),
+                profile=self._expect_non_empty_str(
+                    osrm_section["profile"], "SERVICES.osrm.profile"
+                ),
+            ),
+            map=MapServiceConfig(
+                tile_provider=self._expect_non_empty_str(
+                    map_section["tile_provider"],
+                    "SERVICES.map.tile_provider",
+                ),
+                tiles_url=self._expect_non_empty_str(
+                    map_section["tiles_url"], "SERVICES.map.tiles_url"
+                ),
+                attribution=self._expect_non_empty_str(
+                    map_section["attribution"],
+                    "SERVICES.map.attribution",
+                ),
+            ),
+            secrets=SecretsConfig(
+                openrouter_api_key=self._expect_non_empty_str(
+                    secrets_section["openrouter_api_key"],
+                    "SERVICES.secrets.openrouter_api_key",
+                ),
+                channel3_token=self._expect_non_empty_str(
+                    secrets_section["channel3_token"],
+                    "SERVICES.secrets.channel3_token",
+                ),
+            ),
+        )
+
+    def _parse_logging(self, section: dict[str, object]) -> LoggingConfig:
+        """Validate and build the LOGGING section."""
+        self._check_keys(section, ("level", "format"), "LOGGING")
+        level = self._expect_non_empty_str(
+            section["level"], "LOGGING.level"
+        ).upper()
+        if level not in logging.getLevelNamesMapping():
+            raise ConfigError(f"LOGGING.level is not a valid level: {level}")
+        log_format = self._expect_non_empty_str(
+            section["format"], "LOGGING.format"
+        )
+        try:
+            logging.Formatter(log_format)
+        except ValueError as error:
+            raise ConfigError("LOGGING.format is not a valid format string") from error
+        return LoggingConfig(level=level, format=log_format)
+
+    def _expect_mapping(self, value: object, context: str) -> dict[str, object]:
+        """Require a string-keyed mapping and return it as a plain dict."""
+        if not isinstance(value, Mapping):
+            raise ConfigError(f"{context} must be a mapping")
+        result: dict[str, object] = {}
+        for key, item in value.items():
+            if not isinstance(key, str):
+                raise ConfigError(f"{context} keys must be strings")
+            result[key] = item
+        return result
+
+    def _check_keys(
+        self,
+        mapping: dict[str, object],
+        required: tuple[str, ...],
+        context: str,
+    ) -> None:
+        """Require exactly the listed keys in a config mapping."""
+        missing = [key for key in required if key not in mapping]
+        if missing:
+            raise ConfigError(
+                f"{context} is missing required keys: {', '.join(missing)}"
+            )
+        unknown = [key for key in mapping if key not in required]
+        if unknown:
+            raise ConfigError(
+                f"{context} has unknown keys: {', '.join(unknown)}"
+            )
+
+    def _expect_non_empty_str(self, value: object, context: str) -> str:
+        """Require a non-empty string value."""
+        if not isinstance(value, str) or not value.strip():
+            raise ConfigError(f"{context} must be a non-empty string")
+        return value
+
+    def _expect_string_tuple(
+        self, value: object, context: str
+    ) -> tuple[str, ...]:
+        """Require a sequence of non-empty strings."""
+        if isinstance(value, (str, bytes)) or not isinstance(value, Sequence):
+            raise ConfigError(f"{context} must be a list of strings")
+        items = cast(Sequence[object], value)
+        result: list[str] = []
+        for index, item in enumerate(items):
+            result.append(
+                self._expect_non_empty_str(item, f"{context}[{index}]")
+            )
+        return tuple(result)
+
+    def _expect_positive_int(self, value: object, context: str) -> int:
+        """Require a positive integer value."""
+        if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
+            raise ConfigError(f"{context} must be a positive integer")
+        return value
+
+    def _expect_non_negative_int(self, value: object, context: str) -> int:
+        """Require a non-negative integer value."""
+        if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+            raise ConfigError(f"{context} must be a non-negative integer")
+        return value
+
+    def _expect_positive_number(self, value: object, context: str) -> float:
+        """Require a positive number value."""
+        if (
+            isinstance(value, bool)
+            or not isinstance(value, (int, float))
+            or value <= 0
+        ):
+            raise ConfigError(f"{context} must be a positive number")
+        return float(value)
+
+    def _expect_number_tuple(
+        self, value: object, context: str
+    ) -> tuple[float, ...]:
+        """Require a sequence of numbers."""
+        if isinstance(value, (str, bytes)) or not isinstance(value, Sequence):
+            raise ConfigError(f"{context} must be a list of numbers")
+        items = cast(Sequence[object], value)
+        result: list[float] = []
+        for index, item in enumerate(items):
+            if (
+                isinstance(item, bool)
+                or not isinstance(item, (int, float))
+            ):
+                raise ConfigError(
+                    f"{context}[{index}] must be a number"
+                )
+            result.append(float(item))
+        return tuple(result)
+
+    def _resolve_relative_path(self, value: str, base_directory: Path) -> Path:
+        """Resolve a config path relative to the config file directory."""
+        candidate = Path(value).expanduser()
+        if not candidate.is_absolute():
+            candidate = base_directory / candidate
+        return candidate.resolve()
