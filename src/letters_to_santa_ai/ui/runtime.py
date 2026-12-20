@@ -14,11 +14,12 @@ from letters_to_santa_ai.clients.geocoding import GeocodingClient
 from letters_to_santa_ai.clients.product_search import Channel3ProductSearchClient
 from letters_to_santa_ai.clients.routing import OsrmRoutingClient
 from letters_to_santa_ai.config import AppConfig
-from letters_to_santa_ai.schemas import LetterImage
+from letters_to_santa_ai.schemas import GeoCoord, LetterImage
 from letters_to_santa_ai.secrets import Secrets
 from letters_to_santa_ai.services.breaker import CircuitBreaker
 from letters_to_santa_ai.services.demo_catalog import DemoCatalog
 from letters_to_santa_ai.services.pipeline import LetterService
+from letters_to_santa_ai.workflow.base_of_operations import BaseOfOperationsResolver
 from letters_to_santa_ai.workflow.extract import ExtractionAdapter
 
 LOGGER = logging.getLogger(__name__)
@@ -34,11 +35,12 @@ class UnavailableExtraction:
 
 @dataclass(frozen=True)
 class UiServices:
-    """Hold the configuration, the letter service and the demo catalogue."""
+    """Hold the configuration, the letter service, the demos and the base resolver."""
 
     config: AppConfig
     service: LetterService
     demos: DemoCatalog
+    base_resolver: BaseOfOperationsResolver
 
 
 class ServiceFactory:
@@ -49,21 +51,33 @@ class ServiceFactory:
         self._context = context
 
     def build(self) -> UiServices:
-        """Create the letter service and the demo catalogue once."""
+        """Create the letter service, the demo catalogue and the base resolver once."""
         config = self._context.config
         secrets = self._context.secrets
         breaker = CircuitBreaker(config.safety.breaker)
+        geocoder = GeocodingClient.from_config(config)
         service = LetterService(
             config,
             self._extraction(config, secrets),
             Channel3ProductSearchClient.from_config(config, secrets.channel3_token),
-            GeocodingClient.from_config(config),
+            geocoder,
             OsrmRoutingClient.from_config(config),
             breaker,
         )
+        default_base = config.routing.default_base
+        base_resolver = BaseOfOperationsResolver(
+            geocoder,
+            GeoCoord(latitude=default_base.latitude, longitude=default_base.longitude),
+            config.notices,
+        )
         demos = DemoCatalog(config.paths.demos_dir, config.demos, config.notices)
         LOGGER.info("Prepared the live letter service and the demo catalogue.")
-        return UiServices(config=config, service=service, demos=demos)
+        return UiServices(
+            config=config,
+            service=service,
+            demos=demos,
+            base_resolver=base_resolver,
+        )
 
     def _extraction(self, config: AppConfig, secrets: Secrets) -> ExtractionAdapter:
         """Build the extraction client, or a refusing stand-in without a key."""

@@ -1,6 +1,7 @@
 """Turn configuration and submission results into visitor-facing views."""
 
 import logging
+from collections.abc import Sequence
 
 from letters_to_santa_ai.config import AppConfig
 from letters_to_santa_ai.schemas import GeoCoord, LetterState, ProductMatch
@@ -11,6 +12,7 @@ from letters_to_santa_ai.ui.views import (
     DemoPickerView,
     HighlightRole,
     LandingView,
+    MapPointView,
     ProductRowView,
     ReadingPlan,
     ResultView,
@@ -99,7 +101,9 @@ class UiPresenter:
             delay_seconds=ui.reading_step_delay_seconds,
         )
 
-    def result_view(self, result: SubmissionResult) -> ResultView:
+    def result_view(
+        self, result: SubmissionResult, base_name: str | None = None
+    ) -> ResultView:
         """Build every result section, revealing only the sections that carry news."""
         ui = self._config.ui
         notices = self._config.notices
@@ -112,7 +116,9 @@ class UiPresenter:
         wish_cards = tuple(self._wish_card(letter) for letter in wishes)
         shopping = self._shopping(letters, catalogue_available) if has_toys else None
         route = (
-            self._route(result.route, letters) if result.route is not None else None
+            self._route(result.route, letters, result.base, base_name)
+            if result.route is not None
+            else None
         )
         no_address_notice = (
             notices.no_address if result.route is None and has_toys else None
@@ -289,25 +295,69 @@ class UiPresenter:
         )
 
     def _route(
-        self, route: RouteResult, letters: tuple[LetterState, ...]
+        self,
+        route: RouteResult,
+        letters: tuple[LetterState, ...],
+        base: GeoCoord,
+        base_name: str | None,
     ) -> RouteView:
-        """Build the route section with its mode, note and ordered stop addresses."""
+        """Build the route section with its map paths, points, mode and stop list."""
         ui = self._config.ui
         is_car = route.mode is RouteMode.XMAS_CAR
+        name = base_name or self._config.routing.default_base.name
         addresses = self._address_lookup(letters)
-        stops = tuple(
-            address
+        located = [
+            (stop, address)
             for stop in route.stops
             if (address := addresses.get(self._coord_key(stop))) is not None
-        )
+        ]
         return RouteView(
             heading=ui.route_heading,
             mode_label=ui.route_mode_car if is_car else ui.route_mode_sleigh,
             note=ui.route_note_car if is_car else ui.route_note_sleigh,
-            base_label=f"{ui.route_base_prefix}{self._config.routing.default_base.name}",
-            stops=stops,
+            base_label=f"{ui.route_base_prefix}{name}",
+            stops=tuple(address for _stop, address in located),
             fallback_notice=route.fallback_notice,
+            is_car=is_car,
+            base_point=MapPointView(base.latitude, base.longitude, name),
+            stop_points=tuple(
+                MapPointView(stop.latitude, stop.longitude, address)
+                for stop, address in located
+            ),
+            paths=self._route_paths(route.geometry),
+            tiles_url=self._config.services.map.tiles_url,
+            attribution=self._config.services.map.attribution,
+            map_unavailable=ui.map_unavailable,
         )
+
+    def _route_paths(
+        self, geometry: dict[str, object]
+    ) -> tuple[tuple[tuple[float, float], ...], ...]:
+        """Turn route geometry into map polylines of latitude and longitude pairs."""
+        kind = geometry.get("type")
+        coordinates = geometry.get("coordinates")
+        if not isinstance(coordinates, Sequence):
+            return ()
+        if kind == "LineString":
+            return (self._polyline(coordinates),)
+        if kind == "MultiLineString":
+            return tuple(
+                self._polyline(segment)
+                for segment in coordinates
+                if isinstance(segment, Sequence)
+            )
+        return ()
+
+    def _polyline(self, coordinates: Sequence[object]) -> tuple[tuple[float, float], ...]:
+        """Turn one list of longitude/latitude pairs into latitude/longitude pairs."""
+        points: list[tuple[float, float]] = []
+        for point in coordinates:
+            if not isinstance(point, Sequence) or len(point) < 2:
+                continue
+            longitude, latitude = point[0], point[1]
+            if isinstance(longitude, (int, float)) and isinstance(latitude, (int, float)):
+                points.append((float(latitude), float(longitude)))
+        return tuple(points)
 
     def _address_lookup(
         self, letters: tuple[LetterState, ...]

@@ -288,6 +288,21 @@ class UiConfig:
     route_note_sleigh: str
     route_note_car: str
     map_unavailable: str
+    route_map_height: int
+    route_map_width: int
+    route_map_zoom_car: int
+    route_map_zoom_sleigh: int
+    route_map_path_weight: int
+    route_map_path_opacity: float
+    route_map_animation_delay: int
+    route_map_car_color: str
+    route_map_sleigh_color: str
+    route_map_base_mark: str
+    route_map_stop_mark: str
+    base_heading: str
+    base_input_label: str
+    base_button: str
+    base_hint: str
     disclosure: str
     view_toy: str
     finale_heading: str
@@ -1108,6 +1123,21 @@ class ConfigLoader:
                 "route_note_sleigh",
                 "route_note_car",
                 "map_unavailable",
+                "route_map_height",
+                "route_map_width",
+                "route_map_zoom_car",
+                "route_map_zoom_sleigh",
+                "route_map_path_weight",
+                "route_map_path_opacity",
+                "route_map_animation_delay",
+                "route_map_car_color",
+                "route_map_sleigh_color",
+                "route_map_base_mark",
+                "route_map_stop_mark",
+                "base_heading",
+                "base_input_label",
+                "base_button",
+                "base_hint",
                 "disclosure",
                 "view_toy",
                 "finale_heading",
@@ -1259,6 +1289,51 @@ class ConfigLoader:
             ),
             map_unavailable=self._expect_non_empty_str(
                 section["map_unavailable"], "UI.map_unavailable"
+            ),
+            route_map_height=self._expect_positive_int(
+                section["route_map_height"], "UI.route_map_height"
+            ),
+            route_map_width=self._expect_positive_int(
+                section["route_map_width"], "UI.route_map_width"
+            ),
+            route_map_zoom_car=self._expect_positive_int(
+                section["route_map_zoom_car"], "UI.route_map_zoom_car"
+            ),
+            route_map_zoom_sleigh=self._expect_positive_int(
+                section["route_map_zoom_sleigh"], "UI.route_map_zoom_sleigh"
+            ),
+            route_map_path_weight=self._expect_positive_int(
+                section["route_map_path_weight"], "UI.route_map_path_weight"
+            ),
+            route_map_path_opacity=self._expect_number_between(
+                section["route_map_path_opacity"], "UI.route_map_path_opacity", 0, 1
+            ),
+            route_map_animation_delay=self._expect_non_negative_int(
+                section["route_map_animation_delay"], "UI.route_map_animation_delay"
+            ),
+            route_map_car_color=self._expect_non_empty_str(
+                section["route_map_car_color"], "UI.route_map_car_color"
+            ),
+            route_map_sleigh_color=self._expect_non_empty_str(
+                section["route_map_sleigh_color"], "UI.route_map_sleigh_color"
+            ),
+            route_map_base_mark=self._expect_non_empty_str(
+                section["route_map_base_mark"], "UI.route_map_base_mark"
+            ),
+            route_map_stop_mark=self._expect_non_empty_str(
+                section["route_map_stop_mark"], "UI.route_map_stop_mark"
+            ),
+            base_heading=self._expect_non_empty_str(
+                section["base_heading"], "UI.base_heading"
+            ),
+            base_input_label=self._expect_non_empty_str(
+                section["base_input_label"], "UI.base_input_label"
+            ),
+            base_button=self._expect_non_empty_str(
+                section["base_button"], "UI.base_button"
+            ),
+            base_hint=self._expect_non_empty_str(
+                section["base_hint"], "UI.base_hint"
             ),
             disclosure=self._expect_non_empty_str(
                 section["disclosure"], "UI.disclosure"

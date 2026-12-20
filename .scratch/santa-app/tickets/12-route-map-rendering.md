@@ -4,7 +4,7 @@
 
 **Blocked by:** 01, 02, 07, 08
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 ## Handoff from ticket 10 (UI)
 
@@ -48,5 +48,23 @@ Base of Operations search box:
   (default Rovaniemi) and returns `NOTICES.base_not_found` for the exact message.
 - The search box belongs in the compose/route UI; ticket 10 did not wire it.
 
-- [ ] rendering tests with fake geometry for car and sleigh modes
-- [ ] base search failure test
+- [x] rendering tests with fake geometry for car and sleigh modes
+- [x] base search failure test
+
+## Comments
+
+- **2026-12-20** — Implemented. `RouteView` now carries `is_car`, `base_point`,
+  `stop_points`, `paths`, `tiles_url`, `attribution` and `map_unavailable`;
+  `UiPresenter.result_view(result, base_name=None)` fills them from the route
+  geometry and config. New pure module `src/letters_to_santa_ai/ui/route_map.py`
+  with `RouteMapBuilder.build(view)` draws an animated `folium.plugins.AntPath`
+  per polyline (one for a car LineString, one per sleigh arc segment) plus emoji
+  markers for the base and stops, on live OSM tiles. `SantaApp._render_route`
+  renders it through `st_folium`, falling back to the text stop list and the
+  "Santa's map is unavailable right now" notice on any failure. The compose
+  screens gained a Base of Operations search box (`base-query` / `set-base`)
+  backed by `BaseOfOperationsResolver`, which keeps Rovaniemi and shows the exact
+  not-found notice on a failed search. `UiServices` gained `base_resolver`; the
+  map and base copy live in the `UI` config section. Tests: `tests/test_route_map.py`
+  (fake car/sleigh geometry), presenter map-data tests, and AppTest base-search
+  failure plus sleigh render tests.

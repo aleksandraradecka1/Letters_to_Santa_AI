@@ -216,6 +216,21 @@ UI:
   route_note_sleigh: "The reindeer re-ordered the stops so nobody waits too long."
   route_note_car: "Close to home, so Santa is driving this year."
   map_unavailable: "Santa's map is unavailable right now"
+  route_map_height: 460
+  route_map_width: 700
+  route_map_zoom_car: 12
+  route_map_zoom_sleigh: 2
+  route_map_path_weight: 5
+  route_map_path_opacity: 0.9
+  route_map_animation_delay: 800
+  route_map_car_color: "#1a7f37"
+  route_map_sleigh_color: "#b3261e"
+  route_map_base_mark: "🧑‍🎄"
+  route_map_stop_mark: "🎁"
+  base_heading: "🧭 Base of Operations"
+  base_input_label: "Where should Santa start?"
+  base_button: "Set base"
+  base_hint: "Santa starts in Rovaniemi, Finland — search a town or city to move his base."
   disclosure: "We may earn a commission when you buy through links on this page."
   view_toy: "View toy →"
   finale_heading: "The elves have started work already!"

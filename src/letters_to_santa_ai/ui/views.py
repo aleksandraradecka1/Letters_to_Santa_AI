@@ -129,8 +129,17 @@ class ShoppingView:
 
 
 @dataclass(frozen=True)
+class MapPointView:
+    """Represent one labelled point drawn on Santa's route map."""
+
+    latitude: float
+    longitude: float
+    label: str
+
+
+@dataclass(frozen=True)
 class RouteView:
-    """Represent Santa's route as an ordered stop list with mode and note."""
+    """Represent Santa's route as a map, an ordered stop list, mode and note."""
 
     heading: str
     mode_label: str
@@ -138,6 +147,13 @@ class RouteView:
     base_label: str
     stops: tuple[str, ...]
     fallback_notice: str | None
+    is_car: bool
+    base_point: MapPointView | None
+    stop_points: tuple[MapPointView, ...]
+    paths: tuple[tuple[tuple[float, float], ...], ...]
+    tiles_url: str
+    attribution: str
+    map_unavailable: str
 
 
 @dataclass(frozen=True)

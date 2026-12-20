@@ -267,6 +267,90 @@ def test_result_view_uses_the_workshop_shelf_when_the_catalogue_is_down():
     assert view.shopping.shelf_badge == "🏭 FROM THE WORKSHOP SHELF"
 
 
+def test_route_view_carries_the_street_polyline_and_points_for_a_car_route():
+    """A car route carries its street polyline, base and stop points for the map."""
+    presenter = _presenter()
+    config = ConfigLoader().load()
+    letter = _letter(
+        "Dear Santa, Aino would love a wooden train.",
+        name="Aino",
+        toys=("wooden train",),
+        address="Rovakatu 1",
+        geocoded=STOP_A,
+    )
+    route = RouteResult(
+        mode=RouteMode.XMAS_CAR,
+        stops=(STOP_A,),
+        geometry={
+            "type": "LineString",
+            "coordinates": [[25.7294, 66.5039], [25.7247793, 66.497551]],
+        },
+        fallback_notice=None,
+    )
+
+    view = presenter.result_view(_result((letter,), route=route))
+
+    assert view.route is not None
+    assert view.route.is_car is True
+    assert view.route.paths == (((66.5039, 25.7294), (66.497551, 25.7247793)),)
+    assert view.route.base_point is not None
+    assert (view.route.base_point.latitude, view.route.base_point.longitude) == (
+        66.5039,
+        25.7294,
+    )
+    assert view.route.base_point.label == "Rovaniemi, Finland"
+    assert tuple(point.label for point in view.route.stop_points) == ("Rovakatu 1",)
+    assert view.route.tiles_url == config.services.map.tiles_url
+    assert view.route.attribution == config.services.map.attribution
+    assert view.route.map_unavailable == config.ui.map_unavailable
+
+
+def test_route_view_carries_one_polyline_per_sleigh_arc():
+    """A sleigh route carries one polyline for each densified arc segment."""
+    presenter = _presenter()
+    route = RouteResult(
+        mode=RouteMode.SLEIGH_MODE,
+        stops=(STOP_A, STOP_B),
+        geometry={
+            "type": "MultiLineString",
+            "coordinates": [
+                [[25.7294, 66.5039], [25.72, 66.49]],
+                [[25.72, 66.49], [25.70, 66.47]],
+            ],
+        },
+        fallback_notice=None,
+    )
+
+    view = presenter.result_view(_result((), route=route))
+
+    assert view.route is not None
+    assert view.route.is_car is False
+    assert view.route.paths == (
+        ((66.5039, 25.7294), (66.49, 25.72)),
+        ((66.49, 25.72), (66.47, 25.70)),
+    )
+
+
+def test_route_view_uses_a_searched_base_name_when_given():
+    """A searched base shows its own name in the caption and the base point."""
+    presenter = _presenter()
+    route = RouteResult(
+        mode=RouteMode.XMAS_CAR,
+        stops=(),
+        geometry={"type": "LineString", "coordinates": []},
+        fallback_notice=None,
+    )
+
+    view = presenter.result_view(
+        _result((), route=route), base_name="Rovaniemi, Finland"
+    )
+
+    assert view.route is not None
+    assert view.route.base_label == "Base of Operations: Rovaniemi, Finland"
+    assert view.route.base_point is not None
+    assert view.route.base_point.label == "Rovaniemi, Finland"
+
+
 def test_highlight_segments_rebuild_the_letter_text():
     """Highlighting returns segments whose text joins back to the letter."""
     text = "Dear Santa, Aino at Rovakatu 1 would love a wooden train."

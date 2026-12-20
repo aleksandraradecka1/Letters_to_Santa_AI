@@ -687,6 +687,7 @@ name = "letters-to-santa-ai"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
+    { name = "folium" },
     { name = "geopy" },
     { name = "langchain" },
     { name = "langchain-openai" },
@@ -707,6 +708,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
+    { name = "folium", specifier = ">=1.0.0" },
     { name = "geopy", specifier = ">=2.5.0" },
     { name = "langchain", specifier = ">=1.7.0" },
     { name = "langchain-openai", specifier = ">=1.8.11" },

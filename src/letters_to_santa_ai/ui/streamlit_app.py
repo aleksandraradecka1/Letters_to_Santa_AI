@@ -6,11 +6,13 @@ from collections.abc import Callable, Sequence
 from html import escape
 
 import streamlit as st
+from streamlit_folium import st_folium
 
 from letters_to_santa_ai.schemas import GeoCoord, LetterDraft
 from letters_to_santa_ai.services.demo_catalog import DemoUnavailable
 from letters_to_santa_ai.services.demo_runner import DemoRunner
 from letters_to_santa_ai.ui.presenter import UiPresenter
+from letters_to_santa_ai.ui.route_map import RouteMapBuilder
 from letters_to_santa_ai.ui.runtime import UiServices
 from letters_to_santa_ai.ui.views import (
     ComposeView,
@@ -39,6 +41,7 @@ class SantaApp:
         self._services = services
         self._presenter = presenter
         self._sleeper = sleeper if sleeper is not None else time.sleep
+        self._map_builder = RouteMapBuilder(services.config)
 
     def run(self) -> None:
         """Configure the page and render the stage the visitor is on."""
@@ -47,6 +50,7 @@ class SantaApp:
         st.markdown(f"<style>{ui.theme_css}</style>", unsafe_allow_html=True)
         if "stage" not in st.session_state:
             st.session_state["stage"] = "landing"
+        self._ensure_base()
         stage = st.session_state["stage"]
         if stage == "landing":
             self._render_landing()
@@ -93,9 +97,44 @@ class SantaApp:
             f"<p class='privacy'>{view.commission_note}</p>",
             unsafe_allow_html=True,
         )
+        self._render_base_search()
         drafts = self._batch_drafts(view) if view.mode == "batch" else self._single_drafts(view)
         if drafts is not None:
             self._submit(drafts)
+
+    def _render_base_search(self) -> None:
+        """Render the search box that moves Santa's base of operations."""
+        ui = self._services.config.ui
+        st.markdown(f"<h3>{ui.base_heading}</h3>", unsafe_allow_html=True)
+        query = st.text_input(ui.base_input_label, key="base-query")
+        if st.button(ui.base_button, key="set-base"):
+            self._set_base(query)
+        st.caption(f"{ui.route_base_prefix}{st.session_state['base-name']}")
+        st.caption(ui.base_hint)
+        notice = st.session_state.get("base-notice")
+        if notice is not None:
+            st.warning(notice)
+
+    def _set_base(self, query: str) -> None:
+        """Resolve a searched base, keeping the previous one when it fails."""
+        resolution = self._services.base_resolver.resolve(
+            query, st.session_state["base"]
+        )
+        st.session_state["base"] = resolution.base
+        st.session_state["base-notice"] = resolution.notice
+        if resolution.notice is None and query.strip():
+            st.session_state["base-name"] = query.strip()
+
+    def _ensure_base(self) -> None:
+        """Give the visit a base of operations to start from."""
+        if "base" in st.session_state:
+            return
+        default = self._services.config.routing.default_base
+        st.session_state["base"] = GeoCoord(
+            latitude=default.latitude, longitude=default.longitude
+        )
+        st.session_state["base-name"] = default.name
+        st.session_state["base-notice"] = None
 
     def _single_drafts(self, view: ComposeView) -> Sequence[LetterDraft] | None:
         """Render the write and photo tabs of a single letter and its send button."""
@@ -161,7 +200,9 @@ class SantaApp:
 
     def _render_result(self) -> None:
         """Render every revealed section of the submission result."""
-        view = self._presenter.result_view(self._result())
+        view = self._presenter.result_view(
+            self._result(), base_name=st.session_state["base-name"]
+        )
         for banner in view.banners:
             st.warning(banner)
         self._render_stamp(view)
@@ -269,7 +310,7 @@ class SantaApp:
             st.link_button(row.view_label, row.buy_url)
 
     def _render_route(self, view: RouteView) -> None:
-        """Render the route section as an ordered list of stops, without a map."""
+        """Render the route section with its map and ordered list of stops."""
         st.markdown(f"<h2>{view.heading}</h2>", unsafe_allow_html=True)
         st.markdown(f"<div class='badge'>{view.mode_label}</div>", unsafe_allow_html=True)
         st.caption(view.base_label)
@@ -277,6 +318,21 @@ class SantaApp:
         st.markdown(" → ".join(escape(stop) for stop in view.stops), unsafe_allow_html=True)
         if view.fallback_notice is not None:
             st.info(view.fallback_notice)
+        self._render_map(view)
+
+    def _render_map(self, view: RouteView) -> None:
+        """Draw Santa's animated route map, keeping the stop list if it fails."""
+        ui = self._services.config.ui
+        try:
+            st_folium(
+                self._map_builder.build(view),
+                height=ui.route_map_height,
+                width=ui.route_map_width,
+                returned_objects=[],
+            )
+        except Exception:
+            LOGGER.exception("Could not draw Santa's map.")
+            st.info(view.map_unavailable)
 
     def _render_try_again(self, view: ResultView) -> None:
         """Render the try-again control that resets the session after a stamp."""
@@ -294,9 +350,7 @@ class SantaApp:
 
     def _submit(self, drafts: Sequence[LetterDraft]) -> None:
         """Run live letters through the service and move on to the reading."""
-        default_base = self._services.config.routing.default_base
-        base = GeoCoord(latitude=default_base.latitude, longitude=default_base.longitude)
-        self._store(self._services.service.process(drafts, base))
+        self._store(self._services.service.process(drafts, st.session_state["base"]))
 
     def _run_demo(self, demo_id: str) -> None:
         """Run a committed demo with no live calls and move on to the reading."""
