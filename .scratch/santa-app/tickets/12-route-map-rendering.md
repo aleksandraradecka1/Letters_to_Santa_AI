@@ -6,5 +6,47 @@
 
 **Status:** ready-for-agent
 
+## Handoff from ticket 10 (UI)
+
+Ticket 10 shipped a data-only route section. It renders the mode label, the ordered
+stop addresses, the base name and any fallback notice, but deliberately no map and
+no animation. Ticket 12 replaces/extends that rendering.
+
+Where to plug in:
+
+- `src/letters_to_santa_ai/ui/views.py` — `RouteView` currently carries `heading`,
+  `mode_label`, `note`, `base_label`, `stops` (ordered addresses), `fallback_notice`.
+  Add whatever the map/animation needs.
+- `src/letters_to_santa_ai/ui/presenter.py` — `UiPresenter._route(...)` builds the
+  `RouteView` from a `RouteResult` plus the letters (stop addresses are recovered by
+  matching each `route.stops` coordinate back to a letter's `geocoded_address`).
+- `src/letters_to_santa_ai/ui/streamlit_app.py` — `SantaApp._render_route(...)` is the
+  rendering seam: heading, mode badge, base caption, stops line, fallback notice.
+  This is where the streamlit-folium map and the client-side animation go.
+
+Data already available on `RouteResult`:
+
+- `mode` — `RouteMode.XMAS_CAR` (`"car"`) or `RouteMode.SLEIGH_MODE` (`"sleigh"`).
+- `stops` — ordered `tuple[GeoCoord, ...]` (visiting order, already computed).
+- `geometry` — car: `{"type": "LineString", "coordinates": [[lon, lat], ...]}`;
+  sleigh: `{"type": "MultiLineString", "coordinates": [[[lon, lat], ...], ...]}`
+  (one arc segment per stop).
+- `fallback_notice` — set when a car route fell back to Sleigh Mode.
+
+Config already in place (do not hardcode):
+
+- `SERVICES.MAP` — `tile_provider`, `tiles_url`, `attribution` for the OSM basemap.
+- `ROUTING.sleigh_arc_vertices` — densification max vertex count for sleigh arcs.
+- `ROUTING.default_base` — Rovaniemi, Finland.
+- `streamlit-folium` is already a declared dependency.
+
+Base of Operations search box:
+
+- Use `BaseOfOperationsResolver(geocoder, default_base, notices)` in
+  `src/letters_to_santa_ai/workflow/base_of_operations.py`. A blank query keeps the
+  previous base silently; a failed or unmatched search keeps the previous base
+  (default Rovaniemi) and returns `NOTICES.base_not_found` for the exact message.
+- The search box belongs in the compose/route UI; ticket 10 did not wire it.
+
 - [ ] rendering tests with fake geometry for car and sleigh modes
 - [ ] base search failure test
