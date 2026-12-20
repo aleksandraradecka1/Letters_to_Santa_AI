@@ -14,11 +14,11 @@ COMMISSION_NOTE = (
     "Channel 3 enables a commission from the items bought using the provided links."
 )
 THEME_NAMES = {
-    "Space enthusiast",
-    "Train lover next door",
-    "Bear hug seeker",
-    "Wish from the heart",
-    "Star gazer",
+    "Space enthusiast with friends",
+    "Train lover next door with friends",
+    "Bear hug seeker with friends",
+    "Wish from the heart with friends",
+    "Star gazer with friends",
 }
 
 

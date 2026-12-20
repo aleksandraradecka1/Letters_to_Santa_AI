@@ -158,7 +158,7 @@ LOGGING:
 
 UI:
   title: "Letters to Santa AI"
-  tagline: "Share your wishes with Santa"
+  tagline: "Share your wishes with Santa!"
   hero_subtitle: "Write a letter and watch the workshop turn it into gifts — and a delivery route."
   santa_mark: "🧑‍🎄"
   choice_single_label: "Single letter"
@@ -185,15 +185,15 @@ UI:
   demo_hint: "Pick an envelope and peek at how a letter turns into gifts."
   demo_choices:
     - id: sleigh-batch
-      name: "Space enthusiast"
+      name: "Space enthusiast with friends"
     - id: car-batch
-      name: "Train lover next door"
+      name: "Train lover next door with friends"
     - id: no-address
-      name: "Bear hug seeker"
+      name: "Bear hug seeker with friends"
     - id: heart
-      name: "Wish from the heart"
+      name: "Wish from the heart with friends"
     - id: car-single
-      name: "Star gazer"
+      name: "Star gazer with friends"
   reading_heading: "Santa is reading…"
   reading_steps:
     - "Opening the envelope 📩"
@@ -219,8 +219,8 @@ UI:
   map_unavailable: "Santa's map is unavailable right now"
   route_map_height: 460
   route_map_width: 700
-  route_map_zoom_car: 12
-  route_map_zoom_sleigh: 2
+  route_map_zoom_car: 13
+  route_map_zoom_sleigh: 3
   route_map_path_weight: 5
   route_map_path_opacity: 0.9
   route_map_animation_delay: 800
@@ -251,7 +251,7 @@ UI:
   highlight_span_html: "<span style='background:{background};border-radius:4px;padding:0 3px'>{text}</span>"
   product_image_width: 120
   landing_choice_css: |
-    [class*="st-key-choice-"] button {
+    .stApp [class*="st-key-choice-"] button {
       background: #6b3f21 !important;
       color: #ffe9c9 !important;
       border: 0 !important;
@@ -260,12 +260,12 @@ UI:
       padding: 18px !important;
       min-height: 120px !important;
       width: 100% !important;
-      font-size: 1.05rem !important;
+      font-size: 1.2rem !important;
       font-weight: 700 !important;
       white-space: pre-line !important;
     }
-    [class*="st-key-choice-"] button:hover { background: #7a4826 !important; }
-    [class*="st-key-choice-"] button * {
+    .stApp [class*="st-key-choice-"] button:hover { background: #7a4826 !important; }
+    .stApp [class*="st-key-choice-"] button * {
       color: #ffe9c9 !important;
       white-space: pre-line !important;
       margin: 0 !important;
@@ -352,9 +352,37 @@ UI:
     .stApp [data-testid="stCaptionContainer"], .stApp [data-testid="stWidgetLabel"] p {
       color: #fff3dc;
     }
-    .stApp .wishcard { color: #3a2c1a !important; }
-    .stApp .wishcard .cap { color: #8a5a00 !important; }
+    .stApp .wishcard, .stApp .wishcard * { color: #3a2c1a !important; }
+    .stApp .wishcard .cap, .stApp .wishcard .cap * { color: #8a5a00 !important; }
     .stApp .magic, .stApp .magic * { color: #4a3410 !important; }
     .footer { max-width: 880px; margin: 26px auto 0; padding: 0 20px;
               text-align: center; font-size: 12px; line-height: 1.5; color: #9c8d7a; }
     .stApp .footer, .stApp .footer p { color: #9c8d7a !important; }
+    .stApp .stButton > button, .stApp .stDownloadButton > button,
+    .stApp .stLinkButton > a, .stApp [data-testid="stBaseButton-secondary"],
+    .stApp [data-testid="stBaseLinkButton-secondary"],
+    .stApp [data-testid="stFileUploader"] button {
+      background: #d9a441 !important;
+      color: #3a2c1a !important;
+      border: 0 !important;
+      border-radius: 10px !important;
+      font-weight: 700 !important;
+    }
+    .stApp .stButton > button *, .stApp .stDownloadButton > button *,
+    .stApp .stLinkButton > a *, .stApp [data-testid="stBaseButton-secondary"] *,
+    .stApp [data-testid="stBaseLinkButton-secondary"] *,
+    .stApp [data-testid="stFileUploader"] button * {
+      color: #3a2c1a !important;
+    }
+    .stApp .stButton > button:hover, .stApp .stDownloadButton > button:hover,
+    .stApp .stLinkButton > a:hover,
+    .stApp [data-testid="stBaseButton-secondary"]:hover,
+    .stApp [data-testid="stBaseLinkButton-secondary"]:hover,
+    .stApp [data-testid="stFileUploader"] button:hover {
+      background: #e8bd63 !important;
+    }
+    .stApp textarea, .stApp input {
+      color: #2a2118 !important;
+      background-color: #fffdf7 !important;
+    }
+    .stApp textarea::placeholder, .stApp input::placeholder { color: #9c8d7a !important; }

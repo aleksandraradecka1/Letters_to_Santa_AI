@@ -169,7 +169,7 @@ def test_loads_repository_config() -> None:
         "PIL": "WARNING",
     }
     assert config.ui.title == "Letters to Santa AI"
-    assert config.ui.tagline == "Share your wishes with Santa"
+    assert config.ui.tagline == "Share your wishes with Santa!"
     assert config.ui.hero_subtitle
     assert config.ui.privacy_notice.startswith("Please don't include real names")
     assert config.ui.commission_note == (

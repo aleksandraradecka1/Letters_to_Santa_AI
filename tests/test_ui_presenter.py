@@ -20,14 +20,14 @@ STOP_A = GeoCoord(latitude=66.497551, longitude=25.7247793)
 STOP_B = GeoCoord(latitude=66.5029176, longitude=25.7292955)
 
 TITLE = "Letters to Santa AI"
-TAGLINE = "Share your wishes with Santa"
+TAGLINE = "Share your wishes with Santa!"
 CHOICE_LABELS = ("Single letter", "Batch of letters", "Demo")
 DEMO_NAMES = (
-    "Space enthusiast",
-    "Train lover next door",
-    "Bear hug seeker",
-    "Wish from the heart",
-    "Star gazer",
+    "Space enthusiast with friends",
+    "Train lover next door with friends",
+    "Bear hug seeker with friends",
+    "Wish from the heart with friends",
+    "Star gazer with friends",
 )
 STAMP = "Don't mess with the Santa"
 MAGIC = "Good luck! Santa Claus will know where you are, no worries, he will use his magic."
@@ -195,7 +195,7 @@ def test_result_view_shows_the_magic_card_for_emotional_wishes():
     assert view.magic_heading == "Santa will work on it"
     assert view.magic_quote == MAGIC
     assert view.stamp is None
-    assert view.finale_heading == "The elves have started work already!"
+    assert view.finale_heading is None
 
 
 def test_result_view_lists_wishes_shopping_and_route():

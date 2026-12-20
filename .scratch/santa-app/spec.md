@@ -118,9 +118,9 @@ Resolved conflict decisions:
 
 ### UI specification
 
-- Landing hero: big Santa, the app title "Letters to Santa AI", the tagline "Share your wishes with Santa", and exactly three choices: "Single letter", "Batch of letters", "Demo".
+- Landing hero: big Santa, the app title "Letters to Santa AI", the tagline "Share your wishes with Santa!", and exactly three choices: "Single letter", "Batch of letters", "Demo".
 - Compose: write/photo tabs; batch mode shows one field per child with an add-letter control.
-- Demo picker names themes, not outcomes: "Space enthusiast", "Train lover next door", "Bear hug seeker", "Wish from the heart", "Star gazer".
+- Demo picker names themes, not outcomes: "Space enthusiast with friends", "Train lover next door with friends", "Bear hug seeker with friends", "Wish from the heart with friends", "Star gazer with friends".
 - "Santa is reading…" heading with the substeps (opening envelope → really-for-Santa check → listening for wishes → shopping list → reindeer directions), auto-advancing about 0.65 s per step; the rejected path stops at the Santa check.
 - Sections reveal only when they carry news: the Letter with wishes section (prints the whole text of the letter and highlights the child's name, the address, and the wishes each as dark text on its own coloured background highlight; each letter is formatted as a graphical card/paper letter; in the batch case several cards appear next to each other, scattered a little), then the Shopping list on a conveyor belt, then the route (animated Sleigh Mode night arc, or Xmas Car on an OSM-style map; no map without an address), then the finale "The elves have started work already!" with a Christmas-elf scene.
 - Two distinct no-toy replies: input that is not a letter to Santa at all shows the "Don't mess with the Santa" stamp and processing stops at the Santa check; a genuine letter to Santa with only emotional wishes shows a warm magic card carrying the exact text "Good luck! Santa Claus will know where you are, no worries, he will use his magic.".
@@ -213,7 +213,7 @@ Unit seams: LangGraph nodes are pure functions over the typed state; external se
 - Privacy note: issue 09 exact copy, moved to the greyed footer at the bottom of every page (issue 13).
 - Batch and toy caps: issue 09 texts win over the prototype's hidden-cap wording.
 - ProductMatch relevance: no Channel3 relevance score; each Toy maps to at most one ProductMatch (the first product returned for that Toy's search).
-- Branding and copy: the app title is "Letters to Santa AI", the tagline is "Share your wishes with Santa", UI copy is English only in v1, the not-a-letter microcopy is "Don't mess with the Santa", the warm magic reply is "Good luck! Santa Claus will know where you are, no worries, he will use his magic.", and the no-address notice is "Santa Claus will know where you are, no worries, he will use his magic.".
+- Branding and copy: the app title is "Letters to Santa AI", the tagline is "Share your wishes with Santa!", UI copy is English only in v1, the not-a-letter microcopy is "Don't mess with the Santa", the warm magic reply is "Good luck! Santa Claus will know where you are, no worries, he will use his magic.", and the no-address notice is "Santa Claus will know where you are, no worries, he will use his magic.".
 - Santa animation: no committed animation asset files; client-side animated route presentation (sleigh along densified arc polylines; car along the street polyline); densification capped by a configured maximum vertex count.
 - Accessibility and mobile layout: native Streamlit widgets with labels, a responsive column layout that stacks on narrow screens, and sufficient contrast per the theme.
 - Observability: stdlib logging to stdout only; no LangSmith/Langfuse tracing in v1.

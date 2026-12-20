@@ -127,7 +127,6 @@ class UiPresenter:
             for notice in result.notices
             if notice not in (notices.no_address, notices.catalogue_unavailable)
         )
-        has_news = bool(wish_cards) or bool(emotional)
         return ResultView(
             banners=banners,
             letter_heading=ui.letter_heading,
@@ -142,8 +141,8 @@ class UiPresenter:
             shopping=shopping,
             route=route,
             no_address_notice=no_address_notice,
-            finale_heading=ui.finale_heading if has_news else None,
-            finale_copy=ui.finale_copy if has_news else None,
+            finale_heading=ui.finale_heading if has_toys else None,
+            finale_copy=ui.finale_copy if has_toys else None,
         )
 
     def highlight(

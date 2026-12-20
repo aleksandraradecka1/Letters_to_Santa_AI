@@ -55,10 +55,11 @@ def test_heart_shows_the_magic_card_and_nothing_to_buy() -> None:
     assert view.magic_quote == ConfigLoader().load().notices.emotional_wish
     assert view.shopping is None
     assert view.route is None
+    assert view.finale_heading is None
 
 
-def test_every_demo_finishes_with_the_workshop_finale() -> None:
-    for demo_id in ("sleigh-batch", "car-batch", "car-single", "no-address", "heart"):
+def test_every_demo_with_toys_finishes_with_the_workshop_finale() -> None:
+    for demo_id in ("sleigh-batch", "car-batch", "car-single", "no-address"):
         view = _view(demo_id)
         assert view.finale_heading == "The elves have started work already!"
 
