@@ -183,17 +183,23 @@ UI:
   commission_note: "Channel 3 enables a commission from the items bought using the provided links."
   demo_heading: "🎁 Demo letters"
   demo_hint: "Pick an envelope and peek at how a letter turns into gifts."
+  demo_friends_suffix: " with friends"
   demo_choices:
     - id: sleigh-batch
-      name: "Space enthusiast with friends"
+      name: "Space enthusiast"
+      with_friends: true
     - id: car-batch
-      name: "Train lover next door with friends"
+      name: "Train lover next door"
+      with_friends: true
     - id: no-address
-      name: "Bear hug seeker with friends"
+      name: "Bear hug seeker"
+      with_friends: false
     - id: heart
-      name: "Wish from the heart with friends"
+      name: "Wish from the heart"
+      with_friends: false
     - id: car-single
-      name: "Star gazer with friends"
+      name: "Star gazer"
+      with_friends: false
   reading_heading: "Santa is reading…"
   reading_steps:
     - "Opening the envelope 📩"
@@ -270,6 +276,11 @@ UI:
       white-space: pre-line !important;
       margin: 0 !important;
     }
+    .stApp [class*="st-key-choice-"] button p:first-of-type::first-line,
+    .stApp [class*="st-key-choice-"] button::first-line {
+      font-size: 1.8rem !important;
+      font-weight: 700 !important;
+    }
   elf_svg: |
     <svg class="elvesSvg" viewBox="0 0 360 165" role="img" aria-label="Two Christmas elves at work">
       <circle cx="28" cy="26" r="3" fill="#ffd98a"/>
@@ -325,6 +336,7 @@ UI:
     .hero { text-align: center; color: #fff3dc; }
     .hero .santa { font-size: 84px; line-height: 1; }
     .hero h1 { margin: 4px 0; }
+    .hero .cta, .hero .sub { text-align: center; }
     .wishcard { background: #fffaf0; border: 1px dashed #c9a86a; border-radius: 10px;
                 padding: 14px; margin: 6px 0; color: #3a2c1a; }
     .cards { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; }

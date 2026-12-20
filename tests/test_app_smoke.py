@@ -16,9 +16,9 @@ COMMISSION_NOTE = (
 THEME_NAMES = {
     "Space enthusiast with friends",
     "Train lover next door with friends",
-    "Bear hug seeker with friends",
-    "Wish from the heart with friends",
-    "Star gazer with friends",
+    "Bear hug seeker",
+    "Wish from the heart",
+    "Star gazer",
 }
 
 

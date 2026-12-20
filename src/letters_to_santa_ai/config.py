@@ -237,6 +237,7 @@ class DemoChoiceConfig:
 
     id: str
     name: str
+    with_friends: bool
 
 
 @dataclass(frozen=True)
@@ -269,6 +270,7 @@ class UiConfig:
     commission_note: str
     demo_heading: str
     demo_hint: str
+    demo_friends_suffix: str
     demo_choices: tuple[DemoChoiceConfig, ...]
     reading_heading: str
     reading_steps: tuple[str, ...]
@@ -1112,6 +1114,7 @@ class ConfigLoader:
                 "commission_note",
                 "demo_heading",
                 "demo_hint",
+                "demo_friends_suffix",
                 "demo_choices",
                 "reading_heading",
                 "reading_steps",
@@ -1249,6 +1252,9 @@ class ConfigLoader:
             ),
             demo_hint=self._expect_non_empty_str(
                 section["demo_hint"], "UI.demo_hint"
+            ),
+            demo_friends_suffix=self._expect_non_empty_str(
+                section["demo_friends_suffix"], "UI.demo_friends_suffix"
             ),
             demo_choices=self._expect_demo_choices(
                 section["demo_choices"], "UI.demo_choices"
@@ -1421,13 +1427,15 @@ class ConfigLoader:
     def _expect_demo_choices(
         self, value: object, context: str
     ) -> tuple[DemoChoiceConfig, ...]:
-        """Require demo picker choices with an id and a theme name."""
+        """Require demo picker choices with an id, a theme name and a friends flag."""
         items = self._expect_sequence(value, context)
         choices: list[DemoChoiceConfig] = []
         for index, item in enumerate(items):
             entry_context = f"{context}[{index}]"
             entry = self._expect_mapping(item, entry_context)
-            self._check_keys(entry, ("id", "name"), entry_context)
+            self._check_keys(
+                entry, ("id", "name", "with_friends"), entry_context
+            )
             choices.append(
                 DemoChoiceConfig(
                     id=self._expect_non_empty_str(
@@ -1435,6 +1443,9 @@ class ConfigLoader:
                     ),
                     name=self._expect_non_empty_str(
                         entry["name"], f"{entry_context}.name"
+                    ),
+                    with_friends=self._expect_bool(
+                        entry["with_friends"], f"{entry_context}.with_friends"
                     ),
                 )
             )

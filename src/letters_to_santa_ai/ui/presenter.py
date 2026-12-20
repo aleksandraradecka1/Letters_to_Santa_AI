@@ -70,10 +70,18 @@ class UiPresenter:
         )
 
     def demo_picker(self) -> DemoPickerView:
-        """Build the demo picker listing every theme by name."""
+        """Build the demo picker naming each theme for one child or a group of friends."""
         ui = self._config.ui
         choices = tuple(
-            DemoChoiceView(id=choice.id, name=choice.name) for choice in ui.demo_choices
+            DemoChoiceView(
+                id=choice.id,
+                name=(
+                    f"{choice.name}{ui.demo_friends_suffix}"
+                    if choice.with_friends
+                    else choice.name
+                ),
+            )
+            for choice in ui.demo_choices
         )
         return DemoPickerView(heading=ui.demo_heading, hint=ui.demo_hint, choices=choices)
 

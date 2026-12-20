@@ -25,9 +25,9 @@ CHOICE_LABELS = ("Single letter", "Batch of letters", "Demo")
 DEMO_NAMES = (
     "Space enthusiast with friends",
     "Train lover next door with friends",
-    "Bear hug seeker with friends",
-    "Wish from the heart with friends",
-    "Star gazer with friends",
+    "Bear hug seeker",
+    "Wish from the heart",
+    "Star gazer",
 )
 STAMP = "Don't mess with the Santa"
 MAGIC = "Good luck! Santa Claus will know where you are, no worries, he will use his magic."
