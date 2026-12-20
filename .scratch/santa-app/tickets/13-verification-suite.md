@@ -4,7 +4,24 @@
 
 **Blocked by:** 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] all tests pass via uv run pytest
-- [ ] every checklist item is verifiable
+- [x] all tests pass via uv run pytest
+- [x] every checklist item is verifiable
+
+## Comments
+
+Implemented in `8ec7f69`.
+
+Implemented the verification suite:
+
+- `tests/test_privacy.py`: runs a sentinel letter end to end (letter text, an EXIF image caption, the toy query, the address and both keys) and asserts none of them reach the logs; also covers extraction failure, catalogue failure, secret loading, and that simple extracted info may still be logged. It configures logging exactly like the app so library loggers behave as they do when deployed.
+- `tests/test_acceptance.py`: builds the real services with every secret missing and the network blocked, runs every demo offline, and checks the zero-address path renders the shopping list with no route; also guards that the recorded contract fixtures stay readable.
+- `tests/test_live_connections.py`: the final-stage live checks against OpenRouter, Channel3, Nominatim and OSRM, skipped unless `LETTERS_TO_SANTA_LIVE_TESTS=1` and the matching key is present.
+- `docs/deployment.md`: Streamlit Community Cloud deploy steps plus the release smoke checklist.
+- `README.md`: links the new deployment page.
+- `config.yaml` and `tests/test_config.py`: quiet the `PIL` logger so image metadata can never reach the logs.
+
+Found and fixed a real privacy leak: Pillow logs image metadata (including EXIF comments and GPS) at DEBUG, so `PIL` is now silenced alongside the HTTP libraries.
+
+`uv run pytest`: 356 passed, 4 skipped.

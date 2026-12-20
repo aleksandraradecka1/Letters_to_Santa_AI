@@ -166,6 +166,7 @@ def test_loads_repository_config() -> None:
         "httpx": "WARNING",
         "httpcore": "WARNING",
         "urllib3": "WARNING",
+        "PIL": "WARNING",
     }
     assert config.ui.title == "Letters to Santa AI"
     assert config.ui.tagline == "Share your wishes with Santa"

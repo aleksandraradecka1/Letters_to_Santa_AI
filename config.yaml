@@ -154,6 +154,7 @@ LOGGING:
     httpx: WARNING
     httpcore: WARNING
     urllib3: WARNING
+    PIL: WARNING
 
 UI:
   title: "Letters to Santa AI"

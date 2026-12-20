@@ -31,3 +31,9 @@ uv run streamlit run app.py
 ```bash
 uv run pytest
 ```
+
+## Deploy
+
+The app runs as one Streamlit app on Streamlit Community Cloud. See
+[docs/deployment.md](docs/deployment.md) for the deploy steps and the release
+smoke checklist.
