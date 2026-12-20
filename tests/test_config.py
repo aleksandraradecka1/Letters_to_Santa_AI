@@ -46,6 +46,7 @@ def test_loads_repository_config() -> None:
         "JPEG": "image/jpeg",
         "WEBP": "image/webp",
     }
+    assert config.safety.max_images_per_letter == 1
     assert config.safety.image_jpeg_quality == 85
     assert config.safety.image_webp_quality == 85
     assert config.safety.llm_timeout_seconds == 60.0
@@ -72,22 +73,25 @@ def test_loads_repository_config() -> None:
     assert config.services.map.tile_provider == "OpenStreetMap"
     assert config.services.secrets.openrouter_api_key == "OPENROUTER_API_KEY"
     assert config.services.secrets.channel3_token == "CHANNEL3_TOKEN"
-    assert config.messages.letter_too_long == (
+    assert config.notices.letter_too_long == (
         "This letter is too long — please shorten it to {max_characters} "
         "characters or fewer."
     )
-    assert config.messages.image_rejected == (
+    assert config.notices.image_rejected == (
         "This image couldn't be used: {reason}. Please upload one PNG, JPEG, "
         "or WebP image up to 10 MB and 25 megapixels — a regular phone photo "
         "works fine."
     )
-    assert config.messages.image_reasons == {
+    assert config.notices.image_reasons == {
         "unsupported_format": "unsupported format",
         "file_too_large": "file too large",
         "image_too_large": "image too large",
         "unreadable": "couldn't be read",
     }
-    assert config.messages.too_many_images
+    assert config.notices.too_many_images == (
+        "Only one image can go with each letter — please upload one PNG, JPEG, "
+        "or WebP image up to 10 MB and 25 megapixels."
+    )
     assert config.logging.level == "INFO"
     assert config.logging.format
 
@@ -170,7 +174,7 @@ def test_message_without_placeholder_fails_loudly(tmp_path: Path) -> None:
     """Raise a config error when a message template loses its placeholder."""
     def drop_placeholder(data: dict[str, object]) -> None:
         """Remove the character limit placeholder from the notice."""
-        data["MESSAGES"]["letter_too_long"] = "This letter is too long."
+        data["NOTICES"]["letter_too_long"] = "This letter is too long."
 
     with pytest.raises(ConfigError):
         ConfigLoader().load(_write_mutated_config(tmp_path, drop_placeholder))

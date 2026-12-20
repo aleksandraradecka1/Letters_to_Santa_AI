@@ -21,6 +21,7 @@ SAFETY:
     PNG: image/png
     JPEG: image/jpeg
     WEBP: image/webp
+  max_images_per_letter: 1
   image_jpeg_quality: 85
   image_webp_quality: 85
   llm_timeout_seconds: 60
@@ -68,7 +69,7 @@ SERVICES:
     openrouter_api_key: OPENROUTER_API_KEY
     channel3_token: CHANNEL3_TOKEN
 
-MESSAGES:
+NOTICES:
   letter_too_long: "This letter is too long — please shorten it to {max_characters} characters or fewer."
   image_rejected: "This image couldn't be used: {reason}. Please upload one PNG, JPEG, or WebP image up to 10 MB and 25 megapixels — a regular phone photo works fine."
   image_reasons:
@@ -76,7 +77,7 @@ MESSAGES:
     file_too_large: file too large
     image_too_large: image too large
     unreadable: couldn't be read
-  too_many_images: "Only one image can go with each letter — please keep just one."
+  too_many_images: "Only one image can go with each letter — please upload one PNG, JPEG, or WebP image up to 10 MB and 25 megapixels."
 
 LOGGING:
   level: INFO

@@ -62,6 +62,13 @@ class LetterImage(DomainModel):
     height: int
 
 
+class LetterDraft(DomainModel):
+    """Hold one letter exactly as the visitor entered it."""
+
+    text: str = ""
+    images: tuple[bytes, ...] = ()
+
+
 class Price(DomainModel):
     """Represent a product price in a currency."""
 

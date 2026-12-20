@@ -7,20 +7,21 @@ from dataclasses import replace
 from io import BytesIO
 
 import pytest
-from PIL import Image
+from PIL import Image, PngImagePlugin
 
 from letters_to_santa_ai.config import ConfigLoader
-from letters_to_santa_ai.workflow.preflight import InputPreflight, LetterDraft
+from letters_to_santa_ai.schemas import LetterDraft
+from letters_to_santa_ai.workflow.preflight import InputPreflight
 
 LOGGER = logging.getLogger(__name__)
 CONFIG = ConfigLoader().load()
 SAFETY = CONFIG.safety
-MESSAGES = CONFIG.messages
+NOTICES = CONFIG.notices
 
 
 def _preflight() -> InputPreflight:
     """Build a preflight using the repository safety limits and notices."""
-    return InputPreflight(SAFETY, MESSAGES)
+    return InputPreflight(SAFETY, NOTICES)
 
 
 def _image_bytes(
@@ -93,7 +94,8 @@ def test_letter_with_two_images_is_rejected_with_one_image_notice() -> None:
         LetterDraft(text="Dear Santa", images=(png, png))
     )
     assert state.rejection_message == (
-        "Only one image can go with each letter — please keep just one."
+        "Only one image can go with each letter — please upload one PNG, JPEG, "
+        "or WebP image up to 10 MB and 25 megapixels."
     )
     assert state.image is None
     assert state.toys == []
@@ -128,7 +130,7 @@ def test_gif_image_is_rejected_as_unsupported_format() -> None:
 def test_image_over_the_byte_limit_is_rejected_as_file_too_large() -> None:
     """Reject an image whose bytes exceed the configured file size."""
     safety = replace(SAFETY, max_image_bytes=100)
-    state = InputPreflight(safety, MESSAGES).prepare(
+    state = InputPreflight(safety, NOTICES).prepare(
         LetterDraft(images=(b"x" * 101,))
     )
     assert state.rejection_message == _image_rejection_message("file too large")
@@ -139,7 +141,7 @@ def test_image_at_the_byte_limit_is_accepted() -> None:
     """Accept an image whose bytes sit exactly at the file size limit."""
     data = _image_bytes("PNG", size=(64, 48))
     safety = replace(SAFETY, max_image_bytes=len(data))
-    state = InputPreflight(safety, MESSAGES).prepare(
+    state = InputPreflight(safety, NOTICES).prepare(
         LetterDraft(images=(data,))
     )
     assert state.rejection_message is None
@@ -164,7 +166,7 @@ def test_over_pixel_image_is_rejected_from_header_before_decoding(
 def test_image_at_the_pixel_limit_is_accepted() -> None:
     """Accept an image whose pixel count sits exactly at the limit."""
     safety = replace(SAFETY, max_image_pixels=64 * 48)
-    state = InputPreflight(safety, MESSAGES).prepare(
+    state = InputPreflight(safety, NOTICES).prepare(
         LetterDraft(images=(_image_bytes("PNG", size=(64, 48)),))
     )
     assert state.rejection_message is None
@@ -174,7 +176,7 @@ def test_image_at_the_pixel_limit_is_accepted() -> None:
 def test_image_one_pixel_over_the_limit_is_rejected() -> None:
     """Reject an image whose pixel count exceeds the limit by one pixel."""
     safety = replace(SAFETY, max_image_pixels=64 * 48 - 1)
-    state = InputPreflight(safety, MESSAGES).prepare(
+    state = InputPreflight(safety, NOTICES).prepare(
         LetterDraft(images=(_image_bytes("PNG", size=(64, 48)),))
     )
     assert state.rejection_message == _image_rejection_message("image too large")
@@ -251,6 +253,45 @@ def test_reencoded_jpeg_is_stripped_of_exif_metadata() -> None:
         assert prepared.getexif().get(0x010E) is None
 
 
+def test_reencoded_png_is_stripped_of_text_metadata() -> None:
+    """Re-encode a PNG so its text metadata is gone."""
+    png_info = PngImagePlugin.PngInfo()
+    png_info.add_text("Comment", "secret caption")
+    buffer = BytesIO()
+    Image.new("RGB", (40, 20), (10, 20, 30)).save(
+        buffer, format="PNG", pnginfo=png_info
+    )
+    source = buffer.getvalue()
+    with Image.open(BytesIO(source)) as original:
+        original.load()
+        assert "Comment" in original.info
+
+    state = _preflight().prepare(LetterDraft(images=(source,)))
+    assert state.image is not None
+    with Image.open(BytesIO(state.image.data)) as prepared:
+        prepared.load()
+        assert "Comment" not in prepared.info
+
+
+def test_reencoded_webp_is_stripped_of_exif_metadata() -> None:
+    """Re-encode a WebP so its EXIF metadata is gone."""
+    exif = Image.Exif()
+    exif[0x010E] = "secret caption"
+    buffer = BytesIO()
+    Image.new("RGB", (40, 20), (10, 20, 30)).save(
+        buffer, format="WEBP", exif=exif
+    )
+    source = buffer.getvalue()
+    with Image.open(BytesIO(source)) as original:
+        assert "exif" in original.info
+
+    state = _preflight().prepare(LetterDraft(images=(source,)))
+    assert state.image is not None
+    with Image.open(BytesIO(state.image.data)) as prepared:
+        assert "exif" not in prepared.info
+        assert prepared.getexif().get(0x010E) is None
+
+
 def test_image_orientation_from_exif_is_applied_before_stripping() -> None:
     """Apply the EXIF orientation to the pixels before removing metadata."""
     image = Image.new("RGB", (40, 20), (10, 20, 30))
@@ -286,6 +327,32 @@ def test_transparent_png_keeps_its_alpha_channel() -> None:
     assert state.image is not None
     with Image.open(BytesIO(state.image.data)) as reopened:
         assert reopened.mode == "RGBA"
+
+
+def test_rejected_letter_leaves_following_letters_unaffected() -> None:
+    """Keep a rejected letter from changing how the next letter is prepared."""
+    preflight = _preflight()
+    rejected = preflight.prepare(LetterDraft(images=(b"not an image",)))
+    accepted = preflight.prepare(
+        LetterDraft(text="Dear Santa", images=(_image_bytes("PNG"),))
+    )
+    assert rejected.rejection_message == _image_rejection_message(
+        "couldn't be read"
+    )
+    assert accepted.rejection_message is None
+    assert accepted.image is not None
+    assert accepted.raw_input == "Dear Santa"
+
+
+def test_image_rejection_logs_the_human_reason(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Log the human-readable rejection reason for an unusable image."""
+    with caplog.at_level(logging.WARNING):
+        _preflight().prepare(
+            LetterDraft(images=(_image_bytes("GIF", size=(32, 32)),))
+        )
+    assert "unsupported format" in caplog.text
 
 
 def test_rejection_logs_reason_without_letter_text(

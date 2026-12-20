@@ -49,6 +49,7 @@ class SafetyConfig:
     max_image_pixels: int
     max_image_side: int
     image_formats: dict[str, str]
+    max_images_per_letter: int
     image_jpeg_quality: int
     image_webp_quality: int
     llm_timeout_seconds: float
@@ -142,7 +143,7 @@ class LoggingConfig:
 
 
 @dataclass(frozen=True)
-class MessagesConfig:
+class NoticesConfig:
     """Hold the visitor-facing notices about letter input rules."""
 
     letter_too_long: str
@@ -159,7 +160,7 @@ class AppConfig:
     safety: SafetyConfig
     paths: PathsConfig
     services: ServicesConfig
-    messages: MessagesConfig
+    notices: NoticesConfig
     logging: LoggingConfig
 
 
@@ -173,7 +174,7 @@ class ConfigLoader:
         root = self._expect_mapping(raw_config, "config")
         self._check_keys(
             root,
-            ("MODEL", "SAFETY", "PATHS", "SERVICES", "MESSAGES", "LOGGING"),
+            ("MODEL", "SAFETY", "PATHS", "SERVICES", "NOTICES", "LOGGING"),
             "config",
         )
         model = self._parse_model(
@@ -189,8 +190,8 @@ class ConfigLoader:
         services = self._parse_services(
             self._expect_mapping(root["SERVICES"], "SERVICES")
         )
-        messages = self._parse_messages(
-            self._expect_mapping(root["MESSAGES"], "MESSAGES")
+        notices = self._parse_notices(
+            self._expect_mapping(root["NOTICES"], "NOTICES")
         )
         logging_config = self._parse_logging(
             self._expect_mapping(root["LOGGING"], "LOGGING")
@@ -205,7 +206,7 @@ class ConfigLoader:
             safety=safety,
             paths=paths,
             services=services,
-            messages=messages,
+            notices=notices,
             logging=logging_config,
         )
 
@@ -280,6 +281,7 @@ class ConfigLoader:
                 "max_image_pixels",
                 "max_image_side",
                 "image_formats",
+                "max_images_per_letter",
                 "image_jpeg_quality",
                 "image_webp_quality",
                 "llm_timeout_seconds",
@@ -369,6 +371,10 @@ class ConfigLoader:
                 section["max_image_side"], "SAFETY.max_image_side"
             ),
             image_formats=image_formats,
+            max_images_per_letter=self._expect_positive_int(
+                section["max_images_per_letter"],
+                "SAFETY.max_images_per_letter",
+            ),
             image_jpeg_quality=self._expect_quality(
                 section["image_jpeg_quality"], "SAFETY.image_jpeg_quality"
             ),
@@ -543,8 +549,8 @@ class ConfigLoader:
             ),
         )
 
-    def _parse_messages(self, section: dict[str, object]) -> MessagesConfig:
-        """Validate and build the MESSAGES section."""
+    def _parse_notices(self, section: dict[str, object]) -> NoticesConfig:
+        """Validate and build the NOTICES section."""
         self._check_keys(
             section,
             (
@@ -553,10 +559,10 @@ class ConfigLoader:
                 "image_reasons",
                 "too_many_images",
             ),
-            "MESSAGES",
+            "NOTICES",
         )
         reasons_section = self._expect_mapping(
-            section["image_reasons"], "MESSAGES.image_reasons"
+            section["image_reasons"], "NOTICES.image_reasons"
         )
         self._check_keys(
             reasons_section,
@@ -566,32 +572,32 @@ class ConfigLoader:
                 "image_too_large",
                 "unreadable",
             ),
-            "MESSAGES.image_reasons",
+            "NOTICES.image_reasons",
         )
         image_reasons = {
             key: self._expect_non_empty_str(
-                value, f"MESSAGES.image_reasons.{key}"
+                value, f"NOTICES.image_reasons.{key}"
             )
             for key, value in reasons_section.items()
         }
         letter_too_long = self._expect_non_empty_str(
-            section["letter_too_long"], "MESSAGES.letter_too_long"
+            section["letter_too_long"], "NOTICES.letter_too_long"
         )
         image_rejected = self._expect_non_empty_str(
-            section["image_rejected"], "MESSAGES.image_rejected"
+            section["image_rejected"], "NOTICES.image_rejected"
         )
         self._expect_placeholder(
-            letter_too_long, "max_characters", "MESSAGES.letter_too_long"
+            letter_too_long, "max_characters", "NOTICES.letter_too_long"
         )
         self._expect_placeholder(
-            image_rejected, "reason", "MESSAGES.image_rejected"
+            image_rejected, "reason", "NOTICES.image_rejected"
         )
-        return MessagesConfig(
+        return NoticesConfig(
             letter_too_long=letter_too_long,
             image_rejected=image_rejected,
             image_reasons=image_reasons,
             too_many_images=self._expect_non_empty_str(
-                section["too_many_images"], "MESSAGES.too_many_images"
+                section["too_many_images"], "NOTICES.too_many_images"
             ),
         )
 
