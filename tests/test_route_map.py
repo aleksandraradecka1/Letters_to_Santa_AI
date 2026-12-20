@@ -140,3 +140,54 @@ def test_short_paths_with_a_single_point_are_not_drawn():
     map_ = RouteMapBuilder(config).build(view)
 
     assert _layers(map_, plugins.AntPath) == []
+
+
+def _marker_htmls(map_: folium.Map) -> list[str]:
+    """Return the icon HTML of every marker in the order it was added."""
+    return [
+        child.options["html"]
+        for marker in _layers(map_, folium.Marker)
+        for child in marker._children.values()
+        if isinstance(child, folium.features.DivIcon)
+    ]
+
+
+def test_numbered_stops_keep_the_gift_emoji_and_show_the_order():
+    """A numbered stop keeps the gift emoji and adds its order badge."""
+    config = ConfigLoader().load()
+    view = _view(
+        is_car=True,
+        paths=(),
+        base_point=MapPointView(66.5039, 25.7294, "Rovaniemi, Finland"),
+        stop_points=(
+            MapPointView(66.497551, 25.7247793, "Rovakatu 1", order=1),
+            MapPointView(66.5029176, 25.7292955, "Koskikatu 20", order=2),
+        ),
+    )
+
+    map_ = RouteMapBuilder(config).build(view)
+
+    base_html, first_html, second_html = _marker_htmls(map_)
+    assert config.ui.route_map_stop_mark in first_html
+    assert ">1<" in first_html
+    assert config.ui.route_map_stop_mark in second_html
+    assert ">2<" in second_html
+    assert config.ui.route_map_stop_mark not in base_html
+    assert ">1<" not in base_html
+    assert ">2<" not in base_html
+
+
+def test_unnumbered_stops_keep_the_plain_gift_emoji():
+    """A single stop without an order keeps the plain gift emoji."""
+    config = ConfigLoader().load()
+    view = _view(
+        is_car=True,
+        paths=(),
+        base_point=MapPointView(66.5039, 25.7294, "Rovaniemi, Finland"),
+        stop_points=(MapPointView(66.497551, 25.7247793, "Rovakatu 1"),),
+    )
+
+    map_ = RouteMapBuilder(config).build(view)
+
+    _, stop_html = _marker_htmls(map_)
+    assert stop_html == config.ui.route_map_stop_mark

@@ -228,6 +228,8 @@ UI:
   route_map_sleigh_color: "#b3261e"
   route_map_base_mark: "🧑‍🎄"
   route_map_stop_mark: "🎁"
+  route_map_stop_number_background: "#d9a441"
+  route_map_stop_number_color: "#3a2c1a"
   base_heading: "🧭 Base of Operations"
   base_input_label: "Where should Santa start?"
   base_button: "Set base"
@@ -239,11 +241,82 @@ UI:
   stamp: "Don't mess with the Santa"
   stamp_reason: "This doesn't look like a letter to Santa — and Santa's workshop only answers letters written to him. Try again starting with 'Dear Santa…' and he will read every word."
   try_again: "Try a different letter ✉️"
+  start_over: "↺ Start over"
   magic_heading: "Santa will work on it"
   magic_copy: "Some wishes cannot be wrapped in paper — but Santa has read yours, and he will work on it."
-  highlight_name_color: "#b3261e"
-  highlight_address_color: "#1a7f37"
-  highlight_wish_color: "#8a5a00"
+  highlight_name_background: "rgba(179, 38, 30, 0.22)"
+  highlight_address_background: "rgba(26, 127, 55, 0.20)"
+  highlight_wish_background: "rgba(138, 90, 0, 0.24)"
+  product_image_width: 120
+  landing_choice_css: |
+    [class*="st-key-choice-"] button {
+      background: #6b3f21 !important;
+      color: #ffe9c9 !important;
+      border: 0 !important;
+      border-radius: 14px !important;
+      box-shadow: inset 0 0 0 3px #4a2a13, 0 6px 0 #3a2010 !important;
+      padding: 18px !important;
+      min-height: 120px !important;
+      width: 100% !important;
+      font-size: 1.05rem !important;
+      font-weight: 700 !important;
+      white-space: pre-line !important;
+    }
+    [class*="st-key-choice-"] button:hover { background: #7a4826 !important; }
+    [class*="st-key-choice-"] button * {
+      color: #ffe9c9 !important;
+      white-space: pre-line !important;
+      margin: 0 !important;
+    }
+  elf_svg: |
+    <svg class="elvesSvg" viewBox="0 0 360 165" role="img" aria-label="Two Christmas elves at work">
+      <circle cx="28" cy="26" r="3" fill="#ffd98a"/>
+      <circle cx="332" cy="20" r="3" fill="#ffd98a"/>
+      <circle cx="180" cy="12" r="2.4" fill="#ffffff"/>
+      <ellipse cx="90" cy="152" rx="13" ry="6" fill="#7c2d12"/>
+      <ellipse cx="120" cy="152" rx="13" ry="6" fill="#7c2d12"/>
+      <path d="M80 98 L130 98 L136 148 L74 148 Z" fill="#dc2626"/>
+      <path d="M80 98 L59 118" stroke="#dc2626" stroke-width="11" stroke-linecap="round"/>
+      <path d="M130 98 L151 118" stroke="#dc2626" stroke-width="11" stroke-linecap="round"/>
+      <rect x="75" y="120" width="60" height="9" fill="#5b3a1a"/>
+      <rect x="98" y="120" width="14" height="9" fill="none" stroke="#fbbf24" stroke-width="3"/>
+      <circle cx="81" cy="82" r="6" fill="#ffdfc4"/>
+      <circle cx="129" cy="82" r="6" fill="#ffdfc4"/>
+      <circle cx="105" cy="80" r="24" fill="#ffdfc4"/>
+      <circle cx="92" cy="87" r="4.5" fill="#f9a8d4" opacity="0.75"/>
+      <circle cx="118" cy="87" r="4.5" fill="#f9a8d4" opacity="0.75"/>
+      <circle cx="97" cy="78" r="2.6" fill="#3a2a1a"/>
+      <circle cx="113" cy="78" r="2.6" fill="#3a2a1a"/>
+      <path d="M98 89 Q105 96 112 89" stroke="#3a2a1a" stroke-width="2.4" fill="none"/>
+      <path d="M78 68 Q97 18 135 32 Q141 56 132 68 Z" fill="#15803d"/>
+      <rect x="77" y="59" width="56" height="11" rx="5.5" fill="#ffffff"/>
+      <circle cx="137" cy="33" r="6.5" fill="#fbbf24" stroke="#b45309" stroke-width="1.6"/>
+      <rect x="31" y="104" width="38" height="32" fill="#92400e"/>
+      <rect x="31" y="104" width="38" height="9" fill="#b45309"/>
+      <line x1="50" y1="104" x2="50" y2="136" stroke="#fbbf24" stroke-width="5"/>
+      <circle cx="43" cy="99" r="6" fill="none" stroke="#dc2626" stroke-width="3.4"/>
+      <circle cx="57" cy="99" r="6" fill="none" stroke="#dc2626" stroke-width="3.4"/>
+      <ellipse cx="240" cy="152" rx="13" ry="6" fill="#7c2d12"/>
+      <ellipse cx="270" cy="152" rx="13" ry="6" fill="#7c2d12"/>
+      <path d="M230 98 L280 98 L286 148 L224 148 Z" fill="#15803d"/>
+      <path d="M230 98 L209 118" stroke="#15803d" stroke-width="11" stroke-linecap="round"/>
+      <path d="M280 98 L301 118" stroke="#15803d" stroke-width="11" stroke-linecap="round"/>
+      <rect x="225" y="120" width="60" height="9" fill="#5b3a1a"/>
+      <rect x="248" y="120" width="14" height="9" fill="none" stroke="#fbbf24" stroke-width="3"/>
+      <circle cx="231" cy="82" r="6" fill="#ffdfc4"/>
+      <circle cx="279" cy="82" r="6" fill="#ffdfc4"/>
+      <circle cx="255" cy="80" r="24" fill="#ffdfc4"/>
+      <circle cx="242" cy="87" r="4.5" fill="#f9a8d4" opacity="0.75"/>
+      <circle cx="268" cy="87" r="4.5" fill="#f9a8d4" opacity="0.75"/>
+      <circle cx="247" cy="78" r="2.6" fill="#3a2a1a"/>
+      <circle cx="263" cy="78" r="2.6" fill="#3a2a1a"/>
+      <path d="M248 89 Q255 96 262 89" stroke="#3a2a1a" stroke-width="2.4" fill="none"/>
+      <path d="M228 68 Q247 18 285 32 Q291 56 282 68 Z" fill="#dc2626"/>
+      <rect x="227" y="59" width="56" height="11" rx="5.5" fill="#ffffff"/>
+      <circle cx="287" cy="33" r="6.5" fill="#fbbf24" stroke="#b45309" stroke-width="1.6"/>
+      <path d="M307 142 L307 104 a9 9 0 0 1 18 0" stroke="#dc2626" stroke-width="8" stroke-linecap="round" fill="none"/>
+      <path d="M307 142 L307 104 a9 9 0 0 1 18 0" stroke="#ffffff" stroke-width="8" stroke-linecap="round" stroke-dasharray="3 12" fill="none"/>
+    </svg>
   theme_css: |
     .stApp { background: repeating-linear-gradient(90deg, #8c2f27 0 22px, #812a22 22px 24px); }
     .lights { text-align: center; font-size: 22px; letter-spacing: 6px; }
@@ -273,3 +346,17 @@ UI:
     .nomap { background: #4a2a13; border-radius: 10px; padding: 14px; color: #ffe9c9; }
     .finale { text-align: center; color: #fff3dc; }
     .finale .elf { font-size: 64px; }
+    .finale .elvesSvg { width: min(360px, 90%); height: auto; display: block;
+                        margin: 0 auto; animation: bob 1.8s ease-in-out infinite; }
+    @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+    .stApp, .stApp p, .stApp h1, .stApp h2, .stApp h3, .stApp h4,
+    .stApp li, .stApp label, .stApp [data-testid="stMarkdownContainer"],
+    .stApp [data-testid="stCaptionContainer"], .stApp [data-testid="stWidgetLabel"] p {
+      color: #fff3dc;
+    }
+    .stApp .wishcard { color: #3a2c1a !important; }
+    .stApp .wishcard .cap { color: #8a5a00 !important; }
+    .stApp .magic, .stApp .magic * { color: #4a3410 !important; }
+    .footer { max-width: 880px; margin: 26px auto 0; padding: 0 20px;
+              text-align: center; font-size: 12px; line-height: 1.5; color: #9c8d7a; }
+    .stApp .footer, .stApp .footer p { color: #9c8d7a !important; }

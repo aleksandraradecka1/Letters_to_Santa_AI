@@ -18,6 +18,7 @@ from letters_to_santa_ai.ui.views import (
     ResultView,
     RouteView,
     SegmentView,
+    ShoppingGroupView,
     ShoppingView,
     WishCardView,
 )
@@ -66,8 +67,6 @@ class UiPresenter:
             send_button=ui.send_button,
             photo_prompt=ui.photo_prompt,
             photo_browse=ui.photo_browse,
-            privacy_notice=ui.privacy_notice,
-            commission_note=ui.commission_note,
         )
 
     def demo_picker(self) -> DemoPickerView:
@@ -242,29 +241,33 @@ class UiPresenter:
         )
 
     def _shopping(self, letters: tuple[LetterState, ...], available: bool) -> ShoppingView:
-        """Build the shopping list from the catalogue or the workshop shelf."""
+        """Build the shopping list grouped by child from the catalogue or the shelf."""
         ui = self._config.ui
-        rows = (
-            tuple(
-                self._product_row(product)
-                for letter in letters
-                for product in letter.product_matches
+        wish_letters = [letter for letter in letters if letter.toys]
+        groups = tuple(
+            ShoppingGroupView(
+                child_name=letter.child_name,
+                rows=(
+                    tuple(
+                        self._product_row(product)
+                        for product in letter.product_matches
+                    )
+                    if available
+                    else ()
+                ),
+                shelf_names=(
+                    () if available else tuple(toy.name for toy in letter.toys)
+                ),
             )
-            if available
-            else ()
-        )
-        shelf_names = (
-            ()
-            if available
-            else tuple(toy.name for letter in letters for toy in letter.toys)
+            for letter in wish_letters
         )
         return ShoppingView(
             heading=ui.shopping_heading,
             hint=ui.shopping_hint,
             available=available,
             notice=None if available else self._config.notices.catalogue_unavailable,
-            rows=rows,
-            shelf_names=shelf_names,
+            grouped=len(groups) > 1,
+            groups=groups,
             shelf_badge=ui.shelf_badge,
             shelf_explanation=ui.shelf_explanation,
             disclosure=ui.disclosure,
@@ -292,7 +295,18 @@ class UiPresenter:
                 else None
             ),
             view_label=ui.view_toy,
+            image=self._main_image(product),
         )
+
+    def _main_image(self, product: ProductMatch) -> str | None:
+        """Pick the flagged main product image, falling back to the first image."""
+        images = product.images
+        if not images:
+            return None
+        for image in images:
+            if image.is_main_image:
+                return image.url
+        return images[0].url
 
     def _named_base(self, base: GeoCoord, base_name: str | None) -> MapPointView:
         """Label Santa's base with the searched name or the configured default."""
@@ -317,6 +331,16 @@ class UiPresenter:
             for stop in route.stops
             if (address := addresses.get(self._coord_key(stop))) is not None
         ]
+        numbered = len(located) > 1
+        stop_points = tuple(
+            MapPointView(
+                stop.latitude,
+                stop.longitude,
+                address,
+                index + 1 if numbered else None,
+            )
+            for index, (stop, address) in enumerate(located)
+        )
         return RouteView(
             heading=ui.route_heading,
             mode_label=ui.route_mode_car if is_car else ui.route_mode_sleigh,
@@ -326,10 +350,7 @@ class UiPresenter:
             fallback_notice=route.fallback_notice,
             is_car=is_car,
             base_point=base_point,
-            stop_points=tuple(
-                MapPointView(stop.latitude, stop.longitude, address)
-                for stop, address in located
-            ),
+            stop_points=stop_points,
             paths=self._route_paths(route.geometry),
             tiles_url=self._config.services.map.tiles_url,
             attribution=self._config.services.map.attribution,

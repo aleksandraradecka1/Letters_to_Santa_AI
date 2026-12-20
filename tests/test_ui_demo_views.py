@@ -61,3 +61,21 @@ def test_every_demo_finishes_with_the_workshop_finale() -> None:
     for demo_id in ("sleigh-batch", "car-batch", "car-single", "no-address", "heart"):
         view = _view(demo_id)
         assert view.finale_heading == "The elves have started work already!"
+
+
+def test_batch_demos_group_the_shopping_list_by_child() -> None:
+    """A batch demo groups its shopping list per child; a single demo stays flat."""
+    sleigh = _view("sleigh-batch")
+    assert sleigh.shopping is not None
+    assert sleigh.shopping.grouped is True
+    assert len(sleigh.shopping.groups) == len(sleigh.wish_cards)
+
+    car = _view("car-batch")
+    assert car.shopping is not None
+    assert car.shopping.grouped is True
+    assert len(car.shopping.groups) == len(car.wish_cards)
+
+    single = _view("car-single")
+    assert single.shopping is not None
+    assert single.shopping.grouped is False
+    assert len(single.shopping.groups) == 1

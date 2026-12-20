@@ -20,6 +20,7 @@ from letters_to_santa_ai.ui.views import (
     ProductRowView,
     ResultView,
     RouteView,
+    ShoppingGroupView,
     ShoppingView,
     WishCardView,
 )
@@ -62,10 +63,13 @@ class SantaApp:
             self._render_reading()
         else:
             self._render_result()
+        self._render_footer()
 
     def _render_landing(self) -> None:
-        """Render the hero with the three starting choices."""
+        """Render the hero with the three starting choices as wood buttons."""
         view = self._presenter.landing()
+        ui = self._services.config.ui
+        st.markdown(f"<style>{ui.landing_choice_css}</style>", unsafe_allow_html=True)
         st.markdown(
             "<div class='hero'>"
             f"<div class='santa'>{view.santa_mark}</div>"
@@ -78,29 +82,33 @@ class SantaApp:
         columns = st.columns(len(view.choices))
         for column, choice in zip(columns, view.choices, strict=True):
             with column:
-                st.markdown(
-                    "<div class='wood choice'>"
-                    f"<strong>{choice.label}</strong><br/><span>{choice.detail}</span>"
-                    "</div>",
-                    unsafe_allow_html=True,
-                )
-                if st.button(choice.label, key=f"choice-{choice.key}"):
+                label = f"{choice.label}\n{choice.detail}"
+                if st.button(
+                    label, key=f"choice-{choice.key}", use_container_width=True
+                ):
                     self._start(choice.key)
+
+    def _render_footer(self) -> None:
+        """Render the greyed privacy and commission footer on every stage."""
+        ui = self._services.config.ui
+        st.markdown(
+            "<div class='footer'>"
+            f"<p>{ui.privacy_notice}</p>"
+            f"<p>{ui.commission_note}</p>"
+            "</div>",
+            unsafe_allow_html=True,
+        )
 
     def _render_compose(self, stage: str) -> None:
         """Render the letter-writing screen for single or batch mode."""
         view = self._presenter.compose("batch" if stage == "compose-batch" else "single")
         st.markdown(f"<h2>{view.heading}</h2>", unsafe_allow_html=True)
         st.caption(view.hint)
-        st.markdown(
-            f"<p class='privacy'>{view.privacy_notice}</p>"
-            f"<p class='privacy'>{view.commission_note}</p>",
-            unsafe_allow_html=True,
-        )
         self._render_base_search()
         drafts = self._batch_drafts(view) if view.mode == "batch" else self._single_drafts(view)
         if drafts is not None:
             self._submit(drafts)
+        self._render_start_over()
 
     def _render_base_search(self) -> None:
         """Render the search box that moves Santa's base of operations."""
@@ -175,15 +183,24 @@ class SantaApp:
         return tuple(draft for draft in drafts if draft.text.strip())
 
     def _render_demo_picker(self) -> None:
-        """Render the demo envelopes by theme name."""
+        """Render the demo envelopes by theme name in a centred three-over-two grid."""
         view = self._presenter.demo_picker()
         st.markdown(f"<h2>{view.heading}</h2>", unsafe_allow_html=True)
         st.caption(view.hint)
-        columns = st.columns(2)
-        for index, choice in enumerate(view.choices):
-            with columns[index % 2]:
-                if st.button(choice.name, key=f"demo-{choice.id}"):
-                    self._run_demo(choice.id)
+        top_row, bottom_row = view.choices[:3], view.choices[3:]
+        for row, centered in ((top_row, False), (bottom_row, True)):
+            if not row:
+                continue
+            if centered:
+                spacers = [0.5, *([1] * len(row)), 0.5]
+                columns = st.columns(spacers)[1 : 1 + len(row)]
+            else:
+                columns = st.columns(len(row))
+            for column, choice in zip(columns, row, strict=True):
+                with column:
+                    if st.button(choice.name, key=f"demo-{choice.id}"):
+                        self._run_demo(choice.id)
+        self._render_start_over()
 
     def _render_reading(self) -> None:
         """Animate Santa reading the submission, then reveal the result."""
@@ -206,6 +223,7 @@ class SantaApp:
         view = self._presenter.result_view(
             self._result(), base_name=st.session_state["base-name"]
         )
+        ui = self._services.config.ui
         for banner in view.banners:
             st.warning(banner)
         self._render_stamp(view)
@@ -222,12 +240,14 @@ class SantaApp:
             )
         if view.finale_heading is not None:
             st.markdown(
-                "<div class='finale'><div class='elf'>🧝</div>"
+                "<div class='finale'>"
+                f"{ui.elf_svg}"
                 f"<h2>{view.finale_heading}</h2>"
                 f"<p>{view.finale_copy}</p></div>",
                 unsafe_allow_html=True,
             )
         self._render_try_again(view)
+        self._render_start_over()
 
     def _render_stamp(self, view: ResultView) -> None:
         """Render the not-a-letter stamp when it is present."""
@@ -265,15 +285,16 @@ class SantaApp:
     def _wish_card_html(self, card: WishCardView) -> str:
         """Render one letter as a paper card with its coloured highlights."""
         ui = self._services.config.ui
-        colours = {
-            HighlightRole.NAME: ui.highlight_name_color,
-            HighlightRole.ADDRESS: ui.highlight_address_color,
-            HighlightRole.WISH: ui.highlight_wish_color,
+        backgrounds = {
+            HighlightRole.NAME: ui.highlight_name_background,
+            HighlightRole.ADDRESS: ui.highlight_address_background,
+            HighlightRole.WISH: ui.highlight_wish_background,
         }
         body = "".join(
             (
-                f"<span style='color:{colours[segment.role]}'>{escape(segment.text)}</span>"
-                if segment.role in colours
+                f"<span style='background:{backgrounds[segment.role]};"
+                f"border-radius:4px;padding:0 3px'>{escape(segment.text)}</span>"
+                if segment.role in backgrounds
                 else escape(segment.text)
             )
             for segment in card.segments
@@ -286,7 +307,7 @@ class SantaApp:
         return f"<div class='wishcard'>{body}{cap}</div>"
 
     def _render_shopping(self, view: ShoppingView) -> None:
-        """Render the shopping list from the catalogue or the workshop shelf."""
+        """Render the shopping list grouped by child from the catalogue or the shelf."""
         st.markdown(f"<h2>{view.heading}</h2>", unsafe_allow_html=True)
         st.caption(view.hint)
         st.markdown("<div class='belt'></div>", unsafe_allow_html=True)
@@ -297,20 +318,54 @@ class SantaApp:
                 f"<div class='badge'>{view.shelf_badge}</div>", unsafe_allow_html=True
             )
             st.markdown(f"<p>{view.shelf_explanation}</p>", unsafe_allow_html=True)
-            for name in view.shelf_names:
-                st.markdown(f"<div class='prod'>{name}</div>", unsafe_allow_html=True)
+            for group in view.groups:
+                self._render_group_heading(view, group)
+                for name in group.shelf_names:
+                    st.markdown(
+                        f"<div class='prod'>{escape(name)}</div>",
+                        unsafe_allow_html=True,
+                    )
             return
-        for row in view.rows:
-            self._render_product(row)
+        for group in view.groups:
+            self._render_group_heading(view, group)
+            for row in group.rows:
+                self._render_product(row)
         st.caption(view.disclosure)
 
+    def _render_group_heading(self, view: ShoppingView, group: ShoppingGroupView) -> None:
+        """Render a child's name as a section heading when the list is grouped."""
+        if view.grouped:
+            st.markdown(
+                f"<h3>For {escape(group.child_name)}</h3>", unsafe_allow_html=True
+            )
+
     def _render_product(self, row: ProductRowView) -> None:
-        """Render one matched product with its price and buy link."""
-        st.markdown(f"<div class='prod'><strong>{escape(row.title)}</strong></div>", unsafe_allow_html=True)
-        details = [row.price, row.compare_at_price, row.domain]
-        st.markdown(" · ".join(part for part in details if part), unsafe_allow_html=True)
-        if row.buy_url is not None:
-            st.link_button(row.view_label, row.buy_url)
+        """Render one matched product with its image, price and buy link."""
+        ui = self._services.config.ui
+        image_column, info_column, buy_column = st.columns([1, 4, 2])
+        source = self._product_image_source(row.image)
+        with image_column:
+            if source is not None:
+                st.image(source, width=ui.product_image_width)
+        with info_column:
+            st.markdown(
+                f"<div class='prod'><strong>{escape(row.title)}</strong></div>",
+                unsafe_allow_html=True,
+            )
+            details = [row.price, row.compare_at_price, row.domain]
+            st.markdown(
+                " · ".join(part for part in details if part), unsafe_allow_html=True
+            )
+        with buy_column:
+            if row.buy_url is not None:
+                st.link_button(row.view_label, row.buy_url)
+
+    def _product_image_source(self, image: str | None) -> str | None:
+        """Resolve a product image to a local demo file or its remote URL."""
+        if image is None:
+            return None
+        local = (st.session_state.get("demo-images") or {}).get(image)
+        return str(local) if local is not None else image
 
     def _render_route(self, view: RouteView) -> None:
         """Render the route section with its map and ordered list of stops."""
@@ -345,6 +400,12 @@ class SantaApp:
             st.session_state.clear()
             st.rerun()
 
+    def _render_start_over(self) -> None:
+        """Render the control that clears the visit and returns to the landing hero."""
+        if st.button(self._services.config.ui.start_over, key="start-over"):
+            st.session_state.clear()
+            st.rerun()
+
     def _start(self, key: str) -> None:
         """Switch to the stage that the chosen landing option opens."""
         stages = {"single": "compose", "batch": "compose-batch", "demo": "demo"}
@@ -353,6 +414,7 @@ class SantaApp:
 
     def _submit(self, drafts: Sequence[LetterDraft]) -> None:
         """Run live letters through the service and move on to the reading."""
+        st.session_state["demo-images"] = {}
         self._store(self._services.service.process(drafts, st.session_state["base"]))
 
     def _run_demo(self, demo_id: str) -> None:
@@ -364,6 +426,7 @@ class SantaApp:
             st.warning(error.notice)
             return
         self._use_default_base()
+        st.session_state["demo-images"] = artifacts.images
         self._store(DemoRunner(self._services.config, artifacts).run())
 
     def _store(self, result: SubmissionResult) -> None:

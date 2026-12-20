@@ -101,16 +101,12 @@ def test_landing_offers_the_three_choices():
 
 
 def test_compose_single_offers_write_and_photo_tabs():
-    """Single compose shows the write/photo tabs and the privacy and commission notes."""
+    """Single compose shows the write/photo tabs for one letter."""
     view = _presenter().compose("single")
 
     assert view.mode == "single"
     assert view.tab_write
     assert view.tab_photo
-    assert view.privacy_notice.startswith("Please don't include real names, addresses")
-    assert view.commission_note == (
-        "Channel 3 enables a commission from the items bought using the provided links."
-    )
 
 
 def test_compose_batch_offers_one_field_per_child():
@@ -233,7 +229,16 @@ def test_result_view_lists_wishes_shopping_and_route():
     assert tuple(card.child_name for card in view.wish_cards) == ("Aino", "Eetu")
     assert view.shopping is not None
     assert view.shopping.available is True
-    assert len(view.shopping.rows) == 2
+    assert view.shopping.grouped is True
+    assert tuple(group.child_name for group in view.shopping.groups) == ("Aino", "Eetu")
+    assert tuple(
+        row.title for group in view.shopping.groups for row in group.rows
+    ) == ("Wooden train", "Train tracks")
+    assert all(
+        row.image == "https://img.example/train.png"
+        for group in view.shopping.groups
+        for row in group.rows
+    )
     assert view.route is not None
     assert view.route.mode_label == "Xmas Car"
     assert view.route.note == "Close to home, so Santa is driving this year."
@@ -261,8 +266,10 @@ def test_result_view_uses_the_workshop_shelf_when_the_catalogue_is_down():
 
     assert view.shopping is not None
     assert view.shopping.available is False
-    assert view.shopping.rows == ()
-    assert view.shopping.shelf_names == ("wooden train", "train tracks")
+    assert view.shopping.grouped is False
+    assert len(view.shopping.groups) == 1
+    assert view.shopping.groups[0].rows == ()
+    assert view.shopping.groups[0].shelf_names == ("wooden train", "train tracks")
     assert view.shopping.notice == NOTICES.catalogue_unavailable
     assert view.shopping.shelf_badge == "🏭 FROM THE WORKSHOP SHELF"
 
@@ -300,6 +307,7 @@ def test_route_view_carries_the_street_polyline_and_points_for_a_car_route():
     )
     assert view.route.base_point.label == "Rovaniemi, Finland"
     assert tuple(point.label for point in view.route.stop_points) == ("Rovakatu 1",)
+    assert tuple(point.order for point in view.route.stop_points) == (None,)
     assert view.route.tiles_url == config.services.map.tiles_url
     assert view.route.attribution == config.services.map.attribution
     assert view.route.map_unavailable == config.ui.map_unavailable
@@ -329,6 +337,36 @@ def test_route_view_carries_one_polyline_per_sleigh_arc():
         ((66.5039, 25.7294), (66.49, 25.72)),
         ((66.49, 25.72), (66.47, 25.70)),
     )
+
+
+def test_route_view_numbers_each_stop_when_a_batch_has_several():
+    """A multi-stop batch numbers each stop point in visiting order."""
+    presenter = _presenter()
+    first = _letter(
+        "Dear Santa, Aino would love a wooden train.",
+        name="Aino",
+        toys=("wooden train",),
+        address="Rovakatu 1",
+        geocoded=STOP_A,
+    )
+    second = _letter(
+        "Dear Santa, Eetu would love some train tracks.",
+        name="Eetu",
+        toys=("train tracks",),
+        address="Koskikatu 20",
+        geocoded=STOP_B,
+    )
+    route = RouteResult(
+        mode=RouteMode.SLEIGH_MODE,
+        stops=(STOP_B, STOP_A),
+        geometry={"type": "MultiLineString", "coordinates": []},
+        fallback_notice=None,
+    )
+
+    view = presenter.result_view(_result((first, second), route=route))
+
+    assert view.route is not None
+    assert tuple(point.order for point in view.route.stop_points) == (1, 2)
 
 
 def test_route_view_uses_a_searched_base_name_when_given():

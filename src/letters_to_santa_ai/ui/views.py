@@ -59,8 +59,6 @@ class ComposeView:
     send_button: str
     photo_prompt: str
     photo_browse: str
-    privacy_notice: str
-    commission_note: str
 
 
 @dataclass(frozen=True)
@@ -110,6 +108,16 @@ class ProductRowView:
     price: str | None
     compare_at_price: str | None
     view_label: str
+    image: str | None
+
+
+@dataclass(frozen=True)
+class ShoppingGroupView:
+    """Represent one child's slice of the shopping list."""
+
+    child_name: str
+    rows: tuple[ProductRowView, ...]
+    shelf_names: tuple[str, ...]
 
 
 @dataclass(frozen=True)
@@ -120,8 +128,8 @@ class ShoppingView:
     hint: str
     available: bool
     notice: str | None
-    rows: tuple[ProductRowView, ...]
-    shelf_names: tuple[str, ...]
+    grouped: bool
+    groups: tuple[ShoppingGroupView, ...]
     shelf_badge: str
     shelf_explanation: str
     disclosure: str
@@ -135,6 +143,7 @@ class MapPointView:
     latitude: float
     longitude: float
     label: str
+    order: int | None = None
 
 
 @dataclass(frozen=True)

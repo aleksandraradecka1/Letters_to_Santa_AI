@@ -299,6 +299,8 @@ class UiConfig:
     route_map_sleigh_color: str
     route_map_base_mark: str
     route_map_stop_mark: str
+    route_map_stop_number_background: str
+    route_map_stop_number_color: str
     base_heading: str
     base_input_label: str
     base_button: str
@@ -310,11 +312,15 @@ class UiConfig:
     stamp: str
     stamp_reason: str
     try_again: str
+    start_over: str
     magic_heading: str
     magic_copy: str
-    highlight_name_color: str
-    highlight_address_color: str
-    highlight_wish_color: str
+    highlight_name_background: str
+    highlight_address_background: str
+    highlight_wish_background: str
+    product_image_width: int
+    landing_choice_css: str
+    elf_svg: str
     theme_css: str
 
 
@@ -1134,6 +1140,8 @@ class ConfigLoader:
                 "route_map_sleigh_color",
                 "route_map_base_mark",
                 "route_map_stop_mark",
+                "route_map_stop_number_background",
+                "route_map_stop_number_color",
                 "base_heading",
                 "base_input_label",
                 "base_button",
@@ -1145,11 +1153,15 @@ class ConfigLoader:
                 "stamp",
                 "stamp_reason",
                 "try_again",
+                "start_over",
                 "magic_heading",
                 "magic_copy",
-                "highlight_name_color",
-                "highlight_address_color",
-                "highlight_wish_color",
+                "highlight_name_background",
+                "highlight_address_background",
+                "highlight_wish_background",
+                "product_image_width",
+                "landing_choice_css",
+                "elf_svg",
                 "theme_css",
             ),
             "UI",
@@ -1323,6 +1335,14 @@ class ConfigLoader:
             route_map_stop_mark=self._expect_non_empty_str(
                 section["route_map_stop_mark"], "UI.route_map_stop_mark"
             ),
+            route_map_stop_number_background=self._expect_non_empty_str(
+                section["route_map_stop_number_background"],
+                "UI.route_map_stop_number_background",
+            ),
+            route_map_stop_number_color=self._expect_non_empty_str(
+                section["route_map_stop_number_color"],
+                "UI.route_map_stop_number_color",
+            ),
             base_heading=self._expect_non_empty_str(
                 section["base_heading"], "UI.base_heading"
             ),
@@ -1354,20 +1374,33 @@ class ConfigLoader:
             try_again=self._expect_non_empty_str(
                 section["try_again"], "UI.try_again"
             ),
+            start_over=self._expect_non_empty_str(
+                section["start_over"], "UI.start_over"
+            ),
             magic_heading=self._expect_non_empty_str(
                 section["magic_heading"], "UI.magic_heading"
             ),
             magic_copy=self._expect_non_empty_str(
                 section["magic_copy"], "UI.magic_copy"
             ),
-            highlight_name_color=self._expect_non_empty_str(
-                section["highlight_name_color"], "UI.highlight_name_color"
+            highlight_name_background=self._expect_non_empty_str(
+                section["highlight_name_background"], "UI.highlight_name_background"
             ),
-            highlight_address_color=self._expect_non_empty_str(
-                section["highlight_address_color"], "UI.highlight_address_color"
+            highlight_address_background=self._expect_non_empty_str(
+                section["highlight_address_background"],
+                "UI.highlight_address_background",
             ),
-            highlight_wish_color=self._expect_non_empty_str(
-                section["highlight_wish_color"], "UI.highlight_wish_color"
+            highlight_wish_background=self._expect_non_empty_str(
+                section["highlight_wish_background"], "UI.highlight_wish_background"
+            ),
+            product_image_width=self._expect_positive_int(
+                section["product_image_width"], "UI.product_image_width"
+            ),
+            landing_choice_css=self._expect_non_empty_str(
+                section["landing_choice_css"], "UI.landing_choice_css"
+            ),
+            elf_svg=self._expect_non_empty_str(
+                section["elf_svg"], "UI.elf_svg"
             ),
             theme_css=self._expect_non_empty_str(
                 section["theme_css"], "UI.theme_css"

@@ -60,11 +60,11 @@ In-flight provider calls finish; a Submission in progress keeps its finished Let
 
 ### 6. Privacy warning: placement and final copy
 
-Warning-only, and prominent *at the point of entry* rather than as a page focal point: small, muted text **immediately next to the Letter input controls** (under the write/upload-your-letter heading, above the textarea/uploader), visible before anything is entered. English only in v1 (Letters in other languages are still processed by extraction; UI localization remains open fog for the spec assembly). Exact copy:
+Warning-only, and shown as a quiet greyed footer at the bottom of every page (including the landing) rather than at the point of entry; the app no longer places it beside the Letter input controls (issue 13). English only in v1 (Letters in other languages are still processed by extraction; UI localization remains open fog for the spec assembly). Exact copy:
 
 > "Please don't include real names, addresses, school details, phone numbers, or other personal information. Santa's demo works fine with pretend details — and anything you type or upload may be sent to external AI and product-search services to work its magic."
 
-A second small notice, also next to the Letter input controls, states that Channel 3 enables a commission from the items bought using the provided links; the app creator did not configure any commission on their side.
+The same greyed footer also carries the Channel 3 note (that Channel 3 enables a commission from the items bought using the provided links; the app creator did not configure any commission on their side). The near-BuyLink disclosure "We may earn a commission when you buy through links on this page." (issue 01) stays next to BuyLinks.
 
 ### 7. Offline-demo guarantee
 

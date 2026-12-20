@@ -39,7 +39,7 @@ class RouteMapBuilder:
             ).add_to(map_)
         self._add_marker(map_, view.base_point, ui.route_map_base_mark)
         for point in view.stop_points:
-            self._add_marker(map_, point, ui.route_map_stop_mark)
+            self._add_marker(map_, point, ui.route_map_stop_mark, point.order)
         return map_
 
     def _all_points(self, view: RouteView) -> list[tuple[float, float]]:
@@ -58,10 +58,32 @@ class RouteMapBuilder:
             (min(longitudes) + max(longitudes)) / 2,
         ]
 
-    def _add_marker(self, map_: folium.Map, point: MapPointView, mark: str) -> None:
-        """Add one labelled emoji marker to the map."""
+    def _add_marker(
+        self,
+        map_: folium.Map,
+        point: MapPointView,
+        mark: str,
+        order: int | None = None,
+    ) -> None:
+        """Add one labelled emoji marker, badged with its stop order when set."""
         folium.Marker(
             location=[point.latitude, point.longitude],
             tooltip=point.label,
-            icon=folium.DivIcon(html=mark),
+            icon=folium.DivIcon(html=self._marker_html(mark, order)),
         ).add_to(map_)
+
+    def _marker_html(self, mark: str, order: int | None) -> str:
+        """Wrap a marker emoji in a numbered badge when a stop order is given."""
+        if order is None:
+            return mark
+        ui = self._config.ui
+        return (
+            "<div style='position:relative;font-size:22px;line-height:1'>"
+            f"{mark}"
+            "<span style='position:absolute;top:-7px;right:-9px;"
+            f"background:{ui.route_map_stop_number_background};"
+            f"color:{ui.route_map_stop_number_color};border-radius:50%;"
+            "font-size:11px;font-weight:700;min-width:16px;height:16px;"
+            "line-height:16px;text-align:center;padding:1px 3px'>"
+            f"{order}</span></div>"
+        )

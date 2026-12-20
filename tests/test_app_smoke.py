@@ -219,12 +219,17 @@ def test_landing_offers_exactly_three_choices() -> None:
     assert not at.exception
     assert at.session_state["stage"] == "landing"
     labels = {button.label for button in at.button}
-    assert labels == {"Single letter", "Batch of letters", "Demo"}
+    assert len(labels) == 3
+    for title in ("Single letter", "Batch of letters", "Demo"):
+        assert any(label.startswith(title) for label in labels)
 
 
-def test_single_compose_shows_the_privacy_and_commission_notes() -> None:
-    """Keep the privacy notice and commission note beside the letter input."""
+def test_privacy_and_commission_notes_sit_in_the_footer() -> None:
+    """Show the privacy notice and commission note in the footer on every page."""
     at = AppTest.from_function(_run_app).run(timeout=30)
+    landing = _markdown(at)
+    assert PRIVACY_NOTICE in landing
+    assert COMMISSION_NOTE in landing
     at.button(key="choice-single").click()
     at.run()
     assert at.session_state["stage"] == "compose"
@@ -245,11 +250,13 @@ def test_batch_add_letter_adds_one_field_per_child() -> None:
 
 
 def test_demo_picker_names_every_theme() -> None:
-    """Offer exactly the five named demo themes."""
+    """Offer exactly the five named demo themes and a start-over control."""
     at = AppTest.from_function(_run_app).run(timeout=30)
     at.button(key="choice-demo").click()
     at.run()
-    assert {button.label for button in at.button} == THEME_NAMES
+    labels = {button.label for button in at.button}
+    assert THEME_NAMES.issubset(labels)
+    assert "↺ Start over" in labels
 
 
 def test_demo_flow_reveals_every_section_and_ends_with_the_finale() -> None:
@@ -333,3 +340,34 @@ def test_demo_resets_a_searched_base_back_to_rovaniemi() -> None:
     at.run()
     assert not at.exception
     assert "Base of Operations: Rovaniemi, Finland" in _text(at)
+
+
+def test_start_over_returns_the_compose_page_to_the_landing() -> None:
+    """Offer a start-over control on the compose page that clears the session."""
+    at = AppTest.from_function(_run_app).run(timeout=30)
+    at.button(key="choice-single").click()
+    at.run()
+    assert at.session_state["stage"] == "compose"
+    assert "start-over" in {button.key for button in at.button}
+    at.button(key="start-over").click()
+    at.run()
+    assert at.session_state["stage"] == "landing"
+    assert not at.session_state.get("result")
+
+
+def test_start_over_returns_the_result_page_to_the_landing() -> None:
+    """Offer the start-over control on the result page as well."""
+    at = AppTest.from_function(_run_fake_app).run()
+    at.button(key="choice-single").click()
+    at.run()
+    at.text_area(key="single-text").input(
+        "Dear Santa, my name is Aino. I live at Koskikatu 20. "
+        "I would love a wooden train."
+    )
+    at.button(key="send-single").click()
+    at.run()
+    assert at.session_state["stage"] == "result"
+    assert "start-over" in {button.key for button in at.button}
+    at.button(key="start-over").click()
+    at.run()
+    assert at.session_state["stage"] == "landing"
