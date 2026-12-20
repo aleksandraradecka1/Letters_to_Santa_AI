@@ -13,12 +13,12 @@ LOGGER = logging.getLogger(__name__)
 
 
 class ConfigError(ValueError):
-    """Raised when the configuration file is missing or invalid."""
+    """Signal that the configuration file is missing or invalid."""
 
 
 @dataclass(frozen=True)
 class ModelConfig:
-    """Extraction model ladder and shared model settings."""
+    """Hold the extraction model ladder and shared model settings."""
 
     base_url: str
     tiers: tuple[str, ...]
@@ -30,7 +30,7 @@ class ModelConfig:
 
 @dataclass(frozen=True)
 class BreakerConfig:
-    """Process-wide circuit breaker thresholds."""
+    """Hold process-wide circuit breaker thresholds."""
 
     live_letters_per_hour: int
     spend_usd_per_day: float
@@ -39,7 +39,7 @@ class BreakerConfig:
 
 @dataclass(frozen=True)
 class SafetyConfig:
-    """Input limits, timeouts, and cost guardrails."""
+    """Hold input limits, timeouts, and cost guardrails."""
 
     max_letters_per_submission: int
     max_toys_per_letter: int
@@ -63,7 +63,7 @@ class SafetyConfig:
 
 @dataclass(frozen=True)
 class PathsConfig:
-    """Resolved locations of repository files and folders."""
+    """Store resolved locations of repository files and folders."""
 
     config_file: Path
     demos_dir: Path
@@ -71,14 +71,14 @@ class PathsConfig:
 
 @dataclass(frozen=True)
 class OpenRouterServiceConfig:
-    """OpenRouter endpoint settings."""
+    """Hold OpenRouter endpoint settings."""
 
     endpoint: str
 
 
 @dataclass(frozen=True)
 class Channel3ServiceConfig:
-    """Channel3 search endpoint and authentication header settings."""
+    """Hold Channel3 search endpoint and authentication header settings."""
 
     endpoint: str
     auth_header: str
@@ -86,7 +86,7 @@ class Channel3ServiceConfig:
 
 @dataclass(frozen=True)
 class NominatimServiceConfig:
-    """Nominatim endpoint and usage policy settings."""
+    """Hold Nominatim endpoint and usage policy settings."""
 
     endpoint: str
     requests_per_second: float
@@ -95,7 +95,7 @@ class NominatimServiceConfig:
 
 @dataclass(frozen=True)
 class OsrmServiceConfig:
-    """OSRM endpoint and routing profile settings."""
+    """Hold OSRM endpoint and routing profile settings."""
 
     endpoint: str
     profile: str
@@ -103,7 +103,7 @@ class OsrmServiceConfig:
 
 @dataclass(frozen=True)
 class MapServiceConfig:
-    """Background map tile provider settings."""
+    """Hold background map tile provider settings."""
 
     tile_provider: str
     tiles_url: str
@@ -112,7 +112,7 @@ class MapServiceConfig:
 
 @dataclass(frozen=True)
 class SecretsConfig:
-    """Environment and secret names for external services."""
+    """Hold environment and secret names for external services."""
 
     openrouter_api_key: str
     channel3_token: str
@@ -120,7 +120,7 @@ class SecretsConfig:
 
 @dataclass(frozen=True)
 class ServicesConfig:
-    """External service endpoints and secret names."""
+    """Hold external service endpoints and secret names."""
 
     openrouter: OpenRouterServiceConfig
     channel3: Channel3ServiceConfig
@@ -132,7 +132,7 @@ class ServicesConfig:
 
 @dataclass(frozen=True)
 class LoggingConfig:
-    """Logging level and message format."""
+    """Hold logging level and message format."""
 
     level: str
     format: str
@@ -140,7 +140,7 @@ class LoggingConfig:
 
 @dataclass(frozen=True)
 class AppConfig:
-    """Complete typed application configuration."""
+    """Hold the complete typed application configuration."""
 
     model: ModelConfig
     safety: SafetyConfig
@@ -556,30 +556,34 @@ class ConfigLoader:
             raise ConfigError(f"{context} must be a non-empty string")
         return value
 
+    def _expect_sequence(self, value: object, context: str) -> Sequence[object]:
+        """Require a non-string sequence value."""
+        if isinstance(value, (str, bytes)) or not isinstance(value, Sequence):
+            raise ConfigError(f"{context} must be a list")
+        return cast(Sequence[object], value)
+
     def _expect_string_tuple(
         self, value: object, context: str
     ) -> tuple[str, ...]:
         """Require a sequence of non-empty strings."""
-        if isinstance(value, (str, bytes)) or not isinstance(value, Sequence):
-            raise ConfigError(f"{context} must be a list of strings")
-        items = cast(Sequence[object], value)
-        result: list[str] = []
-        for index, item in enumerate(items):
-            result.append(
-                self._expect_non_empty_str(item, f"{context}[{index}]")
-            )
-        return tuple(result)
+        items = self._expect_sequence(value, context)
+        return tuple(
+            self._expect_non_empty_str(item, f"{context}[{index}]")
+            for index, item in enumerate(items)
+        )
 
     def _expect_positive_int(self, value: object, context: str) -> int:
         """Require a positive integer value."""
-        if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
-            raise ConfigError(f"{context} must be a positive integer")
-        return value
+        return self._expect_int(value, context, 1)
 
     def _expect_non_negative_int(self, value: object, context: str) -> int:
         """Require a non-negative integer value."""
-        if isinstance(value, bool) or not isinstance(value, int) or value < 0:
-            raise ConfigError(f"{context} must be a non-negative integer")
+        return self._expect_int(value, context, 0)
+
+    def _expect_int(self, value: object, context: str, minimum: int) -> int:
+        """Require an integer at or above a minimum."""
+        if isinstance(value, bool) or not isinstance(value, int) or value < minimum:
+            raise ConfigError(f"{context} must be an integer of at least {minimum}")
         return value
 
     def _expect_positive_number(self, value: object, context: str) -> float:
@@ -596,18 +600,11 @@ class ConfigLoader:
         self, value: object, context: str
     ) -> tuple[float, ...]:
         """Require a sequence of numbers."""
-        if isinstance(value, (str, bytes)) or not isinstance(value, Sequence):
-            raise ConfigError(f"{context} must be a list of numbers")
-        items = cast(Sequence[object], value)
+        items = self._expect_sequence(value, context)
         result: list[float] = []
         for index, item in enumerate(items):
-            if (
-                isinstance(item, bool)
-                or not isinstance(item, (int, float))
-            ):
-                raise ConfigError(
-                    f"{context}[{index}] must be a number"
-                )
+            if isinstance(item, bool) or not isinstance(item, (int, float)):
+                raise ConfigError(f"{context}[{index}] must be a number")
             result.append(float(item))
         return tuple(result)
 

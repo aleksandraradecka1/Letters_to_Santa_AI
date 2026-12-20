@@ -13,7 +13,7 @@ LOGGER = logging.getLogger(__name__)
 
 @dataclass(frozen=True)
 class Secrets:
-    """Resolved external-service secrets, absent when not configured."""
+    """Hold resolved external-service secrets, absent when not configured."""
 
     openrouter_api_key: str | None
     channel3_token: str | None
@@ -65,9 +65,17 @@ class SecretsLoader:
         """Read a root-level Streamlit secret when running inside Streamlit."""
         try:
             import streamlit as st
-
+            from streamlit.errors import StreamlitSecretNotFoundError
+        except ImportError:
+            return None
+        try:
             value = st.secrets.get(name)
+        except StreamlitSecretNotFoundError:
+            return None
         except Exception:
+            LOGGER.exception(
+                "Streamlit Secrets could not be read; continuing without them."
+            )
             return None
         if isinstance(value, str) and value:
             return value

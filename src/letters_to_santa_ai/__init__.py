@@ -1,4 +1,4 @@
-﻿"""Letters to Santa AI package."""
+﻿"""Package the Letters to Santa AI application."""
 
 import logging
 

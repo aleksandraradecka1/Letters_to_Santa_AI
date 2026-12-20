@@ -12,19 +12,12 @@ class LoggingConfigurator:
     """Install the configured stdout handler on the root logger once."""
 
     def configure(self, config: LoggingConfig) -> None:
-        """Apply the logging level, format, and stdout handler."""
-        levels = logging.getLevelNamesMapping()
-        level = levels.get(config.level.upper())
-        if level is None:
-            raise ValueError(f"Unknown logging level: {config.level}")
-        formatter = logging.Formatter(config.format)
+        """Apply the logging level, format, and stdout-only handler."""
         root_logger = logging.getLogger()
-        root_logger.setLevel(level)
+        root_logger.setLevel(config.level.upper())
         for handler in list(root_logger.handlers):
-            if getattr(handler, "_letters_to_santa_handler", False):
-                root_logger.removeHandler(handler)
+            root_logger.removeHandler(handler)
         handler = logging.StreamHandler(stream=sys.stdout)
-        setattr(handler, "_letters_to_santa_handler", True)
-        handler.setFormatter(formatter)
+        handler.setFormatter(logging.Formatter(config.format))
         root_logger.addHandler(handler)
         LOGGER.debug("Logging configured at level %s", config.level.upper())

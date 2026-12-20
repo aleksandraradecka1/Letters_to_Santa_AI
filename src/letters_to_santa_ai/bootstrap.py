@@ -13,7 +13,7 @@ LOGGER = logging.getLogger(__name__)
 
 @dataclass(frozen=True)
 class ApplicationContext:
-    """Runtime configuration and resolved secrets for the application."""
+    """Hold runtime configuration and resolved secrets for the application."""
 
     config: AppConfig
     secrets: Secrets

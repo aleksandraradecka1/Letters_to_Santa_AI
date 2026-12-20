@@ -11,15 +11,17 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def test_bootstrapper_loads_config_logging_and_secrets() -> None:
     """Load configuration, install logging, and resolve secrets."""
-    context = ApplicationBootstrapper().bootstrap()
-    assert context.config.model.tiers
-    assert context.secrets is not None
-    handlers = [
-        handler
-        for handler in logging.getLogger().handlers
-        if getattr(handler, "_letters_to_santa_handler", False)
-    ]
-    assert handlers
+    root = logging.getLogger()
+    original_handlers = list(root.handlers)
+    original_level = root.level
+    try:
+        context = ApplicationBootstrapper().bootstrap()
+        assert context.config.model.tiers
+        assert context.secrets is not None
+        assert len(root.handlers) == 1
+    finally:
+        root.handlers = original_handlers
+        root.setLevel(original_level)
 
 
 def test_deployed_path_does_not_import_heavy_geo_packages() -> None:

@@ -28,16 +28,11 @@ def test_configure_sets_level_format_and_stdout_handler(
     config = LoggingConfig(level="DEBUG", format="%(levelname)s:%(message)s")
     LoggingConfigurator().configure(config)
     root = logging.getLogger()
-    handlers = [
-        handler
-        for handler in root.handlers
-        if getattr(handler, "_letters_to_santa_handler", False)
-    ]
     assert root.level == logging.DEBUG
-    assert len(handlers) == 1
-    assert handlers[0].stream is sys.stdout
-    assert handlers[0].formatter
-    assert handlers[0].formatter._fmt == "%(levelname)s:%(message)s"
+    assert len(root.handlers) == 1
+    assert root.handlers[0].stream is sys.stdout
+    assert root.handlers[0].formatter
+    assert root.handlers[0].formatter._fmt == "%(levelname)s:%(message)s"
 
 
 def test_configure_is_idempotent(restore_logging: None) -> None:
@@ -46,12 +41,7 @@ def test_configure_is_idempotent(restore_logging: None) -> None:
     config = LoggingConfig(level="INFO", format="%(message)s")
     configurator.configure(config)
     configurator.configure(config)
-    handlers = [
-        handler
-        for handler in logging.getLogger().handlers
-        if getattr(handler, "_letters_to_santa_handler", False)
-    ]
-    assert len(handlers) == 1
+    assert len(logging.getLogger().handlers) == 1
 
 
 def test_configure_rejects_unknown_level(restore_logging: None) -> None:

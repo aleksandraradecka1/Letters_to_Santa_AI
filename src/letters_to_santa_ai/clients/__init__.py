@@ -1,4 +1,4 @@
-﻿"""External API client adapters for the application."""
+﻿"""Provide external API client adapters for the application."""
 
 import logging
 

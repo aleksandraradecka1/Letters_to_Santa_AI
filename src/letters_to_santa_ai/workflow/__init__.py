@@ -1,4 +1,4 @@
-﻿"""LangGraph letter-processing workflow package."""
+﻿"""Provide the LangGraph letter-processing workflow."""
 
 import logging
 
