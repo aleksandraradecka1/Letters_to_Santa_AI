@@ -37,7 +37,7 @@ class FakeGeocoder:
 
 def _client(geocoder: FakeGeocoder) -> GeocodingClient:
     """Wrap a scripted geocoder in a caching client."""
-    return GeocodingClient(geocoder, requests_per_second=1.0)
+    return GeocodingClient(geocoder, requests_per_second=1.0, max_retries=0)
 
 
 def _resolver(result: object) -> BaseOfOperationsResolver:

@@ -51,7 +51,9 @@ def test_returns_geocoded_coordinate() -> None:
     """Return the coordinate the adapter resolves."""
     clock = FakeClock()
     adapter = FakeGeocoder([GeoCoord(latitude=66.5039, longitude=25.7294)])
-    client = GeocodingClient(adapter, 1.0, sleeper=clock.sleep, clock=clock)
+    client = GeocodingClient(
+        adapter, 1.0, max_retries=0, sleeper=clock.sleep, clock=clock
+    )
     result = client.geocode("Rovaniemi, Finland")
     assert result == GeoCoord(latitude=66.5039, longitude=25.7294)
 
@@ -60,7 +62,9 @@ def test_caches_repeated_queries() -> None:
     """Resolve a repeated address from the cache without a second request."""
     clock = FakeClock()
     adapter = FakeGeocoder([GeoCoord(latitude=1.0, longitude=2.0)])
-    client = GeocodingClient(adapter, 1.0, sleeper=clock.sleep, clock=clock)
+    client = GeocodingClient(
+        adapter, 1.0, max_retries=0, sleeper=clock.sleep, clock=clock
+    )
     first = client.geocode("  Rovaniemi, Finland ")
     second = client.geocode("rovaniemi, finland")
     assert first == second
@@ -72,7 +76,9 @@ def test_caches_no_match_results() -> None:
     """Cache an address that resolves to no match."""
     clock = FakeClock()
     adapter = FakeGeocoder([None])
-    client = GeocodingClient(adapter, 1.0, sleeper=clock.sleep, clock=clock)
+    client = GeocodingClient(
+        adapter, 1.0, max_retries=0, sleeper=clock.sleep, clock=clock
+    )
     assert client.geocode("Nowhere at all") is None
     assert client.geocode("Nowhere at all") is None
     assert len(adapter.queries) == 1
@@ -83,7 +89,9 @@ def test_does_not_cache_transport_failures() -> None:
     clock = FakeClock()
     failure = GeocodingUnavailable(GeocodingFailureReason.TRANSPORT)
     adapter = FakeGeocoder([failure, GeoCoord(latitude=1.0, longitude=2.0)])
-    client = GeocodingClient(adapter, 1.0, sleeper=clock.sleep, clock=clock)
+    client = GeocodingClient(
+        adapter, 1.0, max_retries=0, sleeper=clock.sleep, clock=clock
+    )
     with pytest.raises(GeocodingUnavailable):
         client.geocode("Rovaniemi")
     result = client.geocode("Rovaniemi")
@@ -100,7 +108,9 @@ def test_separates_requests_by_configured_delay() -> None:
             GeoCoord(latitude=3.0, longitude=4.0),
         ]
     )
-    client = GeocodingClient(adapter, 1.0, sleeper=clock.sleep, clock=clock)
+    client = GeocodingClient(
+        adapter, 1.0, max_retries=0, sleeper=clock.sleep, clock=clock
+    )
     client.geocode("Rovaniemi")
     client.geocode("Helsinki")
     assert clock.sleeps == [1.0]
@@ -116,7 +126,9 @@ def test_scales_delay_with_requests_per_second() -> None:
             GeoCoord(latitude=3.0, longitude=4.0),
         ]
     )
-    client = GeocodingClient(adapter, 2.0, sleeper=clock.sleep, clock=clock)
+    client = GeocodingClient(
+        adapter, 2.0, max_retries=0, sleeper=clock.sleep, clock=clock
+    )
     client.geocode("Rovaniemi")
     client.geocode("Helsinki")
     assert clock.sleeps == [0.5]
@@ -126,7 +138,48 @@ def test_query_never_logged(caplog: pytest.LogCaptureFixture) -> None:
     """Keep the geocoded address out of the logs."""
     clock = FakeClock()
     adapter = FakeGeocoder([GeoCoord(latitude=1.0, longitude=2.0)])
-    client = GeocodingClient(adapter, 1.0, sleeper=clock.sleep, clock=clock)
+    client = GeocodingClient(
+        adapter, 1.0, max_retries=0, sleeper=clock.sleep, clock=clock
+    )
     with caplog.at_level(logging.DEBUG):
         client.geocode("Secret Street 12, Rovaniemi")
     assert "Secret Street" not in caplog.text
+
+
+def test_retries_a_transport_failure() -> None:
+    """Resolve the address on the retry after one failed request."""
+    clock = FakeClock()
+    failure = GeocodingUnavailable(GeocodingFailureReason.TRANSPORT)
+    adapter = FakeGeocoder([failure, GeoCoord(latitude=1.0, longitude=2.0)])
+    client = GeocodingClient(
+        adapter, 1.0, max_retries=1, sleeper=clock.sleep, clock=clock
+    )
+    result = client.geocode("Rovaniemi")
+    assert result == GeoCoord(latitude=1.0, longitude=2.0)
+    assert len(adapter.queries) == 2
+    assert clock.sleeps == [1.0]
+
+
+def test_gives_up_when_the_retries_are_used() -> None:
+    """Report the failure once the configured retries are exhausted."""
+    clock = FakeClock()
+    failure = GeocodingUnavailable(GeocodingFailureReason.TRANSPORT)
+    adapter = FakeGeocoder([failure, failure, failure])
+    client = GeocodingClient(
+        adapter, 1.0, max_retries=1, sleeper=clock.sleep, clock=clock
+    )
+    with pytest.raises(GeocodingUnavailable):
+        client.geocode("Rovaniemi")
+    assert len(adapter.queries) == 2
+
+
+def test_does_not_retry_an_unmatched_address() -> None:
+    """Treat a no-match answer as final instead of asking again."""
+    clock = FakeClock()
+    adapter = FakeGeocoder([None])
+    client = GeocodingClient(
+        adapter, 1.0, max_retries=1, sleeper=clock.sleep, clock=clock
+    )
+    assert client.geocode("Nowhere at all") is None
+    assert len(adapter.queries) == 1
+    assert clock.sleeps == []

@@ -198,6 +198,7 @@ def _service(
     geocoding = GeocodingClient(
         geocoder or FakeGeocoder(),
         config.services.nominatim.requests_per_second,
+        config.safety.nominatim_max_retries,
         sleeper=RecordingSleeper(),
         clock=FakeClock(),
     )

@@ -55,6 +55,7 @@ SAFETY:
   channel3_timeout_seconds: 15
   channel3_max_retries: 1
   nominatim_timeout_seconds: 10
+  nominatim_max_retries: 1
   osrm_timeout_seconds: 10
   osrm_max_retries: 1
   image_download_timeout_seconds: 30

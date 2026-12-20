@@ -58,7 +58,7 @@ A Streamlit-only app with an in-process LangGraph workflow. The app offers a lan
 Top-level `config.yaml` is a YAML mapping organized into capitalized top-level sections, capitalized consistently even in small configs. The sections are:
 
 - `MODEL`: the extraction model ladder, ordered from cheapest to most expensive (OpenRouter tiers: `openai/gpt-6-luna`, `google/gemini-3.5-flash`, `openai/gpt-6.2-sol`), each tier with `max_completion_tokens` (1500), the planning `prompt_tokens_max` assumption (20000), the per-letter dollar cap (`cap_per_letter_usd`, 0.11), reasoning effort (low), and the OpenRouter base URL.
-- `SAFETY`: all input limits and guardrails: letters per Submission (10), toys kept per Letter (5), distinct Toys searched per Submission (20), max text characters per Letter (4000), max image bytes (10000000), max image pixels (625), max image side after downscale (1568), LLM timeout (60 s), Channel3 timeout (15 s), Nominatim timeout (10 s), OSRM timeout (10 s), max LLM retries (2), retry backoff (1 s, 2 s), max retry wait (30 s), OpenRouter monthly limit (USD 20), breaker thresholds (300 live Letters per rolling hour, USD 5.00 spend per rolling 24 h, 2000 distinct ProductSearches per rolling day), the Sleigh Mode distance threshold (50 km), and the per-tier worst-case dollar amounts (0.00325, 0.0435, 0.055).
+- `SAFETY`: all input limits and guardrails: letters per Submission (10), toys kept per Letter (5), distinct Toys searched per Submission (20), max text characters per Letter (4000), max image bytes (10000000), max image pixels (625), max image side after downscale (1568), LLM timeout (60 s), Channel3 timeout (15 s), Nominatim timeout (10 s), Nominatim max retries (1), OSRM timeout (10 s), max LLM retries (2), retry backoff (1 s, 2 s), max retry wait (30 s), OpenRouter monthly limit (USD 20), breaker thresholds (300 live Letters per rolling hour, USD 5.00 spend per rolling 24 h, 2000 distinct ProductSearches per rolling day), the Sleigh Mode distance threshold (50 km), and the per-tier worst-case dollar amounts (0.00325, 0.0435, 0.055).
 - `PATHS`: the demos directory path and the config file path.
 - `SERVICES`: Channel3 endpoint and auth header name, OpenRouter endpoint, Nominatim policy (1 req/s, identifying User-Agent), OSRM endpoint and profile, the map tile provider, and the secret names.
 
@@ -89,7 +89,7 @@ Nodes are pure functions over the typed state. The graph is:
 
 - Extraction client (OpenRouter): uses `ChatOpenAI` against the OpenRouter base URL with structured outputs; applies the model ladder with app-orchestrated escalation (next tier only on validation failure or an unusable result) under the per-letter dollar cap and the LLM retry policy; records actual `usage.cost`.
 - Product search client (Channel3): `POST /v1/search` with the `x-api-key` header; the query is the extracted Toy description only — raw Letters are never sent as ProductSearch queries; one query per request; the response envelope is `{ "products": [...], "next_page_token": ... }`.
-- Geocoding client: geopy with Nominatim; 1 req/s delay, identifying User-Agent, mandatory caching; Nominatim timeout 10 s with no retry.
+- Geocoding client: geopy with Nominatim; 1 req/s delay, identifying User-Agent, mandatory caching; Nominatim timeout 10 s with one retry after a full pacing slot when the service cannot be reached, while an address the service does not know is never asked for twice.
 - Routing client: OSRM HTTP; `/trip/v1/{profile}/{coordinates}` with `source=first`, `destination=any`, `roundtrip=false` for multi-stop Xmas Car routes, and `/route` is sufficient for a single car leg; returns polyline or GeoJSON geometry; OSRM timeout 10 s with one retry after 1 s.
 
 ### Fallbacks and failure UX
@@ -163,7 +163,7 @@ LLM cost ceilings:
 - Per-letter dollar cap: 0.11; a per-letter ledger pre-checks `spent + tier_worst_case <= cap` before every attempt and records actual `usage.cost` after each call.
 - Timeouts and retries: LLM attempts time out at 60 s; transient errors (429/5xx/timeout) get up to 2 retries with 1 s/2 s backoff plus jitter; Retry-After is honoured with waits capped at 30 s; validation failures are not retried on the same tier and escalate; persistent transport failure climbs to the next tier if the ledger allows, then the Letter falls back. 402 responses are never retried in the same run.
 - Channel3: 15 s timeout, one retry on 429/5xx only, against the same reserved search slot.
-- Nominatim: 10 s, no retry. OSRM: 10 s, one retry after 1 s, then the Sleigh fallback.
+- Nominatim: 10 s, one retry after a full pacing slot when the service cannot be reached, then the no-address fallback. OSRM: 10 s, one retry after 1 s, then the Sleigh fallback.
 
 Rate limiting: a single process-wide circuit breaker (a `st.cache_resource` singleton alongside the API clients) counts live activity only (Demo runs never count and are never paused) and resets on process restart:
 - Live Letters started, rolling hour: at most 300; on tripping, no new live Letters start.

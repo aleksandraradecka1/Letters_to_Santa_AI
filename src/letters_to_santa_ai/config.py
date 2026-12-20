@@ -80,6 +80,7 @@ class SafetyConfig:
     channel3_timeout_seconds: float
     channel3_max_retries: int
     nominatim_timeout_seconds: float
+    nominatim_max_retries: int
     osrm_timeout_seconds: float
     osrm_max_retries: int
     image_download_timeout_seconds: float
@@ -549,6 +550,7 @@ class ConfigLoader:
                 "channel3_timeout_seconds",
                 "channel3_max_retries",
                 "nominatim_timeout_seconds",
+                "nominatim_max_retries",
                 "osrm_timeout_seconds",
                 "osrm_max_retries",
                 "image_download_timeout_seconds",
@@ -699,6 +701,10 @@ class ConfigLoader:
             nominatim_timeout_seconds=self._expect_positive_number(
                 section["nominatim_timeout_seconds"],
                 "SAFETY.nominatim_timeout_seconds",
+            ),
+            nominatim_max_retries=self._expect_non_negative_int(
+                section["nominatim_max_retries"],
+                "SAFETY.nominatim_max_retries",
             ),
             osrm_timeout_seconds=self._expect_positive_number(
                 section["osrm_timeout_seconds"], "SAFETY.osrm_timeout_seconds"

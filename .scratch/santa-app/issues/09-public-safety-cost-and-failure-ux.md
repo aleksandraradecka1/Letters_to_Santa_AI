@@ -91,3 +91,9 @@ Standard-library logging to **stdout only** (no log files, no persistence; Cloud
 ### 10. Configuration and boundaries
 
 Every numeric threshold and cap above is a domain value and lives in the thematic safety section of the top-level `config.yaml`, loaded through the single typed loader (repo rules) — none are code constants. No ADR is created for these decisions: the caps are configuration, cheap to reverse, and the Sleigh Mode exception is recorded here and in the amended glossary definitions (**Sleigh Mode** usually ≥50 km, sometimes shorter when the car route does not work; **Xmas Car** only where a road route can be drawn), leaving any ADR 0001 amendment to spec assembly (Ticket 11). Verification that the demo path truly makes zero live calls and that fallbacks/counters behave belongs to Ticket 10; exact placement pixels and wider microcopy polish belong to the UI prototype (Ticket 08); ProductMatch relevance quality ("good enough" vs omitted) remains in the map's fog and is not decided here — an outage/unavailability is §8, a bad match is not.
+
+## Comments
+
+### Superseded: the geocoding retry policy
+
+Section 8 decided "Nominatim: 10 s, no retry". A lookup that times out turned out to cost the Letter its map while its address stayed highlighted in the card, so geocoding now retries once after a full pacing slot (`SAFETY.nominatim_max_retries`), still inside the shared 1 req/s egress limit. An address the service does not know is still never asked for twice. See [18](18-retry-a-timed-out-geocoding-request.md) and the updated `spec.md`.

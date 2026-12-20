@@ -83,17 +83,19 @@ class NominatimGeocoder:
 
 
 class GeocodingClient:
-    """Cache lookups and pace requests to respect the service policy."""
+    """Cache lookups, pace requests, and retry transient geocoding failures."""
 
     def __init__(
         self,
         adapter: GeocoderAdapter,
         requests_per_second: float,
+        max_retries: int,
         sleeper: Sleeper | None = None,
         clock: Clock | None = None,
     ) -> None:
         """Store the adapter, pacing settings and injected timing helpers."""
         self._adapter = adapter
+        self._max_retries = max_retries
         self._interval = 1.0 / requests_per_second
         self._sleeper = sleeper or time.sleep
         self._clock = clock or time.monotonic
@@ -108,17 +110,35 @@ class GeocodingClient:
         resolved = adapter or NominatimGeocoder.from_config(
             config.services.nominatim, config.safety
         )
-        return cls(resolved, config.services.nominatim.requests_per_second)
+        return cls(
+            resolved,
+            config.services.nominatim.requests_per_second,
+            config.safety.nominatim_max_retries,
+        )
 
     def geocode(self, query: str) -> GeoCoord | None:
         """Return a cached coordinate or resolve the address once."""
         key = normalize_address(query)
         if key in self._cache:
             return self._cache[key]
-        self._wait_for_slot()
-        result = self._adapter.geocode(query)
+        result = self._resolve(query)
         self._cache[key] = result
         return result
+
+    def _resolve(self, query: str) -> GeoCoord | None:
+        """Resolve one address within the configured retry policy."""
+        retries_used = 0
+        while True:
+            self._wait_for_slot()
+            try:
+                return self._adapter.geocode(query)
+            except GeocodingUnavailable:
+                if retries_used >= self._max_retries:
+                    raise
+                retries_used += 1
+                LOGGER.warning(
+                    "The geocoding service did not answer; trying again."
+                )
 
     def _wait_for_slot(self) -> None:
         """Sleep until the configured interval has passed since the last call."""

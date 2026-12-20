@@ -170,7 +170,9 @@ class DemoArtifactBuilder:
             extraction,
             search,
             GeocodingClient(
-                geocoder, self._config.services.nominatim.requests_per_second
+                geocoder,
+                self._config.services.nominatim.requests_per_second,
+                self._config.safety.nominatim_max_retries,
             ),
             self._routing_client(),
             CircuitBreaker(self._config.safety.breaker),

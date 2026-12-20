@@ -149,6 +149,7 @@ class DemoRunner:
         geocoder = GeocodingClient(
             ArtifactGeocoder(self._artifacts.geocodes),
             config.services.nominatim.requests_per_second,
+            safety.nominatim_max_retries,
             sleeper=IdleSleeper(),
         )
         geocode = GeocodeAddressesNode(geocoder)

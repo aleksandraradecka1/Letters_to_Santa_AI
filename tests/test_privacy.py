@@ -181,6 +181,7 @@ def _service_over_sentinels(config: AppConfig) -> LetterService:
     geocoding = GeocodingClient(
         SentinelGeocoder(),
         config.services.nominatim.requests_per_second,
+        config.safety.nominatim_max_retries,
         sleeper=NoSleeper(),
         clock=FakeClock(),
     )

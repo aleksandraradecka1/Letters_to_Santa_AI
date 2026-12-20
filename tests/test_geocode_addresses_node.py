@@ -42,7 +42,7 @@ def _state(**overrides: object) -> LetterState:
 def _node(geocoder: FakeGeocoder) -> GeocodeAddressesNode:
     """Build a node over a caching client backed by a scripted geocoder."""
     return GeocodeAddressesNode(
-        GeocodingClient(geocoder, requests_per_second=1.0)
+        GeocodingClient(geocoder, requests_per_second=1.0, max_retries=0)
     )
 
 

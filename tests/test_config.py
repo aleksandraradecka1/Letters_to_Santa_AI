@@ -66,6 +66,7 @@ def test_loads_repository_config() -> None:
     assert config.safety.channel3_timeout_seconds == 15.0
     assert config.safety.channel3_max_retries == 1
     assert config.safety.nominatim_timeout_seconds == 10.0
+    assert config.safety.nominatim_max_retries == 1
     assert config.safety.osrm_timeout_seconds == 10.0
     assert config.safety.osrm_max_retries == 1
     assert config.safety.image_download_timeout_seconds == 30.0
