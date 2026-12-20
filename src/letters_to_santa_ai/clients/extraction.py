@@ -78,11 +78,13 @@ class ExtractionFailed(Exception):
         reason: ExtractionFailureReason,
         status_code: int | None = None,
         model: str | None = None,
+        spent_usd: float = 0.0,
     ) -> None:
-        """Store the failure reason, optional HTTP status, and last model."""
+        """Store the failure reason, optional HTTP status, last model, and spend."""
         self.reason = reason
         self.status_code = status_code
         self.model = model
+        self.spent_usd = spent_usd
         super().__init__(reason.value)
 
 
@@ -326,6 +328,7 @@ class ExtractionClient:
                         else ExtractionFailureReason.BUDGET_EXHAUSTED,
                         status_code=None,
                         model=model_name,
+                        spent_usd=ledger.spent_usd,
                     )
                 try:
                     response = self._caller.complete(request)
@@ -339,6 +342,7 @@ class ExtractionClient:
                             ExtractionFailureReason.REQUEST_REJECTED,
                             status_code=error.status_code,
                             model=model_name,
+                            spent_usd=ledger.spent_usd,
                         ) from error
                     last_status = error.status_code
                     if retries_used >= self._safety.max_llm_retries:
@@ -407,6 +411,7 @@ class ExtractionClient:
             final_reason,
             status_code=last_status,
             model=last_model,
+            spent_usd=ledger.spent_usd,
         )
 
     def _is_retryable(self, error: ExtractionTransportError) -> bool:

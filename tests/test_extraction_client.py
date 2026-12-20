@@ -298,3 +298,26 @@ def test_exhausting_every_tier_reports_the_last_reason() -> None:
         _client(config, caller).extract("a letter", None)
     assert failure.value.reason is ExtractionFailureReason.VALIDATION_FAILURE
     assert [request.model for request in caller.requests] == list(config.model.tiers)
+
+
+def test_a_failed_ladder_reports_the_spend_it_burned() -> None:
+    """Report the accumulated spend when every tier fails validation."""
+    config = _config()
+    caller = FakeCaller([_invalid_response(cost_usd=0.001) for _ in config.model.tiers])
+    with pytest.raises(ExtractionFailed) as failure:
+        _client(config, caller).extract("a letter", None)
+    assert failure.value.spent_usd == pytest.approx(0.003)
+
+
+def test_a_budget_stop_reports_the_spend_it_burned() -> None:
+    """Report the spend recorded so far when the next tier is unaffordable."""
+    config = _config()
+    config = replace(config, model=replace(config.model, cap_per_letter_usd=0.0065))
+    caller = FakeCaller([_invalid_response(cost_usd=None)])
+    with pytest.raises(ExtractionFailed) as failure:
+        _client(config, caller).extract("a letter", None)
+    assert failure.value.reason is ExtractionFailureReason.VALIDATION_FAILURE
+    assert failure.value.spent_usd == pytest.approx(
+        config.safety.tier_worst_case_usd[0]
+    )
+    assert len(caller.requests) == 1

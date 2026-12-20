@@ -30,6 +30,7 @@ class ProductSearchFailureReason(str, Enum):
     INVALID_RESPONSE = "invalid_response"
     REQUEST_REFUSED = "request_refused"
     RETRIES_EXHAUSTED = "retries_exhausted"
+    BREAKER_PAUSED = "breaker_paused"
 
 
 class ProductSearchTransportError(Exception):

@@ -74,6 +74,9 @@ def test_loads_repository_config() -> None:
     assert config.safety.breaker.live_letters_per_hour == 300
     assert config.safety.breaker.spend_usd_per_day == 5.0
     assert config.safety.breaker.distinct_searches_per_day == 2000
+    assert config.safety.breaker.letter_window_seconds == 3600
+    assert config.safety.breaker.spend_window_seconds == 86400
+    assert config.safety.breaker.search_window_seconds == 86400
     assert config.safety.sleigh_mode_distance_km == 50.0
     assert config.safety.tier_worst_case_usd == (0.00325, 0.0435, 0.055)
     assert config.paths.config_file == Path(__file__).resolve().parents[1] / "config.yaml"
@@ -125,6 +128,17 @@ def test_loads_repository_config() -> None:
     )
     assert config.notices.sleigh_fallback == (
         "Santa will come by sleigh for this delivery!"
+    )
+    assert config.notices.too_many_letters == (
+        "Santa can handle 10 letters at a time — the rest were set aside, "
+        "please submit them again."
+    )
+    assert config.notices.resting == (
+        "Santa's elves are resting right now — please try a Demo Letter, "
+        "and come back soon for live letters"
+    )
+    assert config.notices.no_address == (
+        "Santa Claus will know where you are, no worries, he will use his magic."
     )
     assert config.logging.level == "INFO"
     assert config.logging.format

@@ -56,6 +56,9 @@ class BreakerConfig:
     live_letters_per_hour: int
     spend_usd_per_day: float
     distinct_searches_per_day: int
+    letter_window_seconds: int
+    spend_window_seconds: int
+    search_window_seconds: int
 
 
 @dataclass(frozen=True)
@@ -201,6 +204,9 @@ class NoticesConfig:
     emotional_wish: str
     base_not_found: str
     sleigh_fallback: str
+    too_many_letters: str
+    resting: str
+    no_address: str
 
 
 @dataclass(frozen=True)
@@ -428,6 +434,9 @@ class ConfigLoader:
                 "live_letters_per_hour",
                 "spend_usd_per_day",
                 "distinct_searches_per_day",
+                "letter_window_seconds",
+                "spend_window_seconds",
+                "search_window_seconds",
             ),
             "SAFETY.breaker",
         )
@@ -443,6 +452,18 @@ class ConfigLoader:
             distinct_searches_per_day=self._expect_positive_int(
                 breaker_section["distinct_searches_per_day"],
                 "SAFETY.breaker.distinct_searches_per_day",
+            ),
+            letter_window_seconds=self._expect_positive_int(
+                breaker_section["letter_window_seconds"],
+                "SAFETY.breaker.letter_window_seconds",
+            ),
+            spend_window_seconds=self._expect_positive_int(
+                breaker_section["spend_window_seconds"],
+                "SAFETY.breaker.spend_window_seconds",
+            ),
+            search_window_seconds=self._expect_positive_int(
+                breaker_section["search_window_seconds"],
+                "SAFETY.breaker.search_window_seconds",
             ),
         )
         backoff = self._expect_number_tuple(
@@ -721,6 +742,9 @@ class ConfigLoader:
                 "emotional_wish",
                 "base_not_found",
                 "sleigh_fallback",
+                "too_many_letters",
+                "resting",
+                "no_address",
             ),
             "NOTICES",
         )
@@ -773,6 +797,15 @@ class ConfigLoader:
             ),
             sleigh_fallback=self._expect_non_empty_str(
                 section["sleigh_fallback"], "NOTICES.sleigh_fallback"
+            ),
+            too_many_letters=self._expect_non_empty_str(
+                section["too_many_letters"], "NOTICES.too_many_letters"
+            ),
+            resting=self._expect_non_empty_str(
+                section["resting"], "NOTICES.resting"
+            ),
+            no_address=self._expect_non_empty_str(
+                section["no_address"], "NOTICES.no_address"
             ),
         )
 
