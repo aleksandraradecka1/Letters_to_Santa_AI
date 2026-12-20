@@ -17,11 +17,21 @@ class ConfigError(ValueError):
 
 
 @dataclass(frozen=True)
+class ProviderPriceConfig:
+    """Hold the per-million-token price ceiling for one model tier."""
+
+    prompt: float
+    completion: float
+    request: float
+
+
+@dataclass(frozen=True)
 class ModelProviderConfig:
     """Hold OpenRouter provider routing settings."""
 
     require_parameters: bool
     sort: str
+    max_price: tuple[ProviderPriceConfig, ...]
 
 
 @dataclass(frozen=True)
@@ -280,9 +290,18 @@ class ConfigLoader:
         )
         self._check_keys(
             provider_section,
-            ("require_parameters", "sort"),
+            ("require_parameters", "sort", "max_price"),
             "MODEL.provider",
         )
+        price_items = self._expect_sequence(
+            provider_section["max_price"], "MODEL.provider.max_price"
+        )
+        max_price = tuple(
+            self._parse_provider_price(item, f"MODEL.provider.max_price[{index}]")
+            for index, item in enumerate(price_items)
+        )
+        if len(max_price) != len(tiers):
+            raise ConfigError("MODEL.provider.max_price must match MODEL.tiers")
         provider = ModelProviderConfig(
             require_parameters=self._expect_bool(
                 provider_section["require_parameters"],
@@ -291,6 +310,7 @@ class ConfigLoader:
             sort=self._expect_non_empty_str(
                 provider_section["sort"], "MODEL.provider.sort"
             ),
+            max_price=max_price,
         )
         return ModelConfig(
             base_url=self._expect_non_empty_str(
@@ -314,6 +334,24 @@ class ConfigLoader:
             ),
             unusable_finish_reasons=unusable_finish_reasons,
             provider=provider,
+        )
+
+    def _parse_provider_price(
+        self, value: object, context: str
+    ) -> ProviderPriceConfig:
+        """Validate and build one tier's provider price ceiling."""
+        section = self._expect_mapping(value, context)
+        self._check_keys(section, ("prompt", "completion", "request"), context)
+        return ProviderPriceConfig(
+            prompt=self._expect_non_negative_number(
+                section["prompt"], f"{context}.prompt"
+            ),
+            completion=self._expect_non_negative_number(
+                section["completion"], f"{context}.completion"
+            ),
+            request=self._expect_non_negative_number(
+                section["request"], f"{context}.request"
+            ),
         )
 
     def _parse_safety(self, section: dict[str, object]) -> SafetyConfig:

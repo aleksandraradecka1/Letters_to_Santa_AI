@@ -22,6 +22,16 @@ MODEL:
   provider:
     require_parameters: true
     sort: price
+    max_price:
+      - prompt: 0.10
+        completion: 0.50
+        request: 0
+      - prompt: 1.50
+        completion: 9.00
+        request: 0
+      - prompt: 2.00
+        completion: 10.00
+        request: 0
 
 SAFETY:
   max_letters_per_submission: 10

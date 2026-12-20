@@ -185,8 +185,8 @@ def test_retry_after_is_honoured() -> None:
     assert sleeper.delays == [5.0]
 
 
-def test_retry_after_beyond_the_limit_escalates_without_waiting() -> None:
-    """Escalate instead of waiting when Retry-After exceeds the cap."""
+def test_retry_after_beyond_the_limit_is_capped() -> None:
+    """Cap a long Retry-After wait at the configured maximum."""
     config = _config()
     sleeper = RecordingSleeper()
     caller = FakeCaller(
@@ -200,8 +200,8 @@ def test_retry_after_beyond_the_limit_escalates_without_waiting() -> None:
         ]
     )
     outcome = _client(config, caller, sleeper).extract("a letter", None)
-    assert outcome.model == config.model.tiers[1]
-    assert sleeper.delays == []
+    assert outcome.model == config.model.tiers[0]
+    assert sleeper.delays == [config.safety.max_retry_wait_seconds]
     assert len(caller.requests) == 2
 
 
@@ -264,8 +264,30 @@ def test_spending_blocks_a_later_escalation() -> None:
     caller = FakeCaller([_invalid_response(cost_usd=0.09)])
     with pytest.raises(ExtractionFailed) as failure:
         _client(config, caller).extract("a letter", None)
-    assert failure.value.reason is ExtractionFailureReason.BUDGET_EXHAUSTED
+    assert failure.value.reason is ExtractionFailureReason.VALIDATION_FAILURE
     assert len(caller.requests) == 1
+
+
+def test_a_valid_result_never_escalates() -> None:
+    """Stop the ladder after a valid first-tier result."""
+    config = _config()
+    caller = FakeCaller([_valid_response(), _valid_response()])
+    outcome = _client(config, caller).extract("a letter", None)
+    assert outcome.model == config.model.tiers[0]
+    assert len(caller.requests) == 1
+
+
+def test_every_tier_failing_logs_the_reason_without_the_letter(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Log the final failure reason without any letter text."""
+    config = _config()
+    caller = FakeCaller([_invalid_response() for _ in config.model.tiers])
+    with caplog.at_level("WARNING"):
+        with pytest.raises(ExtractionFailed):
+            _client(config, caller).extract("a secret letter", None)
+    assert ExtractionFailureReason.VALIDATION_FAILURE.value in caplog.text
+    assert "a secret letter" not in caplog.text
 
 
 def test_exhausting_every_tier_reports_the_last_reason() -> None:

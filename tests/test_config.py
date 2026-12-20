@@ -38,6 +38,10 @@ def test_loads_repository_config() -> None:
     assert config.model.unusable_finish_reasons == ("length", "content_filter")
     assert config.model.provider.require_parameters is True
     assert config.model.provider.sort == "price"
+    assert len(config.model.provider.max_price) == len(config.model.tiers)
+    assert config.model.provider.max_price[0].prompt == 0.10
+    assert config.model.provider.max_price[0].completion == 0.50
+    assert config.model.provider.max_price[0].request == 0
     assert config.safety.max_letters_per_submission == 10
     assert config.safety.max_toys_per_letter == 5
     assert config.safety.max_distinct_searches_per_submission == 20
@@ -163,6 +167,18 @@ def test_mismatched_tier_lengths_fail_loudly(tmp_path: Path) -> None:
 
     with pytest.raises(ConfigError):
         ConfigLoader().load(_write_mutated_config(tmp_path, shorten_tiers))
+
+
+def test_mismatched_provider_price_lengths_fail_loudly(tmp_path: Path) -> None:
+    """Raise a config error when provider price ceilings miss a tier."""
+    def shorten_prices(data: dict[str, object]) -> None:
+        """Remove one provider price ceiling."""
+        data["MODEL"]["provider"]["max_price"] = [
+            {"prompt": 0.1, "completion": 0.5, "request": 0}
+        ]
+
+    with pytest.raises(ConfigError):
+        ConfigLoader().load(_write_mutated_config(tmp_path, shorten_prices))
 
 
 def test_unknown_key_fails_loudly(tmp_path: Path) -> None:

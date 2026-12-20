@@ -118,6 +118,11 @@ def test_openrouter_caller_round_trips_the_fixture() -> None:
     assert body["provider"] == {
         "require_parameters": config.model.provider.require_parameters,
         "sort": config.model.provider.sort,
+        "max_price": {
+            "prompt": config.model.provider.max_price[0].prompt,
+            "completion": config.model.provider.max_price[0].completion,
+            "request": config.model.provider.max_price[0].request,
+        },
     }
 
 

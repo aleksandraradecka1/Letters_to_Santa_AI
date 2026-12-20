@@ -174,7 +174,8 @@ class OpenRouterModelCaller:
 
     def complete(self, request: ExtractionRequest) -> ModelResponse:
         """Call OpenRouter with structured outputs and return the raw reply."""
-        chat_model = self._build_chat_model(request.model)
+        tier_index = self._model_config.tiers.index(request.model)
+        chat_model = self._build_chat_model(request.model, tier_index)
         structured_model = chat_model.bind(
             response_format=build_response_format(ExtractionResult),
             max_completion_tokens=self._model_config.max_completion_tokens,
@@ -199,13 +200,19 @@ class OpenRouterModelCaller:
             cost_usd=extract_usage_cost(raw.response_metadata),
         )
 
-    def _build_chat_model(self, model_name: str) -> ChatOpenAI:
+    def _build_chat_model(self, model_name: str, tier_index: int) -> ChatOpenAI:
         """Create a ChatOpenAI client for one ladder tier."""
+        price = self._model_config.provider.max_price[tier_index]
         extra_body: dict[str, object] = {
             "reasoning": {"effort": self._model_config.reasoning_effort},
             "provider": {
                 "require_parameters": self._model_config.provider.require_parameters,
                 "sort": self._model_config.provider.sort,
+                "max_price": {
+                    "prompt": price.prompt,
+                    "completion": price.completion,
+                    "request": price.request,
+                },
             },
         }
         return ChatOpenAI(
@@ -294,9 +301,10 @@ class ExtractionClient:
     ) -> ExtractionOutcome:
         """Extract one letter through the ladder within the letter's budget."""
         ledger = ExtractionLedger(cap_usd=self._model.cap_per_letter_usd)
-        last_reason = ExtractionFailureReason.BUDGET_EXHAUSTED
+        last_reason: ExtractionFailureReason | None = None
         last_status: int | None = None
         last_model: str | None = None
+        tier_count = len(self._model.tiers)
         for tier_index, model_name in enumerate(self._model.tiers):
             last_model = model_name
             worst_case = self._safety.tier_worst_case_usd[tier_index]
@@ -310,19 +318,21 @@ class ExtractionClient:
             while True:
                 if not ledger.can_afford(worst_case):
                     LOGGER.warning(
-                        "Skipped model %s because the letter's extraction budget is too low.",
-                        model_name,
+                        "The letter's extraction budget is used up; stopping."
                     )
-                    last_reason = ExtractionFailureReason.BUDGET_EXHAUSTED
-                    last_status = None
-                    break
+                    raise ExtractionFailed(
+                        last_reason
+                        if last_reason is not None
+                        else ExtractionFailureReason.BUDGET_EXHAUSTED,
+                        status_code=None,
+                        model=model_name,
+                    )
                 try:
                     response = self._caller.complete(request)
                 except ExtractionTransportError as error:
                     if not self._is_retryable(error):
                         LOGGER.warning(
-                            "Model %s rejected the extraction request (%s); not retrying.",
-                            model_name,
+                            "The extraction provider refused the request (%s); stopping.",
                             self._describe_error(error),
                         )
                         raise ExtractionFailed(
@@ -333,31 +343,19 @@ class ExtractionClient:
                     last_status = error.status_code
                     if retries_used >= self._safety.max_llm_retries:
                         LOGGER.warning(
-                            "Model %s still failed after %d attempts; trying the next model.",
-                            model_name,
+                            "Model %d of %d did not answer after %d attempts; trying the next model.",
+                            tier_index + 1,
+                            tier_count,
                             retries_used + 1,
                         )
                         last_reason = ExtractionFailureReason.RETRIES_EXHAUSTED
                         break
-                    retry_after = error.retry_after_seconds
-                    if (
-                        retry_after is not None
-                        and retry_after > self._safety.max_retry_wait_seconds
-                    ):
-                        LOGGER.warning(
-                            "Model %s asked for a %.0f second wait beyond the %.0f second limit; trying the next model.",
-                            model_name,
-                            retry_after,
-                            self._safety.max_retry_wait_seconds,
-                        )
-                        last_reason = ExtractionFailureReason.RETRIES_EXHAUSTED
-                        break
-                    delay = self._retry_delay(retries_used, retry_after)
+                    delay = self._retry_delay(retries_used, error.retry_after_seconds)
                     retries_used += 1
                     LOGGER.warning(
-                        "Model %s is temporarily unavailable (%s); retrying in %.2f seconds.",
-                        model_name,
-                        self._describe_error(error),
+                        "Model %d of %d is temporarily unavailable; retrying in %.1f seconds.",
+                        tier_index + 1,
+                        tier_count,
                         delay,
                     )
                     self._sleeper(delay)
@@ -367,10 +365,9 @@ class ExtractionClient:
                 ledger.record(charged)
                 if response.finish_reason in self._model.unusable_finish_reasons:
                     LOGGER.warning(
-                        "Model %s stopped before finishing the extraction (%s) after charging $%.6f; trying the next model.",
-                        model_name,
-                        response.finish_reason,
-                        charged,
+                        "Model %d of %d stopped early; trying the next model.",
+                        tier_index + 1,
+                        tier_count,
                     )
                     last_reason = ExtractionFailureReason.UNUSABLE_RESULT
                     last_status = None
@@ -382,25 +379,32 @@ class ExtractionClient:
                     )
                 except (ValidationError, ValueError):
                     LOGGER.warning(
-                        "Model %s returned an invalid extraction after charging $%.6f; trying the next model.",
-                        model_name,
-                        charged,
+                        "Model %d of %d gave an unusable answer; trying the next model.",
+                        tier_index + 1,
+                        tier_count,
                     )
                     last_reason = ExtractionFailureReason.VALIDATION_FAILURE
                     last_status = None
                     break
                 LOGGER.info(
-                    "Model %s extracted the letter (charged $%.6f).",
-                    model_name,
-                    charged,
+                    "Model %d of %d read the letter (spent $%.4f so far).",
+                    tier_index + 1,
+                    tier_count,
+                    ledger.spent_usd,
                 )
                 return ExtractionOutcome(
                     result=result,
                     model=model_name,
                     spent_usd=ledger.spent_usd,
                 )
+        final_reason = (
+            last_reason
+            if last_reason is not None
+            else ExtractionFailureReason.BUDGET_EXHAUSTED
+        )
+        LOGGER.warning("Could not read the letter (%s).", final_reason.value)
         raise ExtractionFailed(
-            last_reason,
+            final_reason,
             status_code=last_status,
             model=last_model,
         )
@@ -428,7 +432,7 @@ class ExtractionClient:
     ) -> float:
         """Choose the wait before the next retry attempt."""
         if retry_after is not None:
-            return retry_after
+            return min(retry_after, self._safety.max_retry_wait_seconds)
         backoff = self._safety.retry_backoff_seconds[retry_index]
         jitter = self._jitter.sample(self._safety.retry_jitter_seconds)
         return backoff + jitter

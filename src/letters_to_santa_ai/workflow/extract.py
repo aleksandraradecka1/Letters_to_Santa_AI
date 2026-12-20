@@ -37,11 +37,7 @@ class ExtractNode:
             return state
         try:
             outcome = self._client.extract(state.raw_input, state.image)
-        except ExtractionFailed as failure:
-            LOGGER.warning(
-                "Could not read a letter (%s); showing the fallback message.",
-                failure.reason.value,
-            )
+        except ExtractionFailed:
             return state.model_copy(
                 update={"rejection_message": self._notices.extraction_failed}
             )

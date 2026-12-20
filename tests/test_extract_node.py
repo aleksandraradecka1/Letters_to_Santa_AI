@@ -1,7 +1,5 @@
 """Test the extract node's state mapping and failure fallback."""
 
-import logging
-
 from letters_to_santa_ai.clients.extraction import (
     ExtractionFailed,
     ExtractionFailureReason,
@@ -127,14 +125,3 @@ def test_failure_sets_the_fallback_notice_without_fabricating() -> None:
     assert result.rejection_message == config.notices.extraction_failed
     assert result.toys == []
     assert result.address is None
-
-
-def test_failure_logs_the_reason_without_the_letter_text(caplog) -> None:
-    """Log the failure reason but never the letter's own words."""
-    config = _config()
-    failure = ExtractionFailed(ExtractionFailureReason.RETRIES_EXHAUSTED)
-    node = _node(FakeClient(failure=failure), config)
-    with caplog.at_level(logging.WARNING):
-        node(LetterState(raw_input="a secret letter"))
-    assert "retries_exhausted" in caplog.text
-    assert "a secret letter" not in caplog.text

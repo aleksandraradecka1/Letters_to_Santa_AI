@@ -14,7 +14,7 @@ LOGGER = logging.getLogger(__name__)
 def build_response_format(model_type: type[BaseModel]) -> dict[str, object]:
     """Build a strict JSON schema response format for a pydantic model."""
     schema = model_type.model_json_schema()
-    _harden_schema(schema)
+    _enforce_strict_schema(schema)
     return {
         "type": "json_schema",
         "json_schema": {
@@ -25,7 +25,7 @@ def build_response_format(model_type: type[BaseModel]) -> dict[str, object]:
     }
 
 
-def _harden_schema(node: object) -> None:
+def _enforce_strict_schema(node: object) -> None:
     """Recursively require every object field to satisfy strict structured output."""
     if isinstance(node, dict):
         properties = node.get("properties")
@@ -36,10 +36,10 @@ def _harden_schema(node: object) -> None:
                 if isinstance(property_schema, dict):
                     property_schema.pop("default", None)
         for value in node.values():
-            _harden_schema(value)
+            _enforce_strict_schema(value)
     elif isinstance(node, list):
         for item in node:
-            _harden_schema(item)
+            _enforce_strict_schema(item)
 
 
 def parse_retry_after(value: str | None) -> float | None:
