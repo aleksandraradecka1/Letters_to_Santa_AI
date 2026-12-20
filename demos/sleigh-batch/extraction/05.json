@@ -1,0 +1,11 @@
+{
+  "is_letter_to_santa": true,
+  "child_name": "Liam",
+  "toys": [
+    {
+      "name": "doll",
+      "quantity": null
+    }
+  ],
+  "address": "221B Baker Street, London, UK"
+}

@@ -1,0 +1,11 @@
+{
+  "is_letter_to_santa": true,
+  "child_name": "Inkeri",
+  "toys": [
+    {
+      "name": "pillow",
+      "quantity": 1
+    }
+  ],
+  "address": "Maakuntakatu 10, Rovaniemi, Finland"
+}

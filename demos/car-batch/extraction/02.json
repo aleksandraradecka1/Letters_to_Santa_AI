@@ -1,0 +1,11 @@
+{
+  "is_letter_to_santa": true,
+  "child_name": "Eetu",
+  "toys": [
+    {
+      "name": "game",
+      "quantity": null
+    }
+  ],
+  "address": "Koskikatu 20, Rovaniemi, Finland"
+}

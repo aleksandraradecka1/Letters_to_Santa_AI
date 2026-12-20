@@ -82,6 +82,7 @@ class SafetyConfig:
     nominatim_timeout_seconds: float
     osrm_timeout_seconds: float
     osrm_max_retries: int
+    image_download_timeout_seconds: float
     max_llm_retries: int
     retry_backoff_seconds: tuple[float, ...]
     retry_jitter_seconds: float
@@ -101,6 +102,23 @@ class PathsConfig:
 
     config_file: Path
     demos_dir: Path
+
+
+@dataclass(frozen=True)
+class DemosConfig:
+    """Hold the committed demo artifact file names, suffixes and settings."""
+
+    manifest_file: str
+    letters_dir: str
+    extraction_dir: str
+    products_file: str
+    geocodes_file: str
+    route_file: str
+    images_dir: str
+    letter_suffix: str
+    extraction_suffix: str
+    image_name_characters: int
+    snapshot_model: str
 
 
 @dataclass(frozen=True)
@@ -208,6 +226,7 @@ class NoticesConfig:
     resting: str
     no_address: str
     catalogue_unavailable: str
+    demo_unavailable: str
 
 
 @dataclass(frozen=True)
@@ -217,6 +236,7 @@ class AppConfig:
     model: ModelConfig
     safety: SafetyConfig
     paths: PathsConfig
+    demos: DemosConfig
     services: ServicesConfig
     notices: NoticesConfig
     routing: RoutingConfig
@@ -233,7 +253,16 @@ class ConfigLoader:
         root = self._expect_mapping(raw_config, "config")
         self._check_keys(
             root,
-            ("MODEL", "SAFETY", "PATHS", "SERVICES", "NOTICES", "ROUTING", "LOGGING"),
+            (
+                "MODEL",
+                "SAFETY",
+                "PATHS",
+                "DEMOS",
+                "SERVICES",
+                "NOTICES",
+                "ROUTING",
+                "LOGGING",
+            ),
             "config",
         )
         model = self._parse_model(
@@ -245,6 +274,9 @@ class ConfigLoader:
         paths = self._parse_paths(
             self._expect_mapping(root["PATHS"], "PATHS"),
             resolved_path.parent,
+        )
+        demos = self._parse_demos(
+            self._expect_mapping(root["DEMOS"], "DEMOS")
         )
         services = self._parse_services(
             self._expect_mapping(root["SERVICES"], "SERVICES")
@@ -267,6 +299,7 @@ class ConfigLoader:
             model=model,
             safety=safety,
             paths=paths,
+            demos=demos,
             services=services,
             notices=notices,
             routing=routing,
@@ -412,6 +445,7 @@ class ConfigLoader:
                 "nominatim_timeout_seconds",
                 "osrm_timeout_seconds",
                 "osrm_max_retries",
+                "image_download_timeout_seconds",
                 "max_llm_retries",
                 "retry_backoff_seconds",
                 "retry_jitter_seconds",
@@ -566,6 +600,10 @@ class ConfigLoader:
             osrm_max_retries=self._expect_non_negative_int(
                 section["osrm_max_retries"], "SAFETY.osrm_max_retries"
             ),
+            image_download_timeout_seconds=self._expect_positive_number(
+                section["image_download_timeout_seconds"],
+                "SAFETY.image_download_timeout_seconds",
+            ),
             max_llm_retries=max_llm_retries,
             retry_backoff_seconds=backoff,
             retry_jitter_seconds=self._expect_non_negative_number(
@@ -605,6 +643,61 @@ class ConfigLoader:
             config_directory,
         )
         return PathsConfig(config_file=config_file, demos_dir=demos_dir)
+
+    def _parse_demos(self, section: dict[str, object]) -> DemosConfig:
+        """Validate and build the DEMOS section."""
+        self._check_keys(
+            section,
+            (
+                "manifest_file",
+                "letters_dir",
+                "extraction_dir",
+                "products_file",
+                "geocodes_file",
+                "route_file",
+                "images_dir",
+                "letter_suffix",
+                "extraction_suffix",
+                "image_name_characters",
+                "snapshot_model",
+            ),
+            "DEMOS",
+        )
+        return DemosConfig(
+            manifest_file=self._expect_non_empty_str(
+                section["manifest_file"], "DEMOS.manifest_file"
+            ),
+            letters_dir=self._expect_non_empty_str(
+                section["letters_dir"], "DEMOS.letters_dir"
+            ),
+            extraction_dir=self._expect_non_empty_str(
+                section["extraction_dir"], "DEMOS.extraction_dir"
+            ),
+            products_file=self._expect_non_empty_str(
+                section["products_file"], "DEMOS.products_file"
+            ),
+            geocodes_file=self._expect_non_empty_str(
+                section["geocodes_file"], "DEMOS.geocodes_file"
+            ),
+            route_file=self._expect_non_empty_str(
+                section["route_file"], "DEMOS.route_file"
+            ),
+            images_dir=self._expect_non_empty_str(
+                section["images_dir"], "DEMOS.images_dir"
+            ),
+            letter_suffix=self._expect_non_empty_str(
+                section["letter_suffix"], "DEMOS.letter_suffix"
+            ),
+            extraction_suffix=self._expect_non_empty_str(
+                section["extraction_suffix"], "DEMOS.extraction_suffix"
+            ),
+            image_name_characters=self._expect_positive_int(
+                section["image_name_characters"], "DEMOS.image_name_characters"
+            ),
+            snapshot_model=self._expect_non_empty_str(
+                section["snapshot_model"], "DEMOS.snapshot_model"
+            ),
+        )
 
     def _parse_services(self, section: dict[str, object]) -> ServicesConfig:
         """Validate and build the SERVICES section."""
@@ -747,6 +840,7 @@ class ConfigLoader:
                 "resting",
                 "no_address",
                 "catalogue_unavailable",
+                "demo_unavailable",
             ),
             "NOTICES",
         )
@@ -811,6 +905,9 @@ class ConfigLoader:
             ),
             catalogue_unavailable=self._expect_non_empty_str(
                 section["catalogue_unavailable"], "NOTICES.catalogue_unavailable"
+            ),
+            demo_unavailable=self._expect_non_empty_str(
+                section["demo_unavailable"], "NOTICES.demo_unavailable"
             ),
         )
 

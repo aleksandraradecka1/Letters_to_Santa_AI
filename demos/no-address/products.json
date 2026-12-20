@@ -1,0 +1,114 @@
+{
+  "products": {
+    "big teddy bear": {
+      "id": "x70PWHg",
+      "title": "Teddy Bear",
+      "description": "This red color American Made extra large Big Plush teddy bear isn t just large and soft he s adorable and cute too! He measures 46 inches (that s about 4 feet tall) from head to toe. And he weighs a hefty 10 pounds with lots and lots of hand-stuffing of softness and love. When measured in the sitting position he measures about two and a half feet tall straight up from his rump up to his head. Made with high quality soft American-made red color plush fur it is made with a lot of attention to detail and adorable design. He knows how to pack on the pounds (10 pounds is definitely no slouch) as he is stuffed with lots of squishy soft polyester which turns him into a giant size pillow or bed in case of an emergency. Shows a Classic teddy bear look that s quite friendly. Just like you would expect from a lovable Big ol Bear . If you re looking to send a Giant size version of the classic teddy bear to someone special. then this guy is the perfect gift. Ships in a box that really is is quite large; so right from the start this big plush bear is sure to get the attention of the lucky special someone that you re sending this to. Guaranteed to make a BIG impression of smiles and happiness. When it comes to sending a meaningful gift sometimes nothing but the biggest will do; and if that s the case then this is YOUR Big Plush giant teddy bear. Get this huge teddy bear and send it to someone special to show your big time love right NOW.",
+      "brands": [
+        {
+          "id": "BuLe",
+          "name": "BigPlush"
+        }
+      ],
+      "images": [
+        {
+          "url": "https://cdn.trychannel3.com/583395f9-13de-43e9-bb97-756b4e1b37b2?aid=01MA9RWSETQZHEMG57XVHRZE15&mid=BsaX",
+          "cleaned_url": "https://cdn.trychannel3.com/cleaned/v1/583395f9-13de-43e9-bb97-756b4e1b37b2?aid=01MA9RWSETQZHEMG57XVHRZE15&mid=BsaX",
+          "is_main_image": true,
+          "shot_type": "on_model",
+          "alt_text": "A woman is hugging a large red teddy bear."
+        }
+      ],
+      "category": {
+        "slug": "stuffed-animals",
+        "title": "Stuffed Animals",
+        "path": [
+          {
+            "slug": "toys-games",
+            "title": "Toys & Games"
+          },
+          {
+            "slug": "toys",
+            "title": "Toys"
+          },
+          {
+            "slug": "dolls-playsets-toy-figures",
+            "title": "Dolls, Playsets & Toy Figures"
+          },
+          {
+            "slug": "stuffed-animals",
+            "title": "Stuffed Animals"
+          }
+        ],
+        "has_children": false
+      },
+      "gender": null,
+      "age": null,
+      "materials": [
+        "polyester",
+        "plush fur"
+      ],
+      "key_features": [
+        "46 inches tall",
+        "American Made",
+        "Classic teddy bear look",
+        "Hand-stuffed with polyester",
+        "Jumbo size"
+      ],
+      "colors": [
+        {
+          "hex": "#f22737",
+          "percentage": 0.3812
+        },
+        {
+          "hex": "#f65556",
+          "percentage": 0.2711
+        },
+        {
+          "hex": "#c71d2d",
+          "percentage": 0.177
+        },
+        {
+          "hex": "#76242c",
+          "percentage": 0.1707
+        }
+      ],
+      "sticker_url": null,
+      "offers": [
+        {
+          "url": "https://buy.trychannel3.com/2e9cc071-8ffb-5ca8-b579-e0e7b6a84dde",
+          "domain": "walmart.com",
+          "price": {
+            "price": 169.95,
+            "compare_at_price": 189.76,
+            "currency": "USD"
+          },
+          "availability": "InStock",
+          "condition": "new",
+          "max_commission_rate": 0.0,
+          "shipping_policy": null,
+          "return_policy": null
+        }
+      ],
+      "variants": null,
+      "structured_attributes": {
+        "pattern": [
+          "Solid"
+        ],
+        "animal-species": [
+          "Dog"
+        ],
+        "toy-game-material": [
+          "Plush"
+        ],
+        "overall-length": [
+          "46 in"
+        ],
+        "overall-weight": [
+          "10 lb"
+        ]
+      },
+      "ratings": null
+    }
+  }
+}

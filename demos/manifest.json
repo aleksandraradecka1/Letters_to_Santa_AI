@@ -1,0 +1,24 @@
+{
+  "demos": [
+    {
+      "id": "car-batch",
+      "letter_count": 3
+    },
+    {
+      "id": "car-single",
+      "letter_count": 1
+    },
+    {
+      "id": "heart",
+      "letter_count": 1
+    },
+    {
+      "id": "no-address",
+      "letter_count": 1
+    },
+    {
+      "id": "sleigh-batch",
+      "letter_count": 5
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "is_letter_to_santa": true,
+  "child_name": "Joonas",
+  "toys": [
+    {
+      "name": "storybook",
+      "quantity": null
+    }
+  ],
+  "address": "Kairatie 50, Rovaniemi, Finland"
+}

@@ -1,0 +1,11 @@
+{
+  "is_letter_to_santa": true,
+  "child_name": "Zosia",
+  "toys": [
+    {
+      "name": "big teddy bear",
+      "quantity": null
+    }
+  ],
+  "address": null
+}

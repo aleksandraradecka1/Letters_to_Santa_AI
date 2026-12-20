@@ -1,0 +1,15 @@
+{
+  "is_letter_to_santa": true,
+  "child_name": "Emma",
+  "toys": [
+    {
+      "name": "LEGO spaceship",
+      "quantity": null
+    },
+    {
+      "name": "telescope",
+      "quantity": null
+    }
+  ],
+  "address": "123 Main Street, New York, NY, USA"
+}

@@ -1,0 +1,205 @@
+{
+  "products": {
+    "storybook": {
+      "id": "x1PoAtM",
+      "title": "Goodnight Moon Recordable Storybook",
+      "description": "This special edition of the classic children's bedtime book, 'Goodnight Moon,' allows you to record your own voice reading the story. Featuring the original vibrant illustrations by Clement Hurd and text by Margaret Wise Brown, it's designed to help children feel close to loved ones who may be far away. The recordable feature enables personalized storytelling, making it a cherished keepsake for toddlers and young children.",
+      "brands": [
+        {
+          "id": "TJYf",
+          "name": "Hallmark"
+        }
+      ],
+      "images": [
+        {
+          "url": "https://cdn.trychannel3.com/e4e9dd41-6cae-4c1a-b2e8-667e475b1809?aid=01MA9RWMTFA3XVN05ATGQ1DFV6&mid=f0Ej",
+          "cleaned_url": null,
+          "is_main_image": true,
+          "shot_type": "hero",
+          "alt_text": "Cover of the Goodnight Moon Recordable Storybook with stars and moon."
+        },
+        {
+          "url": "https://cdn.trychannel3.com/f84160be-f9f6-43cd-82d0-d7fed985398a?aid=01MA9RWMTFA3XVN05ATGQ1DFV6&mid=f0Ej",
+          "cleaned_url": "https://cdn.trychannel3.com/cleaned/v1/f84160be-f9f6-43cd-82d0-d7fed985398a?aid=01MA9RWMTFA3XVN05ATGQ1DFV6&mid=f0Ej",
+          "is_main_image": false,
+          "shot_type": "hero",
+          "alt_text": "Orange hardcover of the Goodnight Moon Recordable Storybook."
+        },
+        {
+          "url": "https://cdn.trychannel3.com/894cc36d-2f2f-43ee-853b-e74a15053816?aid=01MA9RWMTFA3XVN05ATGQ1DFV6&mid=f0Ej",
+          "cleaned_url": "https://cdn.trychannel3.com/9a20b105-13dd-4916-96b1-24262079ed42?aid=01MA9RWMTFA3XVN05ATGQ1DFV6&mid=f0Ej",
+          "is_main_image": false,
+          "shot_type": "product_information",
+          "alt_text": "Instructions on how to record and use the Goodnight Moon Storybook."
+        },
+        {
+          "url": "https://cdn.trychannel3.com/bf01aa38-3a49-43a9-b88c-df93e209cb69?aid=01MA9RWMTFA3XVN05ATGQ1DFV6&mid=f0Ej",
+          "cleaned_url": null,
+          "is_main_image": false,
+          "shot_type": "lifestyle",
+          "alt_text": "Spread of the Goodnight Moon Recordable Storybook pages showing a bedroom scene."
+        }
+      ],
+      "category": {
+        "slug": "print-books",
+        "title": "Print Books",
+        "path": [
+          {
+            "slug": "media",
+            "title": "Media"
+          },
+          {
+            "slug": "books",
+            "title": "Books"
+          },
+          {
+            "slug": "print-books",
+            "title": "Print Books"
+          }
+        ],
+        "has_children": false
+      },
+      "gender": null,
+      "age": null,
+      "materials": [
+        "hardcover"
+      ],
+      "key_features": [
+        "Recordable voice technology",
+        "Includes original story and illustrations",
+        "Hardcover format",
+        "Voice Save Technology®",
+        "Includes three AAA batteries"
+      ],
+      "colors": [
+        {
+          "hex": "#f97214",
+          "percentage": 0.9458
+        },
+        {
+          "hex": "#eda16c",
+          "percentage": 0.0542
+        }
+      ],
+      "sticker_url": "https://cdn.trychannel3.com/stickers/a34e6917f717a727f87c3a88fef341f565eebaa8d38e66f405b49b33dce069ec-v2",
+      "offers": [
+        {
+          "url": "https://buy.trychannel3.com/b081fce7-d261-5834-8a41-cf8f54e4e64a",
+          "domain": "hallmark.com",
+          "price": {
+            "price": 39.99,
+            "compare_at_price": null,
+            "currency": "USD"
+          },
+          "availability": "InStock",
+          "condition": "new",
+          "max_commission_rate": 0.0,
+          "shipping_policy": {
+            "free_shipping_minimum": {
+              "amount": 70.0,
+              "currency": "USD"
+            },
+            "shipping_cost": {
+              "amount": 7.99,
+              "currency": "USD"
+            },
+            "delivery_days_max": 6,
+            "fastest_delivery_days": 3,
+            "options": [
+              {
+                "name": "Standard Ground",
+                "cost": {
+                  "amount": 7.99,
+                  "currency": "USD"
+                },
+                "free_minimum": {
+                  "amount": 70.0,
+                  "currency": "USD"
+                },
+                "delivery_days_max": 6,
+                "delivery_days_min": 4
+              },
+              {
+                "name": "Rush",
+                "cost": {
+                  "amount": 21.99,
+                  "currency": "USD"
+                },
+                "free_minimum": null,
+                "delivery_days_max": 3,
+                "delivery_days_min": 3
+              },
+              {
+                "name": "Expedited",
+                "cost": {
+                  "amount": 15.99,
+                  "currency": "USD"
+                },
+                "free_minimum": null,
+                "delivery_days_max": 4,
+                "delivery_days_min": 4
+              }
+            ]
+          },
+          "return_policy": {
+            "accepted": true,
+            "window_days": 90,
+            "window_unlimited": false,
+            "free": true,
+            "return_fee": null,
+            "restocking_fee": false,
+            "refund_types": [
+              "full_refund",
+              "exchange"
+            ],
+            "return_methods": [
+              "mail"
+            ],
+            "options": [
+              {
+                "window_days": 90,
+                "free": true,
+                "return_fee": null,
+                "restocking_fee_percent": null,
+                "restocking_fee_amount": null,
+                "refund_types": [
+                  "full_refund",
+                  "exchange"
+                ],
+                "return_methods": [
+                  "mail"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "variants": null,
+      "structured_attributes": {
+        "genre": [
+          "Children"
+        ],
+        "book-cover-type": [
+          "Hardcover"
+        ],
+        "target-audience": [
+          "Kids"
+        ],
+        "language-version": [
+          "ENG- English"
+        ],
+        "overall-length": [
+          "11.12 in"
+        ],
+        "overall-width": [
+          "8.5 in"
+        ]
+      },
+      "ratings": {
+        "value": 5.0,
+        "count": 2,
+        "source_count": 1
+      }
+    }
+  }
+}

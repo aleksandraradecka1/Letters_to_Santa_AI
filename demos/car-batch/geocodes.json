@@ -1,0 +1,16 @@
+{
+  "geocodes": {
+    "Rovakatu 1, Rovaniemi, Finland": {
+      "latitude": 66.497551,
+      "longitude": 25.7247793
+    },
+    "Koskikatu 20, Rovaniemi, Finland": {
+      "latitude": 66.5029176,
+      "longitude": 25.7292955
+    },
+    "Maakuntakatu 10, Rovaniemi, Finland": {
+      "latitude": 66.4990081,
+      "longitude": 25.728778
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "is_letter_to_santa": true,
+  "child_name": "Aino",
+  "toys": [
+    {
+      "name": "wooden train with real choo-choo sounds",
+      "quantity": null
+    },
+    {
+      "name": "train tracks",
+      "quantity": null
+    }
+  ],
+  "address": "Rovakatu 1, Rovaniemi, Finland"
+}

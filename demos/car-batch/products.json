@@ -1,0 +1,800 @@
+{
+  "products": {
+    "wooden train with real choo-choo sounds": {
+      "id": "FDhn59S",
+      "title": "Motorized Wooden Track Steam Train Set with Lights Sounds and Smoke",
+      "description": "This motorized steam train set for children ages 3 and up is designed to support imaginative play and fine motor skills. The set includes a locomotive steam engine, a water coach, and an oil carriage, all featuring magnetic connectors. The locomotive is equipped with working headlights, train sounds, and twinkling lights when reversing, and it produces odorless steam from the chimney when water is added. It is compatible with major wooden railway systems such as Thomas and Friends, Brio, Chuggington, Melissa and Doug, and KidKraft.",
+      "brands": [
+        {
+          "id": "3r51",
+          "name": "LILILIAN FMY"
+        }
+      ],
+      "images": [
+        {
+          "url": "https://cdn.trychannel3.com/29ca1a6d-079d-4a35-a4df-13915ec15026?aid=01MA9RW41VJ8EPWH56TK955RY5&mid=Qqxu",
+          "cleaned_url": "https://cdn.trychannel3.com/cleaned/v1/29ca1a6d-079d-4a35-a4df-13915ec15026?aid=01MA9RW41VJ8EPWH56TK955RY5&mid=Qqxu",
+          "is_main_image": true,
+          "shot_type": "hero",
+          "alt_text": "Model train set with black and red steam locomotive and freight car on track."
+        },
+        {
+          "url": "https://cdn.trychannel3.com/e7623d43-ad20-4ec2-9539-1997b504b48e?aid=01MA9RW41VJ8EPWH56TK955RY5&mid=Qqxu",
+          "cleaned_url": null,
+          "is_main_image": false,
+          "shot_type": "product_information",
+          "alt_text": "Infographic showing features and operation of a battery-operated steam train."
+        },
+        {
+          "url": "https://cdn.trychannel3.com/e808ebca-0e28-414c-98cf-b023f40a57e3?aid=01MA9RW41VJ8EPWH56TK955RY5&mid=Qqxu",
+          "cleaned_url": "https://cdn.trychannel3.com/cleaned/v1/e808ebca-0e28-414c-98cf-b023f40a57e3?aid=01MA9RW41VJ8EPWH56TK955RY5&mid=Qqxu",
+          "is_main_image": false,
+          "shot_type": "hero",
+          "alt_text": "Assembled model train set with locomotive and cars and accessories."
+        },
+        {
+          "url": "https://cdn.trychannel3.com/e0586da7-7462-4ff0-b53b-7c78291b6e26?aid=01MA9RW41VJ8EPWH56TK955RY5&mid=Qqxu",
+          "cleaned_url": null,
+          "is_main_image": false,
+          "shot_type": "lifestyle",
+          "alt_text": "Model train set operating on a wooden track layout with scenery."
+        },
+        {
+          "url": "https://cdn.trychannel3.com/fe8f93dc-97d2-44b8-907f-581544738e34?aid=01MA9RW41VJ8EPWH56TK955RY5&mid=Qqxu",
+          "cleaned_url": null,
+          "is_main_image": false,
+          "shot_type": "product_information",
+          "alt_text": "Instructions for operating the model train: power switch and direction buttons."
+        },
+        {
+          "url": "https://cdn.trychannel3.com/d5bc7f14-0495-42de-8219-3bba3392d5b8?aid=01MA9RW41VJ8EPWH56TK955RY5&mid=Qqxu",
+          "cleaned_url": null,
+          "is_main_image": false,
+          "shot_type": "lifestyle",
+          "alt_text": "Model train set on a wooden track layout with a small station."
+        },
+        {
+          "url": "https://cdn.trychannel3.com/d57c5473-aaaa-41fd-adf4-37c29c060d90?aid=01MA9RW41VJ8EPWH56TK955RY5&mid=Qqxu",
+          "cleaned_url": null,
+          "is_main_image": false,
+          "shot_type": "lifestyle",
+          "alt_text": "Model train navigating a complex track layout with scenery and obstacles."
+        },
+        {
+          "url": "https://cdn.trychannel3.com/e52389f1-4c39-4c98-b9e7-09b0f1901681?aid=01MA9RW41VJ8EPWH56TK955RY5&mid=Qqxu",
+          "cleaned_url": null,
+          "is_main_image": false,
+          "shot_type": "lifestyle",
+          "alt_text": "Scenic track layout featuring the model train set and scenery."
+        },
+        {
+          "url": "https://cdn.trychannel3.com/9d2f1544-2324-4511-a76a-e8a13c2833a0?aid=01MA9RW41VJ8EPWH56TK955RY5&mid=Qqxu",
+          "cleaned_url": null,
+          "is_main_image": false,
+          "shot_type": "hero",
+          "alt_text": "Model train set components laid out, showing locomotive and cars."
+        }
+      ],
+      "category": {
+        "slug": "toy-trains-train-sets",
+        "title": "Toy Trains & Train Sets",
+        "path": [
+          {
+            "slug": "toys-games",
+            "title": "Toys & Games"
+          },
+          {
+            "slug": "toys",
+            "title": "Toys"
+          },
+          {
+            "slug": "play-vehicles",
+            "title": "Play Vehicles"
+          },
+          {
+            "slug": "toy-trains-train-sets",
+            "title": "Toy Trains & Train Sets"
+          }
+        ],
+        "has_children": false
+      },
+      "gender": null,
+      "age": null,
+      "materials": [
+        "wooden"
+      ],
+      "key_features": [
+        "Includes three magnetic cars: a locomotive steam engine, a water coach, and an oil carriage",
+        "Button for forward, stop, and reverse operation",
+        "Produces odorless steam from the chimney with water",
+        "Working headlights, train sounds, and twinkling lights",
+        "Compatible with major wooden railway systems (Thomas and Friends, Brio, Chuggington, Melissa and Doug, and KidKraft)"
+      ],
+      "colors": [
+        {
+          "hex": "#353433",
+          "percentage": 0.3472
+        },
+        {
+          "hex": "#d54146",
+          "percentage": 0.3204
+        },
+        {
+          "hex": "#e2ba9a",
+          "percentage": 0.1239
+        },
+        {
+          "hex": "#bd7056",
+          "percentage": 0.0837
+        },
+        {
+          "hex": "#5d4644",
+          "percentage": 0.0642
+        },
+        {
+          "hex": "#7b2b2f",
+          "percentage": 0.0606
+        }
+      ],
+      "sticker_url": "https://cdn.trychannel3.com/stickers/3959d369b5e9e713187bf8d3729c1e7c0d5300506932d572501c53f6ab56270d-v2",
+      "offers": [
+        {
+          "url": "https://buy.trychannel3.com/ee831ec1-a8f4-5e49-b90a-82c6afa9a6c4",
+          "domain": "lowes.com",
+          "price": {
+            "price": 92.48,
+            "compare_at_price": null,
+            "currency": "USD"
+          },
+          "availability": "InStock",
+          "condition": "new",
+          "max_commission_rate": 0.0,
+          "shipping_policy": {
+            "free_shipping_minimum": {
+              "amount": 25.0,
+              "currency": "USD"
+            },
+            "shipping_cost": null,
+            "delivery_days_max": 7,
+            "fastest_delivery_days": 4,
+            "options": [
+              {
+                "name": "Standard",
+                "cost": null,
+                "free_minimum": {
+                  "amount": 25.0,
+                  "currency": "USD"
+                },
+                "delivery_days_max": 7,
+                "delivery_days_min": 1
+              },
+              {
+                "name": "1-4 business days",
+                "cost": null,
+                "free_minimum": null,
+                "delivery_days_max": 4,
+                "delivery_days_min": 1
+              }
+            ]
+          },
+          "return_policy": {
+            "accepted": true,
+            "window_days": 90,
+            "window_unlimited": false,
+            "free": null,
+            "return_fee": null,
+            "restocking_fee": false,
+            "refund_types": [
+              "full_refund",
+              "exchange"
+            ],
+            "return_methods": [
+              "mail",
+              "in_store"
+            ],
+            "options": [
+              {
+                "window_days": 90,
+                "free": null,
+                "return_fee": null,
+                "restocking_fee_percent": null,
+                "restocking_fee_amount": null,
+                "refund_types": [
+                  "full_refund",
+                  "exchange"
+                ],
+                "return_methods": [
+                  "mail",
+                  "in_store"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "variants": null,
+      "structured_attributes": {
+        "recommended-age-group": [
+          "3 years or older"
+        ],
+        "toy-game-material": [
+          "Wood"
+        ],
+        "toy-train-track-layout-type": [
+          "No track included"
+        ],
+        "overall-length": [
+          "12.2 in"
+        ]
+      },
+      "ratings": null
+    },
+    "train tracks": {
+      "id": "cn7sBbk",
+      "title": "Lionel Trains 4-pk. O Gauge Straight Train Tracks",
+      "description": "Expand your model train layout with this Lionel Trains 4-pack of O gauge straight train tracks. Each of the four tracks measures 10 inches in length and is designed for compatibility with O gauge locomotive empires. These tracks feature a silver rail design on a grey base, suitable for hobbyists aged 8 and up.",
+      "brands": [
+        {
+          "id": "XTlQ",
+          "name": "Lionel"
+        }
+      ],
+      "images": [
+        {
+          "url": "https://cdn.trychannel3.com/59db0e8d-231e-4ec9-8348-466efec21a15?aid=01MA9RW5HJ3VKTENMSGD2T1F4S&mid=Z87s",
+          "cleaned_url": "https://cdn.trychannel3.com/cleaned/v1/59db0e8d-231e-4ec9-8348-466efec21a15?aid=01MA9RW5HJ3VKTENMSGD2T1F4S&mid=Z87s",
+          "is_main_image": true,
+          "shot_type": "hero",
+          "alt_text": "Close-up of Lionel O gauge straight train tracks."
+        }
+      ],
+      "category": {
+        "slug": "model-train-accessories",
+        "title": "Model Train Accessories",
+        "path": [
+          {
+            "slug": "arts-entertainment",
+            "title": "Arts & Entertainment"
+          },
+          {
+            "slug": "hobbies-creative-arts",
+            "title": "Hobbies & Creative Arts"
+          },
+          {
+            "slug": "model-making",
+            "title": "Model Making"
+          },
+          {
+            "slug": "model-train-accessories",
+            "title": "Model Train Accessories"
+          }
+        ],
+        "has_children": false
+      },
+      "gender": null,
+      "age": null,
+      "materials": [
+        "metal"
+      ],
+      "key_features": [
+        "O-scale model train track",
+        "10-inch straight sections",
+        "Includes 4 pieces",
+        "O gauge track width",
+        "Ages 8 & up",
+        "Manufacturer's 30-day limited warranty"
+      ],
+      "colors": [
+        {
+          "hex": "#8c8e8a",
+          "percentage": 0.2795
+        },
+        {
+          "hex": "#cdcdcc",
+          "percentage": 0.2624
+        },
+        {
+          "hex": "#4f4f4b",
+          "percentage": 0.1361
+        },
+        {
+          "hex": "#32322e",
+          "percentage": 0.1137
+        },
+        {
+          "hex": "#adadaa",
+          "percentage": 0.1102
+        },
+        {
+          "hex": "#70716c",
+          "percentage": 0.0982
+        }
+      ],
+      "sticker_url": "https://cdn.trychannel3.com/stickers/e424cd96bd7e8c2da1d939de94fcdaefd746ee002089d8177be193b9f6dc697e-v2",
+      "offers": [
+        {
+          "url": "https://buy.trychannel3.com/299cec83-a216-59a1-ba25-4ad310f55e09",
+          "domain": "kohls.com",
+          "price": {
+            "price": 28.99,
+            "compare_at_price": null,
+            "currency": "USD"
+          },
+          "availability": "InStock",
+          "condition": "new",
+          "max_commission_rate": 0.0,
+          "shipping_policy": {
+            "free_shipping_minimum": {
+              "amount": 49.0,
+              "currency": "USD"
+            },
+            "shipping_cost": {
+              "amount": 8.95,
+              "currency": "USD"
+            },
+            "delivery_days_max": 6,
+            "fastest_delivery_days": 1,
+            "options": [
+              {
+                "name": "Standard Ground",
+                "cost": {
+                  "amount": 8.95,
+                  "currency": "USD"
+                },
+                "free_minimum": {
+                  "amount": 49.0,
+                  "currency": "USD"
+                },
+                "delivery_days_max": 6,
+                "delivery_days_min": 3
+              },
+              {
+                "name": "One Day",
+                "cost": null,
+                "free_minimum": null,
+                "delivery_days_max": 1,
+                "delivery_days_min": 1
+              },
+              {
+                "name": "Two Day",
+                "cost": null,
+                "free_minimum": null,
+                "delivery_days_max": 2,
+                "delivery_days_min": 2
+              }
+            ]
+          },
+          "return_policy": {
+            "accepted": true,
+            "window_days": 90,
+            "window_unlimited": false,
+            "free": false,
+            "return_fee": null,
+            "restocking_fee": false,
+            "refund_types": [
+              "full_refund",
+              "store_credit",
+              "exchange"
+            ],
+            "return_methods": [
+              "mail",
+              "in_store"
+            ],
+            "options": [
+              {
+                "window_days": 90,
+                "free": false,
+                "return_fee": null,
+                "restocking_fee_percent": null,
+                "restocking_fee_amount": null,
+                "refund_types": [
+                  "full_refund",
+                  "store_credit",
+                  "exchange"
+                ],
+                "return_methods": [
+                  "mail",
+                  "in_store"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "variants": null,
+      "structured_attributes": {
+        "model-making-product-type": [
+          "Scenery/diorama component"
+        ],
+        "model-train-accessory-type": [
+          "Tracks"
+        ],
+        "model-train-gauge": [
+          "O gauge"
+        ]
+      },
+      "ratings": {
+        "value": 4.6,
+        "count": 11,
+        "source_count": 1
+      }
+    },
+    "game": {
+      "id": "rE3Fg2W",
+      "title": "Spot It Game",
+      "description": "Spot It Game is an award-winning, lightning-fast observation card game designed for 2 to 8 players, ages 6 and up. The game features a deck of cards where every two cards share exactly one matching symbol among eight different icons of varying sizes. Players race to find the match first, honing their reflexes and pattern recognition skills. Compact and easy to carry, it is ideal for family game nights, travel, classrooms, or parties.",
+      "brands": [
+        {
+          "id": "QBW6",
+          "name": "Asmodee"
+        }
+      ],
+      "images": [
+        {
+          "url": "https://cdn.trychannel3.com/830eac63-c71d-4c5c-b4c6-07896311fcea?aid=01MA9RW7V07HFKGTN40YN157W2&mid=wAe3",
+          "cleaned_url": "https://cdn.trychannel3.com/cleaned/v1/830eac63-c71d-4c5c-b4c6-07896311fcea?aid=01MA9RW7V07HFKGTN40YN157W2&mid=wAe3",
+          "is_main_image": true,
+          "shot_type": "hero",
+          "alt_text": "Vertical stack of Spot It! game cards and base."
+        },
+        {
+          "url": "https://cdn.trychannel3.com/9235cc5b-a99d-41f4-a690-2ddf98608bec?aid=01MA9RW7V07HFKGTN40YN157W2&mid=wAe3",
+          "cleaned_url": "https://cdn.trychannel3.com/cleaned/v1/9235cc5b-a99d-41f4-a690-2ddf98608bec?aid=01MA9RW7V07HFKGTN40YN157W2&mid=wAe3",
+          "is_main_image": false,
+          "shot_type": "hero",
+          "alt_text": "Retail packaging for Spot It! game."
+        },
+        {
+          "url": "https://cdn.trychannel3.com/6152c81b-bcdf-49ac-bca8-c2ba44df81dd?aid=01MA9RW7V07HFKGTN40YN157W2&mid=wAe3",
+          "cleaned_url": "https://cdn.trychannel3.com/cleaned/v1/6152c81b-bcdf-49ac-bca8-c2ba44df81dd?aid=01MA9RW7V07HFKGTN40YN157W2&mid=wAe3",
+          "is_main_image": false,
+          "shot_type": "hero",
+          "alt_text": "Front panel of the Spot It! game box detailing rules."
+        },
+        {
+          "url": "https://cdn.trychannel3.com/eec68b18-d509-42ba-bc4f-ea836473300d?aid=01MA9RW7V07HFKGTN40YN157W2&mid=wAe3",
+          "cleaned_url": null,
+          "is_main_image": false,
+          "shot_type": "hero",
+          "alt_text": "Close-up of the Spot It! game token character."
+        },
+        {
+          "url": "https://cdn.trychannel3.com/407732f3-6fec-446c-be92-f66eac76271c?aid=01MA9RW7V07HFKGTN40YN157W2&mid=wAe3",
+          "cleaned_url": null,
+          "is_main_image": false,
+          "shot_type": "hero",
+          "alt_text": "Close-up of Spot It! game token with matching icons."
+        }
+      ],
+      "category": {
+        "slug": "card-games",
+        "title": "Card Games",
+        "path": [
+          {
+            "slug": "toys-games",
+            "title": "Toys & Games"
+          },
+          {
+            "slug": "games",
+            "title": "Games"
+          },
+          {
+            "slug": "card-games",
+            "title": "Card Games"
+          }
+        ],
+        "has_children": false
+      },
+      "gender": null,
+      "age": null,
+      "materials": [],
+      "key_features": [
+        "Lightning-fast observation game",
+        "Every two cards share exactly one matching symbol",
+        "Supports 2 to 8 players",
+        "Ages 6 to 99 years",
+        "Compact deck suitable for travel, classrooms, or parties",
+        "Bilingual instructions (English/French)"
+      ],
+      "colors": [
+        {
+          "hex": "#e1dbcf",
+          "percentage": 0.265
+        },
+        {
+          "hex": "#e1b355",
+          "percentage": 0.1809
+        },
+        {
+          "hex": "#faf9f8",
+          "percentage": 0.1796
+        },
+        {
+          "hex": "#492f6b",
+          "percentage": 0.1381
+        },
+        {
+          "hex": "#846d72",
+          "percentage": 0.0931
+        },
+        {
+          "hex": "#9fa58f",
+          "percentage": 0.091
+        },
+        {
+          "hex": "#f7e273",
+          "percentage": 0.0521
+        }
+      ],
+      "sticker_url": "https://cdn.trychannel3.com/stickers/37317b87945f11b5e6828dd21d46017fe624aa0ea501d8aa389f26593c24eb68-v2",
+      "offers": [
+        {
+          "url": "https://buy.trychannel3.com/5d599f1b-4dc9-59a2-8ce5-30ed5969114b",
+          "domain": "acehardware.com",
+          "price": {
+            "price": 14.99,
+            "compare_at_price": null,
+            "currency": "USD"
+          },
+          "availability": "InStock",
+          "condition": "new",
+          "max_commission_rate": 0.0,
+          "shipping_policy": {
+            "free_shipping_minimum": null,
+            "shipping_cost": null,
+            "delivery_days_max": 8,
+            "fastest_delivery_days": 1,
+            "options": [
+              {
+                "name": "Next Day Shipping",
+                "cost": null,
+                "free_minimum": null,
+                "delivery_days_max": 1,
+                "delivery_days_min": 1
+              },
+              {
+                "name": "Second Day Shipping",
+                "cost": null,
+                "free_minimum": null,
+                "delivery_days_max": 2,
+                "delivery_days_min": null
+              },
+              {
+                "name": "Standard Ground Shipping",
+                "cost": null,
+                "free_minimum": null,
+                "delivery_days_max": 8,
+                "delivery_days_min": 3
+              }
+            ]
+          },
+          "return_policy": {
+            "accepted": true,
+            "window_days": 30,
+            "window_unlimited": false,
+            "free": false,
+            "return_fee": null,
+            "restocking_fee": false,
+            "refund_types": [
+              "full_refund",
+              "store_credit"
+            ],
+            "return_methods": [
+              "mail",
+              "in_store"
+            ],
+            "options": [
+              {
+                "window_days": 30,
+                "free": false,
+                "return_fee": null,
+                "restocking_fee_percent": null,
+                "restocking_fee_amount": null,
+                "refund_types": [
+                  "full_refund",
+                  "store_credit"
+                ],
+                "return_methods": [
+                  "mail",
+                  "in_store"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "variants": null,
+      "structured_attributes": {
+        "toy-game-material": [
+          "Cardboard"
+        ],
+        "recommended-age-group": [
+          "6 years or older"
+        ]
+      },
+      "ratings": null
+    },
+    "pillow": {
+      "id": "7mV7EZu",
+      "title": "Medium/Firm Pillow",
+      "description": "The Sealy® Medium/Firm pillow is designed for back sleepers to achieve deep, restorative sleep. It features a light and squishy hypoallergenic EternaLoft fill for superior comfort and support. The pillow is encased in a moisture-wicking, cotton-rich cover that keeps the user cool, dry, and comfortable. Additionally, it is designed for stain release and is lifetime washable, backed by Sealy’s Lifetime Warranty.",
+      "brands": [
+        {
+          "id": "jMYU",
+          "name": "Sealy"
+        }
+      ],
+      "images": [
+        {
+          "url": "https://cdn.trychannel3.com/2d1c7dee-62ea-4cfd-b0f9-534f82b39467?aid=01MA9RWAR7RRQKRBFVZPG1GPVC&mid=AjmY",
+          "cleaned_url": "https://cdn.trychannel3.com/cleaned/v1/2d1c7dee-62ea-4cfd-b0f9-534f82b39467?aid=01MA9RWAR7RRQKRBFVZPG1GPVC&mid=AjmY",
+          "is_main_image": true,
+          "shot_type": "hero",
+          "alt_text": "Medium/Firm Sealy elite back sleeper pillow cover on a white background."
+        }
+      ],
+      "category": {
+        "slug": "pillows",
+        "title": "Pillows",
+        "path": [
+          {
+            "slug": "home-garden",
+            "title": "Home & Garden"
+          },
+          {
+            "slug": "linens-bedding",
+            "title": "Linens & Bedding"
+          },
+          {
+            "slug": "bedding",
+            "title": "Bedding"
+          },
+          {
+            "slug": "pillows",
+            "title": "Pillows"
+          }
+        ],
+        "has_children": true
+      },
+      "gender": null,
+      "age": null,
+      "materials": [
+        "cotton"
+      ],
+      "key_features": [
+        "Hypoallergenic EternaLoft fill",
+        "Moisture-wicking cotton-rich cover",
+        "Stain release",
+        "Lifetime washable",
+        "Designed for back sleepers"
+      ],
+      "colors": [
+        {
+          "hex": "#fcfbfa",
+          "percentage": 0.2888
+        },
+        {
+          "hex": "#32969c",
+          "percentage": 0.2014
+        },
+        {
+          "hex": "#466668",
+          "percentage": 0.1455
+        },
+        {
+          "hex": "#e2d8ca",
+          "percentage": 0.126
+        },
+        {
+          "hex": "#658987",
+          "percentage": 0.1151
+        },
+        {
+          "hex": "#1c394a",
+          "percentage": 0.099
+        }
+      ],
+      "sticker_url": "https://cdn.trychannel3.com/stickers/12f9d59854e9efaaf4e5a58a268c48f37cdb48b3cefc9e870fdb57143f477161-v2",
+      "offers": [
+        {
+          "url": "https://buy.trychannel3.com/f12ab513-f1cb-58cd-8c34-a462d6d5ca93",
+          "domain": "belk.com",
+          "price": {
+            "price": 16.0,
+            "compare_at_price": 32.0,
+            "currency": "USD"
+          },
+          "availability": "InStock",
+          "condition": "new",
+          "max_commission_rate": 0.0,
+          "shipping_policy": {
+            "free_shipping_minimum": {
+              "amount": 99.0,
+              "currency": "USD"
+            },
+            "shipping_cost": {
+              "amount": 12.95,
+              "currency": "USD"
+            },
+            "delivery_days_max": 10,
+            "fastest_delivery_days": 1,
+            "options": [
+              {
+                "name": "Standard",
+                "cost": {
+                  "amount": 12.95,
+                  "currency": "USD"
+                },
+                "free_minimum": {
+                  "amount": 99.0,
+                  "currency": "USD"
+                },
+                "delivery_days_max": 10,
+                "delivery_days_min": 3
+              },
+              {
+                "name": "Express Overnight",
+                "cost": {
+                  "amount": 42.49,
+                  "currency": "USD"
+                },
+                "free_minimum": null,
+                "delivery_days_max": 1,
+                "delivery_days_min": null
+              },
+              {
+                "name": "Premium 2-Day",
+                "cost": {
+                  "amount": 32.49,
+                  "currency": "USD"
+                },
+                "free_minimum": null,
+                "delivery_days_max": 2,
+                "delivery_days_min": null
+              }
+            ]
+          },
+          "return_policy": {
+            "accepted": false,
+            "window_days": null,
+            "window_unlimited": false,
+            "free": null,
+            "return_fee": null,
+            "restocking_fee": false,
+            "refund_types": [],
+            "return_methods": [],
+            "options": []
+          }
+        }
+      ],
+      "variants": null,
+      "structured_attributes": {
+        "care-instructions": [
+          "Machine washable"
+        ],
+        "filler-support": [
+          "Firm"
+        ],
+        "pattern": [
+          "Solid"
+        ],
+        "allergy-friendly-features": [
+          "Hypoallergenic"
+        ],
+        "pillow-shape": [
+          "Rectangular"
+        ],
+        "sleeping-position-suitability": [
+          "Back"
+        ],
+        "cover-material": [
+          "Cotton"
+        ],
+        "cover-pattern": [
+          "Solid"
+        ]
+      },
+      "ratings": null
+    }
+  }
+}

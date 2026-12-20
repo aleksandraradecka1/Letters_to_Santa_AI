@@ -1,0 +1,11 @@
+{
+  "is_letter_to_santa": true,
+  "child_name": "Sofia",
+  "toys": [
+    {
+      "name": "ball",
+      "quantity": null
+    }
+  ],
+  "address": "Unter den Linden 7, Berlin, Germany"
+}

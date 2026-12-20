@@ -1,0 +1,24 @@
+{
+  "geocodes": {
+    "123 Main Street, New York, NY, USA": {
+      "latitude": 40.7105104,
+      "longitude": -73.6258356
+    },
+    "5 Rue de la Paix, Paris, France": {
+      "latitude": 48.8690233,
+      "longitude": 2.330489
+    },
+    "Unter den Linden 7, Berlin, Germany": {
+      "latitude": 52.5167029,
+      "longitude": 13.3947383
+    },
+    "Skeppsbron 5, Stockholm, Sweden": {
+      "latitude": 59.3250282,
+      "longitude": 18.075621
+    },
+    "221B Baker Street, London, UK": {
+      "latitude": 51.5233879,
+      "longitude": -0.1582367
+    }
+  }
+}

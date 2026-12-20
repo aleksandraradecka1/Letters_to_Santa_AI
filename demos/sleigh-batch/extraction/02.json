@@ -1,0 +1,11 @@
+{
+  "is_letter_to_santa": true,
+  "child_name": "Noah",
+  "toys": [
+    {
+      "name": "puzzle",
+      "quantity": 1
+    }
+  ],
+  "address": "5 Rue de la Paix, Paris, France"
+}

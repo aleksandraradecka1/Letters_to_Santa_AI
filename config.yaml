@@ -54,6 +54,7 @@ SAFETY:
   nominatim_timeout_seconds: 10
   osrm_timeout_seconds: 10
   osrm_max_retries: 1
+  image_download_timeout_seconds: 30
   max_llm_retries: 2
   retry_backoff_seconds:
     - 1
@@ -81,6 +82,19 @@ SAFETY:
 PATHS:
   config_file: config.yaml
   demos_dir: demos
+
+DEMOS:
+  manifest_file: manifest.json
+  letters_dir: letters
+  extraction_dir: extraction
+  products_file: products.json
+  geocodes_file: geocodes.json
+  route_file: route.json
+  images_dir: images
+  letter_suffix: .txt
+  extraction_suffix: .json
+  image_name_characters: 24
+  snapshot_model: demo
 
 SERVICES:
   openrouter:
@@ -121,6 +135,7 @@ NOTICES:
   resting: "Santa's elves are resting right now — please try a Demo Letter, and come back soon for live letters"
   no_address: "Santa Claus will know where you are, no worries, he will use his magic."
   catalogue_unavailable: "Santa's toy catalogue is unavailable right now"
+  demo_unavailable: "This demo letter is unavailable right now — please try another"
 
 ROUTING:
   default_base:

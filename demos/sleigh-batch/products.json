@@ -1,0 +1,1107 @@
+{
+  "products": {
+    "LEGO spaceship": {
+      "id": "co9Cxhh",
+      "title": "Home One Starcruiser Buildable Spaceship Toy Model Kit 75405",
+      "description": "Inspire nostalgia for Star Wars: Return of the Jedi with the first-ever LEGO Star Wars brick-built model of the Home One Starcruiser (75405) commanded by Admiral Ackbar at the Battle of Endor. This collectible build-and-display set is part of the mid-scale LEGO Star Wars Starship Collection, featuring a detachable side section for interior details and an accompanying small brick-built Nebulon-B Medical Frigate. It includes 559 pieces and a buildable display stand with a nameplate, making it an impressive room decor piece for adult Star Wars fans.",
+      "brands": [
+        {
+          "id": "S1hj",
+          "name": "LEGO"
+        },
+        {
+          "id": "Tkkr",
+          "name": "Star Wars"
+        }
+      ],
+      "images": [
+        {
+          "url": "https://cdn.trychannel3.com/63c91c2d-72d1-45f7-b3a0-370babe7a340?aid=01MA9RWWRHWCRZR3803GM8P19V&mid=hHvi",
+          "cleaned_url": null,
+          "is_main_image": true,
+          "shot_type": "hero",
+          "alt_text": "LEGO Star Wars Starcruiser set box and model on a stand."
+        },
+        {
+          "url": "https://cdn.trychannel3.com/07b86872-7028-4012-a7ee-f2c19ccf978d?aid=01MA9RWWRHWCRZR3803GM8P19V&mid=hHvi",
+          "cleaned_url": null,
+          "is_main_image": false,
+          "shot_type": "on_model",
+          "alt_text": "Woman assembling or holding the LEGO Star Wars Starcruiser model."
+        },
+        {
+          "url": "https://cdn.trychannel3.com/c65da39d-7b01-45f2-b51e-639d3b512ed8?aid=01MA9RWWRHWCRZR3803GM8P19V&mid=hHvi",
+          "cleaned_url": "https://cdn.trychannel3.com/cleaned/v1/c65da39d-7b01-45f2-b51e-639d3b512ed8?aid=01MA9RWWRHWCRZR3803GM8P19V&mid=hHvi",
+          "is_main_image": false,
+          "shot_type": "hero",
+          "alt_text": "Assembled LEGO Star Wars Starcruiser spaceship featuring cockpit windows."
+        },
+        {
+          "url": "https://cdn.trychannel3.com/ab4a32f2-cb88-4b87-a8a8-23e33e947bad?aid=01MA9RWWRHWCRZR3803GM8P19V&mid=hHvi",
+          "cleaned_url": null,
+          "is_main_image": false,
+          "shot_type": "detail",
+          "alt_text": "Close-up detail of the rear engine section of the LEGO Star Wars Starcruiser."
+        },
+        {
+          "url": "https://cdn.trychannel3.com/c32e867c-af4f-4fac-b3ef-3e5cd0f217c7?aid=01MA9RWWRHWCRZR3803GM8P19V&mid=hHvi",
+          "cleaned_url": "https://cdn.trychannel3.com/cleaned/v1/c32e867c-af4f-4fac-b3ef-3e5cd0f217c7?aid=01MA9RWWRHWCRZR3803GM8P19V&mid=hHvi",
+          "is_main_image": false,
+          "shot_type": "hero",
+          "alt_text": "Assembled LEGO Star Wars Starcruiser spaceship model from a side view."
+        },
+        {
+          "url": "https://cdn.trychannel3.com/9403f389-4578-4324-be7e-a607a9475554?aid=01MA9RWWRHWCRZR3803GM8P19V&mid=hHvi",
+          "cleaned_url": null,
+          "is_main_image": false,
+          "shot_type": "packaging",
+          "alt_text": "Retail box packaging for the LEGO Star Wars Starcruiser set."
+        },
+        {
+          "url": "https://cdn.trychannel3.com/7bd784b2-fa9e-43fd-8d90-1d051d473a25?aid=01MA9RWWRHWCRZR3803GM8P19V&mid=hHvi",
+          "cleaned_url": null,
+          "is_main_image": false,
+          "shot_type": "packaging",
+          "alt_text": "Front view of the LEGO Star Wars Starcruiser set box packaging."
+        }
+      ],
+      "category": {
+        "slug": "interlocking-blocks",
+        "title": "Interlocking Blocks",
+        "path": [
+          {
+            "slug": "toys-games",
+            "title": "Toys & Games"
+          },
+          {
+            "slug": "toys",
+            "title": "Toys"
+          },
+          {
+            "slug": "building-toys",
+            "title": "Building Toys"
+          },
+          {
+            "slug": "interlocking-blocks",
+            "title": "Interlocking Blocks"
+          }
+        ],
+        "has_children": false
+      },
+      "gender": null,
+      "age": null,
+      "materials": [
+        "Plastic"
+      ],
+      "key_features": [
+        "Brick-built Home One Starcruiser model",
+        "Includes buildable display stand with nameplate",
+        "Detachable side section reveals interior details",
+        "Includes small brick-built Nebulon-B Medical Frigate",
+        "Part of the mid-scale Starship Collection",
+        "559 pieces",
+        "Model 75405",
+        "Compatible with LEGO Builder app",
+        "Lego Theme: Lego Star Wars",
+        "Learning Skill: Motor Skills"
+      ],
+      "colors": [
+        {
+          "hex": "#090608",
+          "percentage": 0.4872
+        },
+        {
+          "hex": "#3c3a3a",
+          "percentage": 0.1432
+        },
+        {
+          "hex": "#1e2722",
+          "percentage": 0.1335
+        },
+        {
+          "hex": "#a8aaab",
+          "percentage": 0.1189
+        },
+        {
+          "hex": "#5c605f",
+          "percentage": 0.1172
+        }
+      ],
+      "sticker_url": "https://cdn.trychannel3.com/stickers/f1bf445d09030c10f8fe97930c2077f98db543822e50307ee67e799ff547e614-v2",
+      "offers": [
+        {
+          "url": "https://buy.trychannel3.com/99b97adf-9eba-57d6-b781-aeea823921f5",
+          "domain": "kickscrew.com",
+          "price": {
+            "price": 97.11,
+            "compare_at_price": null,
+            "currency": "USD"
+          },
+          "availability": "InStock",
+          "condition": "new",
+          "max_commission_rate": 0.0,
+          "shipping_policy": {
+            "free_shipping_minimum": null,
+            "shipping_cost": {
+              "amount": 35.0,
+              "currency": "USD"
+            },
+            "delivery_days_max": 6,
+            "fastest_delivery_days": 6,
+            "options": [
+              {
+                "name": null,
+                "cost": {
+                  "amount": 35.0,
+                  "currency": "USD"
+                },
+                "free_minimum": null,
+                "delivery_days_max": 6,
+                "delivery_days_min": 2
+              }
+            ]
+          },
+          "return_policy": {
+            "accepted": true,
+            "window_days": 14,
+            "window_unlimited": false,
+            "free": false,
+            "return_fee": null,
+            "restocking_fee": true,
+            "refund_types": [
+              "store_credit",
+              "exchange"
+            ],
+            "return_methods": [
+              "mail"
+            ],
+            "options": [
+              {
+                "window_days": 14,
+                "free": false,
+                "return_fee": null,
+                "restocking_fee_percent": 15.0,
+                "restocking_fee_amount": null,
+                "refund_types": [
+                  "store_credit",
+                  "exchange"
+                ],
+                "return_methods": [
+                  "mail"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "variants": null,
+      "structured_attributes": {
+        "toy-game-material": [
+          "Plastic"
+        ],
+        "recommended-age-group": [
+          "Adults",
+          "8 years or older"
+        ],
+        "material": [
+          "Plastic"
+        ],
+        "pattern": [
+          "Solid"
+        ],
+        "piece-count": [
+          "559 count"
+        ]
+      },
+      "ratings": {
+        "value": 4.59,
+        "count": 27,
+        "source_count": 2
+      }
+    },
+    "telescope": {
+      "id": "QbVyxie",
+      "title": "Starwatcher Refractor Telescope",
+      "description": "The Barska 70070 Starwatcher is a beginner-friendly refractor telescope designed for celestial exploration. It features 700mm f/10 optics with fully-coated glass for enhanced brightness and magnification ranging from 35x to 525x. The telescope is supported by an extendable Altazimuth mount on a sturdy aluminum tripod and comes complete with three interchangeable eyepieces, a 3x Barlow lens, a 90° erect image diagonal, and a finder scope.",
+      "brands": [
+        {
+          "id": "XmIo",
+          "name": "Barska"
+        }
+      ],
+      "images": [
+        {
+          "url": "https://cdn.trychannel3.com/365cec2b-9098-474e-a9c0-771aad167cc8?aid=01MA9RWY5B1TGK5PQES8230VM4&mid=7Nxp",
+          "cleaned_url": null,
+          "is_main_image": true,
+          "shot_type": "hero",
+          "alt_text": "Refractor telescope on a tripod, black tube and silver legs."
+        }
+      ],
+      "category": {
+        "slug": "refractor-telescopes",
+        "title": "Refractor Telescopes",
+        "path": [
+          {
+            "slug": "cameras-optics",
+            "title": "Cameras & Optics"
+          },
+          {
+            "slug": "optics",
+            "title": "Optics"
+          },
+          {
+            "slug": "scopes",
+            "title": "Scopes"
+          },
+          {
+            "slug": "telescopes",
+            "title": "Telescopes"
+          },
+          {
+            "slug": "refractor-telescopes",
+            "title": "Refractor Telescopes"
+          }
+        ],
+        "has_children": false
+      },
+      "gender": null,
+      "age": null,
+      "materials": [
+        "Aluminum",
+        "Glass"
+      ],
+      "key_features": [
+        "700mm f/10 Refractor",
+        "3 Interchangeable Eyepieces (K4, K9 and K20)",
+        "90 Degree Diagonal",
+        "Fully Coated Optics",
+        "3x Barlow Lens",
+        "Extendable Altazimuth Tripod"
+      ],
+      "colors": [
+        {
+          "hex": "#b8b8bd",
+          "percentage": 0.2946
+        },
+        {
+          "hex": "#171717",
+          "percentage": 0.2549
+        },
+        {
+          "hex": "#333234",
+          "percentage": 0.133
+        },
+        {
+          "hex": "#d5d6da",
+          "percentage": 0.1208
+        },
+        {
+          "hex": "#5c5b5e",
+          "percentage": 0.1083
+        },
+        {
+          "hex": "#98989c",
+          "percentage": 0.0885
+        }
+      ],
+      "sticker_url": "https://cdn.trychannel3.com/stickers/e9e6121e13aa032019969d145b411b0cd77460412a5628bc96900956fe7c62bd-v2",
+      "offers": [
+        {
+          "url": "https://buy.trychannel3.com/76f88446-38d5-5d71-864b-fca1cdbf3005",
+          "domain": "tractorsupply.com",
+          "price": {
+            "price": 126.64,
+            "compare_at_price": 148.99,
+            "currency": "USD"
+          },
+          "availability": "InStock",
+          "condition": "new",
+          "max_commission_rate": 0.0,
+          "shipping_policy": {
+            "free_shipping_minimum": {
+              "amount": 49.0,
+              "currency": "USD"
+            },
+            "shipping_cost": null,
+            "delivery_days_max": 1,
+            "fastest_delivery_days": 1,
+            "options": [
+              {
+                "name": "Standard Delivery",
+                "cost": null,
+                "free_minimum": {
+                  "amount": 49.0,
+                  "currency": "USD"
+                },
+                "delivery_days_max": null,
+                "delivery_days_min": null
+              },
+              {
+                "name": "Same Day Delivery",
+                "cost": null,
+                "free_minimum": null,
+                "delivery_days_max": 1,
+                "delivery_days_min": 0
+              }
+            ]
+          },
+          "return_policy": {
+            "accepted": true,
+            "window_days": 30,
+            "window_unlimited": false,
+            "free": null,
+            "return_fee": null,
+            "restocking_fee": false,
+            "refund_types": [
+              "full_refund",
+              "exchange"
+            ],
+            "return_methods": [
+              "mail",
+              "in_store",
+              "drop_off"
+            ],
+            "options": [
+              {
+                "window_days": 30,
+                "free": null,
+                "return_fee": null,
+                "restocking_fee_percent": null,
+                "restocking_fee_amount": null,
+                "refund_types": [
+                  "full_refund",
+                  "exchange"
+                ],
+                "return_methods": [
+                  "mail",
+                  "in_store",
+                  "drop_off"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "variants": null,
+      "structured_attributes": {
+        "telescope-level": [
+          "Beginner"
+        ],
+        "material": [
+          "Aluminum"
+        ],
+        "telescope-tracking-system": [
+          "Manual"
+        ],
+        "overall-weight": [
+          "8.75 lb"
+        ]
+      },
+      "ratings": null
+    },
+    "puzzle": {
+      "id": "6Ym6ovO",
+      "title": "Building Time Puzzle",
+      "description": "The Building Time jigsaw puzzle is an engaging 100-piece activity designed for children aged 6 and up. Featuring a vibrant Caterpillar (CAT) construction theme, the puzzle depicts a busy construction site with yellow heavy machinery, crew members, and a friendly dog. Made from durable, high-quality cardboard, it is designed to enhance cognitive skills, promote problem-solving, and provide a screen-free educational experience.",
+      "brands": [
+        {
+          "id": "W7Hc",
+          "name": "Master Pieces"
+        },
+        {
+          "id": "GLDl",
+          "name": "Caterpillar"
+        }
+      ],
+      "images": [
+        {
+          "url": "https://cdn.trychannel3.com/81ff3964-b579-458a-92a8-bbaf17df6b20?aid=01MA9RX09XVCHQFAX101KPMWPD&mid=TAXC",
+          "cleaned_url": "https://cdn.trychannel3.com/cleaned/v1/81ff3964-b579-458a-92a8-bbaf17df6b20?aid=01MA9RX09XVCHQFAX101KPMWPD&mid=TAXC",
+          "is_main_image": true,
+          "shot_type": "hero",
+          "alt_text": "Box art for a 100 piece building time puzzle with construction vehicles."
+        }
+      ],
+      "category": {
+        "slug": "jigsaw-puzzles",
+        "title": "Jigsaw Puzzles",
+        "path": [
+          {
+            "slug": "toys-games",
+            "title": "Toys & Games"
+          },
+          {
+            "slug": "puzzles",
+            "title": "Puzzles"
+          },
+          {
+            "slug": "jigsaw-puzzles",
+            "title": "Jigsaw Puzzles"
+          }
+        ],
+        "has_children": false
+      },
+      "gender": null,
+      "age": null,
+      "materials": [
+        "cardboard"
+      ],
+      "key_features": [
+        "100 pieces",
+        "Suitable for ages 6+",
+        "Caterpillar (CAT) construction theme",
+        "Promotes problem-solving and cognitive skills",
+        "High-quality durable cardboard",
+        "Frustration-free packaging (FFP)"
+      ],
+      "colors": [
+        {
+          "hex": "#86817e",
+          "percentage": 0.1699
+        },
+        {
+          "hex": "#473f3c",
+          "percentage": 0.1456
+        },
+        {
+          "hex": "#a0978a",
+          "percentage": 0.1416
+        },
+        {
+          "hex": "#5e5859",
+          "percentage": 0.1405
+        },
+        {
+          "hex": "#b48445",
+          "percentage": 0.1327
+        },
+        {
+          "hex": "#eee09e",
+          "percentage": 0.1129
+        },
+        {
+          "hex": "#231c1f",
+          "percentage": 0.1058
+        },
+        {
+          "hex": "#876945",
+          "percentage": 0.0511
+        }
+      ],
+      "sticker_url": null,
+      "offers": [
+        {
+          "url": "https://buy.trychannel3.com/d612084a-26fa-5718-8b8e-ce9143f4db1c",
+          "domain": "shopcaterpillar.com",
+          "price": {
+            "price": 12.99,
+            "compare_at_price": null,
+            "currency": "USD"
+          },
+          "availability": "InStock",
+          "condition": "new",
+          "max_commission_rate": 0.0,
+          "shipping_policy": null,
+          "return_policy": {
+            "accepted": true,
+            "window_days": 30,
+            "window_unlimited": false,
+            "free": false,
+            "return_fee": null,
+            "restocking_fee": false,
+            "refund_types": [
+              "full_refund",
+              "exchange"
+            ],
+            "return_methods": [
+              "mail"
+            ],
+            "options": [
+              {
+                "window_days": 30,
+                "free": false,
+                "return_fee": null,
+                "restocking_fee_percent": null,
+                "restocking_fee_amount": null,
+                "refund_types": [
+                  "full_refund",
+                  "exchange"
+                ],
+                "return_methods": [
+                  "mail"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "variants": null,
+      "structured_attributes": {
+        "recommended-age-group": [
+          "6 years or older"
+        ],
+        "puzzle-theme": [
+          "Vehicles"
+        ],
+        "toy-game-material": [
+          "Cardboard"
+        ],
+        "overall-height": [
+          "6 in"
+        ],
+        "overall-length": [
+          "6 in"
+        ],
+        "overall-width": [
+          "6 in"
+        ]
+      },
+      "ratings": null
+    },
+    "ball": {
+      "id": "qcet6Si",
+      "title": "Slam Ball",
+      "description": "The Lifeline Slam Ball is a durable, non-bounce training tool designed for explosive power and functional strength. It is ideal for HIIT routines, core workouts, and dynamic exercises such as slams, passes, swings, and throws. Featuring a rubberized surface for a secure grip and a robust construction built to withstand impact, this 10 lb ball helps users achieve athletic performance that traditional gym equipment cannot.",
+      "brands": [
+        {
+          "id": "2enj",
+          "name": "Lifeline"
+        }
+      ],
+      "images": [
+        {
+          "url": "https://cdn.trychannel3.com/eb7c520d-e682-4e6f-b849-c1b9fc78ca10?aid=01MA9RX2G5JQTZ7D90K4RTB8SP&mid=DEoc",
+          "cleaned_url": "https://cdn.trychannel3.com/8144b2ed-26ce-467a-bf7b-b326b467867e?aid=01MA9RX2G5JQTZ7D90K4RTB8SP&mid=DEoc",
+          "is_main_image": true,
+          "shot_type": "hero",
+          "alt_text": "Red and black slam ball viewed from above against a black background."
+        },
+        {
+          "url": "https://cdn.trychannel3.com/c166f95d-f016-4d69-9c62-d3e8f3386eb5?aid=01MA9RX2G5JQTZ7D90K4RTB8SP&mid=DEoc",
+          "cleaned_url": "https://cdn.trychannel3.com/c71fcd89-f66d-4279-ab92-4a56b2448c43?aid=01MA9RX2G5JQTZ7D90K4RTB8SP&mid=DEoc",
+          "is_main_image": false,
+          "shot_type": "detail",
+          "alt_text": "Close-up detail of the red surface and black strap on the slam ball."
+        },
+        {
+          "url": "https://cdn.trychannel3.com/114276bd-ba51-4b13-97df-2bac4c10c0fd?aid=01MA9RX2G5JQTZ7D90K4RTB8SP&mid=DEoc",
+          "cleaned_url": "https://cdn.trychannel3.com/2f345f85-a47f-42cf-b026-72bbfaebb432?aid=01MA9RX2G5JQTZ7D90K4RTB8SP&mid=DEoc",
+          "is_main_image": false,
+          "shot_type": "lifestyle",
+          "alt_text": "Man holding a red slam ball in a gym setting."
+        },
+        {
+          "url": "https://cdn.trychannel3.com/ac2fc063-d198-4ed8-ac8d-d9df8b1543fe?aid=01MA9RX2G5JQTZ7D90K4RTB8SP&mid=DEoc",
+          "cleaned_url": "https://cdn.trychannel3.com/982025e2-2eb2-4e19-983f-66bd19ccafa3?aid=01MA9RX2G5JQTZ7D90K4RTB8SP&mid=DEoc",
+          "is_main_image": false,
+          "shot_type": "lifestyle",
+          "alt_text": "Three women exercising while holding red slam balls."
+        },
+        {
+          "url": "https://cdn.trychannel3.com/e8b1f059-6e13-48b8-96c6-8ed8dca7a7dc?aid=01MA9RX2G5JQTZ7D90K4RTB8SP&mid=DEoc",
+          "cleaned_url": "https://cdn.trychannel3.com/3ced9a0a-4ba9-4f17-b77f-fa3bbc396552?aid=01MA9RX2G5JQTZ7D90K4RTB8SP&mid=DEoc",
+          "is_main_image": false,
+          "shot_type": "lifestyle",
+          "alt_text": "Woman exercising holding a black and red slam ball on a gym floor."
+        }
+      ],
+      "category": {
+        "slug": "slam-balls",
+        "title": "Slam Balls",
+        "path": [
+          {
+            "slug": "sporting-goods",
+            "title": "Sporting Goods"
+          },
+          {
+            "slug": "exercise-fitness",
+            "title": "Exercise & Fitness"
+          },
+          {
+            "slug": "medicine-balls",
+            "title": "Medicine Balls"
+          },
+          {
+            "slug": "slam-balls",
+            "title": "Slam Balls"
+          }
+        ],
+        "has_children": false
+      },
+      "gender": null,
+      "age": null,
+      "materials": [
+        "rubber"
+      ],
+      "key_features": [
+        "Non-bounce rubberized slam ball for core workouts and HIIT routines",
+        "High-quality construction for long lasting use",
+        "Designed for graduated slams and toss routines to build explosive power",
+        "Rubberized surface for easy grip and safe workouts"
+      ],
+      "colors": [
+        {
+          "hex": "#2f2c32",
+          "percentage": 0.4492
+        },
+        {
+          "hex": "#d11318",
+          "percentage": 0.3509
+        },
+        {
+          "hex": "#bd3633",
+          "percentage": 0.0924
+        },
+        {
+          "hex": "#d8888a",
+          "percentage": 0.0821
+        }
+      ],
+      "sticker_url": "https://cdn.trychannel3.com/stickers/6bb9f88d4e4ba7838b7442c8b1d9799184c11a098b310d7723c05b59e6de22e5-v2",
+      "offers": [
+        {
+          "url": "https://buy.trychannel3.com/c5871f26-775d-5796-a8cf-458657272edb",
+          "domain": "academy.com",
+          "price": {
+            "price": 74.39,
+            "compare_at_price": 92.99,
+            "currency": "USD"
+          },
+          "availability": "InStock",
+          "condition": "new",
+          "max_commission_rate": 0.0,
+          "shipping_policy": {
+            "free_shipping_minimum": {
+              "amount": 50.0,
+              "currency": "USD"
+            },
+            "shipping_cost": null,
+            "delivery_days_max": 2,
+            "fastest_delivery_days": 1,
+            "options": [
+              {
+                "name": "Standard shipping",
+                "cost": null,
+                "free_minimum": {
+                  "amount": 50.0,
+                  "currency": "USD"
+                },
+                "delivery_days_max": null,
+                "delivery_days_min": null
+              },
+              {
+                "name": "1-day",
+                "cost": null,
+                "free_minimum": null,
+                "delivery_days_max": 1,
+                "delivery_days_min": 1
+              },
+              {
+                "name": "Expedited 2-day",
+                "cost": null,
+                "free_minimum": null,
+                "delivery_days_max": 2,
+                "delivery_days_min": 2
+              }
+            ]
+          },
+          "return_policy": {
+            "accepted": true,
+            "window_days": 60,
+            "window_unlimited": false,
+            "free": null,
+            "return_fee": null,
+            "restocking_fee": false,
+            "refund_types": [
+              "full_refund",
+              "store_credit",
+              "exchange"
+            ],
+            "return_methods": [
+              "mail",
+              "in_store"
+            ],
+            "options": [
+              {
+                "window_days": 60,
+                "free": null,
+                "return_fee": null,
+                "restocking_fee_percent": null,
+                "restocking_fee_amount": null,
+                "refund_types": [
+                  "full_refund",
+                  "store_credit",
+                  "exchange"
+                ],
+                "return_methods": [
+                  "mail",
+                  "in_store"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "variants": {
+        "options": [],
+        "selected": []
+      },
+      "structured_attributes": {
+        "ball-material": [
+          "Rubber"
+        ],
+        "rebound-level": [
+          "No bounce"
+        ],
+        "bounce-level": [
+          "No bounce"
+        ],
+        "pattern": [
+          "Solid"
+        ],
+        "overall-weight": [
+          "10 lb"
+        ]
+      },
+      "ratings": {
+        "value": 4.8,
+        "count": 4,
+        "source_count": 1
+      }
+    },
+    "robot": {
+      "id": "GNMYZEu",
+      "title": "WaveShare 18-DOF HexArth Bionic Hexapod Robot",
+      "description": "The HexArth is a high-DOF bionic hexapod robot featuring 30kg.cm high-torque servos, a reliable structure, and a cross-platform Web APP. It utilizes an ESP32 as a sub-controller for gait generation and connecting rod inverse solving, and it is designed to support an optional Raspberry Pi 4B or 5 as a host controller for high-level decision making.",
+      "brands": [
+        {
+          "id": "yScE",
+          "name": "Waveshare"
+        }
+      ],
+      "images": [
+        {
+          "url": "https://cdn.trychannel3.com/8f176e63-03fb-4ab7-becc-6411073b80d7?aid=01MA9RX4GR7YZS833SRQ6FRDWK&mid=yqJJ",
+          "cleaned_url": null,
+          "is_main_image": true,
+          "shot_type": "hero",
+          "alt_text": "Black hexapod robot with articulated legs on a white background."
+        }
+      ],
+      "category": {
+        "slug": "coding-robotics-learning-toys",
+        "title": "Coding & Robotics Learning Toys",
+        "path": [
+          {
+            "slug": "toys-games",
+            "title": "Toys & Games"
+          },
+          {
+            "slug": "toys",
+            "title": "Toys"
+          },
+          {
+            "slug": "educational-toys",
+            "title": "Educational Toys"
+          },
+          {
+            "slug": "coding-robotics-learning-toys",
+            "title": "Coding & Robotics Learning Toys"
+          }
+        ],
+        "has_children": false
+      },
+      "gender": null,
+      "age": null,
+      "materials": [],
+      "key_features": [
+        "18-DOF (Degrees of Freedom)",
+        "30kg.cm high-torque servos",
+        "ESP32 sub-controller for gait generation",
+        "Supports Raspberry Pi 4B / 5 as host controller",
+        "Cross-platform Web APP"
+      ],
+      "colors": [
+        {
+          "hex": "#1d1f22",
+          "percentage": 0.4745
+        },
+        {
+          "hex": "#383a3d",
+          "percentage": 0.439
+        },
+        {
+          "hex": "#79787b",
+          "percentage": 0.0865
+        }
+      ],
+      "sticker_url": "https://cdn.trychannel3.com/stickers/54545dfe1be4813d7c78bb26222568d4ab886330c771380f8aa39a399d6bc21a-v2",
+      "offers": [
+        {
+          "url": "https://buy.trychannel3.com/72a5d04c-8882-52d0-9c3c-3b6745305452",
+          "domain": "microcenter.com",
+          "price": {
+            "price": 43.0,
+            "compare_at_price": null,
+            "currency": "USD"
+          },
+          "availability": "InStock",
+          "condition": "new",
+          "max_commission_rate": 0.0,
+          "shipping_policy": {
+            "free_shipping_minimum": null,
+            "shipping_cost": null,
+            "delivery_days_max": 7,
+            "fastest_delivery_days": 3,
+            "options": [
+              {
+                "name": "Standard",
+                "cost": null,
+                "free_minimum": null,
+                "delivery_days_max": 7,
+                "delivery_days_min": 5
+              },
+              {
+                "name": "Fastest",
+                "cost": null,
+                "free_minimum": null,
+                "delivery_days_max": 3,
+                "delivery_days_min": 2
+              }
+            ]
+          },
+          "return_policy": {
+            "accepted": true,
+            "window_days": 30,
+            "window_unlimited": false,
+            "free": null,
+            "return_fee": null,
+            "restocking_fee": false,
+            "refund_types": [
+              "full_refund",
+              "exchange"
+            ],
+            "return_methods": [
+              "mail"
+            ],
+            "options": [
+              {
+                "window_days": 30,
+                "free": null,
+                "return_fee": null,
+                "restocking_fee_percent": null,
+                "restocking_fee_amount": null,
+                "refund_types": [
+                  "full_refund",
+                  "exchange"
+                ],
+                "return_methods": [
+                  "mail"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "variants": null,
+      "structured_attributes": {
+        "pattern": [
+          "Solid"
+        ],
+        "toy-game-material": [
+          "Plastic",
+          "Metal"
+        ]
+      },
+      "ratings": null
+    },
+    "doll": {
+      "id": "a7MHMJZ",
+      "title": "My First Dolly Plush Doll",
+      "description": "The Gund My First Dolly is a 13-inch squeezably soft plush doll designed for infants and young children (ages 0+). This charming doll features a brunette hair color and wears a pink hooded outfit consisting of a pink hooded cardigan and a matching pink dress adorned with white lace trim and white polka dot patterns. The front of the dress is embroidered with the phrase \"My First Dolly.\" The doll is crafted from polyester fibers and polyurethane foam, making it a safe, cuddly companion for a baby's first doll experience.",
+      "brands": [
+        {
+          "id": "FEvk",
+          "name": "GUND"
+        }
+      ],
+      "images": [
+        {
+          "url": "https://cdn.trychannel3.com/ed73ffa0-d496-4033-b174-755c7efed269?aid=01MA9RX74H6QNX4FBDJ91CPZPZ&mid=DyQi",
+          "cleaned_url": "https://cdn.trychannel3.com/cleaned/v1/ed73ffa0-d496-4033-b174-755c7efed269?aid=01MA9RX74H6QNX4FBDJ91CPZPZ&mid=DyQi",
+          "is_main_image": true,
+          "shot_type": "hero",
+          "alt_text": "Pink plush doll wearing a pink hooded outfit on a white background."
+        },
+        {
+          "url": "https://cdn.trychannel3.com/636ef82b-a743-4f04-90ea-543854bbad29?aid=01MA9RX74H6QNX4FBDJ91CPZPZ&mid=DyQi",
+          "cleaned_url": "https://cdn.trychannel3.com/cleaned/v1/636ef82b-a743-4f04-90ea-543854bbad29?aid=01MA9RX74H6QNX4FBDJ91CPZPZ&mid=DyQi",
+          "is_main_image": false,
+          "shot_type": "hero",
+          "alt_text": "Close-up of a pink hooded outfit on a plush doll."
+        }
+      ],
+      "category": {
+        "slug": "dolls",
+        "title": "Dolls",
+        "path": [
+          {
+            "slug": "toys-games",
+            "title": "Toys & Games"
+          },
+          {
+            "slug": "toys",
+            "title": "Toys"
+          },
+          {
+            "slug": "dolls-playsets-toy-figures",
+            "title": "Dolls, Playsets & Toy Figures"
+          },
+          {
+            "slug": "dolls",
+            "title": "Dolls"
+          }
+        ],
+        "has_children": false
+      },
+      "gender": null,
+      "age": null,
+      "materials": [
+        "Polyester",
+        "Polyurethane foam"
+      ],
+      "key_features": [
+        "Squeezably soft plush material",
+        "Embroidered \"My First Dolly\" text on front",
+        "Includes matching hooded hat and jumper",
+        "Machine washable",
+        "Safe for ages 0+"
+      ],
+      "colors": [
+        {
+          "hex": "#f0c0bc",
+          "percentage": 0.5076
+        },
+        {
+          "hex": "#f2e0df",
+          "percentage": 0.2593
+        },
+        {
+          "hex": "#e3a5a0",
+          "percentage": 0.158
+        },
+        {
+          "hex": "#cf7877",
+          "percentage": 0.075
+        }
+      ],
+      "sticker_url": "https://cdn.trychannel3.com/stickers/626eed7045ceb7d18940aa5c103c197a54c516c0cfcd1afc23b955b2d3d6f3d1-v2",
+      "offers": [
+        {
+          "url": "https://buy.trychannel3.com/8cac211c-5d26-581d-b33a-89f81fdb7231",
+          "domain": "bloomingdales.com",
+          "price": {
+            "price": 18.75,
+            "compare_at_price": 25.0,
+            "currency": "USD"
+          },
+          "availability": "InStock",
+          "condition": "new",
+          "max_commission_rate": 0.0,
+          "shipping_policy": {
+            "free_shipping_minimum": {
+              "amount": 150.0,
+              "currency": "USD"
+            },
+            "shipping_cost": null,
+            "delivery_days_max": 5,
+            "fastest_delivery_days": 1,
+            "options": [
+              {
+                "name": "Standard Shipping",
+                "cost": null,
+                "free_minimum": {
+                  "amount": 150.0,
+                  "currency": "USD"
+                },
+                "delivery_days_max": 5,
+                "delivery_days_min": 1
+              },
+              {
+                "name": "Same-Day Delivery",
+                "cost": null,
+                "free_minimum": null,
+                "delivery_days_max": 1,
+                "delivery_days_min": 0
+              },
+              {
+                "name": "Premium Delivery",
+                "cost": null,
+                "free_minimum": null,
+                "delivery_days_max": 2,
+                "delivery_days_min": 2
+              }
+            ]
+          },
+          "return_policy": {
+            "accepted": true,
+            "window_days": 30,
+            "window_unlimited": false,
+            "free": true,
+            "return_fee": null,
+            "restocking_fee": false,
+            "refund_types": [
+              "full_refund",
+              "store_credit"
+            ],
+            "return_methods": [
+              "mail",
+              "in_store",
+              "drop_off"
+            ],
+            "options": [
+              {
+                "window_days": 30,
+                "free": true,
+                "return_fee": null,
+                "restocking_fee_percent": null,
+                "restocking_fee_amount": null,
+                "refund_types": [
+                  "full_refund",
+                  "store_credit"
+                ],
+                "return_methods": [
+                  "mail",
+                  "in_store",
+                  "drop_off"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "variants": null,
+      "structured_attributes": {
+        "toy-game-material": [
+          "Polyester",
+          "Foam"
+        ],
+        "recommended-age-group": [
+          "0-1 year"
+        ],
+        "overall-height": [
+          "13 in"
+        ],
+        "overall-length": [
+          "13 in"
+        ]
+      },
+      "ratings": {
+        "value": 4.8,
+        "count": 89,
+        "source_count": 1
+      }
+    }
+  }
+}

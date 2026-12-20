@@ -63,6 +63,7 @@ def test_loads_repository_config() -> None:
     assert config.safety.nominatim_timeout_seconds == 10.0
     assert config.safety.osrm_timeout_seconds == 10.0
     assert config.safety.osrm_max_retries == 1
+    assert config.safety.image_download_timeout_seconds == 30.0
     assert config.safety.max_llm_retries == 2
     assert config.safety.retry_backoff_seconds == (1.0, 2.0)
     assert config.safety.retry_jitter_seconds == 0.5
@@ -81,6 +82,17 @@ def test_loads_repository_config() -> None:
     assert config.safety.tier_worst_case_usd == (0.00325, 0.0435, 0.055)
     assert config.paths.config_file == Path(__file__).resolve().parents[1] / "config.yaml"
     assert config.paths.demos_dir == Path(__file__).resolve().parents[1] / "demos"
+    assert config.demos.manifest_file == "manifest.json"
+    assert config.demos.letters_dir == "letters"
+    assert config.demos.extraction_dir == "extraction"
+    assert config.demos.products_file == "products.json"
+    assert config.demos.geocodes_file == "geocodes.json"
+    assert config.demos.route_file == "route.json"
+    assert config.demos.images_dir == "images"
+    assert config.demos.letter_suffix == ".txt"
+    assert config.demos.extraction_suffix == ".json"
+    assert config.demos.image_name_characters == 24
+    assert config.demos.snapshot_model == "demo"
     assert config.routing.default_base.name == "Rovaniemi, Finland"
     assert config.routing.default_base.latitude == 66.5039
     assert config.routing.default_base.longitude == 25.7294
@@ -142,6 +154,9 @@ def test_loads_repository_config() -> None:
     )
     assert config.notices.catalogue_unavailable == (
         "Santa's toy catalogue is unavailable right now"
+    )
+    assert config.notices.demo_unavailable == (
+        "This demo letter is unavailable right now — please try another"
     )
     assert config.logging.level == "INFO"
     assert config.logging.format

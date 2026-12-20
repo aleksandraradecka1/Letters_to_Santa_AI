@@ -1,0 +1,11 @@
+{
+  "is_letter_to_santa": true,
+  "child_name": "Mia",
+  "toys": [
+    {
+      "name": "robot",
+      "quantity": null
+    }
+  ],
+  "address": "Skeppsbron 5, Stockholm, Sweden"
+}
