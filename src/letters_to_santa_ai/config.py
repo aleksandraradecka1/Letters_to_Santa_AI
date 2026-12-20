@@ -78,6 +78,7 @@ class SafetyConfig:
     channel3_max_retries: int
     nominatim_timeout_seconds: float
     osrm_timeout_seconds: float
+    osrm_max_retries: int
     max_llm_retries: int
     retry_backoff_seconds: tuple[float, ...]
     retry_jitter_seconds: float
@@ -172,9 +173,11 @@ class BaseOfOperationsConfig:
 
 @dataclass(frozen=True)
 class RoutingConfig:
-    """Hold the default starting point for Santa's route."""
+    """Hold the default starting point and geometry settings for Santa's route."""
 
     default_base: BaseOfOperationsConfig
+    earth_radius_km: float
+    sleigh_arc_vertices: int
 
 
 @dataclass(frozen=True)
@@ -196,6 +199,7 @@ class NoticesConfig:
     extraction_failed: str
     emotional_wish: str
     base_not_found: str
+    sleigh_fallback: str
 
 
 @dataclass(frozen=True)
@@ -399,6 +403,7 @@ class ConfigLoader:
                 "channel3_max_retries",
                 "nominatim_timeout_seconds",
                 "osrm_timeout_seconds",
+                "osrm_max_retries",
                 "max_llm_retries",
                 "retry_backoff_seconds",
                 "retry_jitter_seconds",
@@ -534,6 +539,9 @@ class ConfigLoader:
             ),
             osrm_timeout_seconds=self._expect_positive_number(
                 section["osrm_timeout_seconds"], "SAFETY.osrm_timeout_seconds"
+            ),
+            osrm_max_retries=self._expect_non_negative_int(
+                section["osrm_max_retries"], "SAFETY.osrm_max_retries"
             ),
             max_llm_retries=max_llm_retries,
             retry_backoff_seconds=backoff,
@@ -711,6 +719,7 @@ class ConfigLoader:
                 "extraction_failed",
                 "emotional_wish",
                 "base_not_found",
+                "sleigh_fallback",
             ),
             "NOTICES",
         )
@@ -761,11 +770,18 @@ class ConfigLoader:
             base_not_found=self._expect_non_empty_str(
                 section["base_not_found"], "NOTICES.base_not_found"
             ),
+            sleigh_fallback=self._expect_non_empty_str(
+                section["sleigh_fallback"], "NOTICES.sleigh_fallback"
+            ),
         )
 
     def _parse_routing(self, section: dict[str, object]) -> RoutingConfig:
         """Validate and build the ROUTING section."""
-        self._check_keys(section, ("default_base",), "ROUTING")
+        self._check_keys(
+            section,
+            ("default_base", "earth_radius_km", "sleigh_arc_vertices"),
+            "ROUTING",
+        )
         base_section = self._expect_mapping(
             section["default_base"], "ROUTING.default_base"
         )
@@ -789,7 +805,15 @@ class ConfigLoader:
                 180.0,
             ),
         )
-        return RoutingConfig(default_base=default_base)
+        return RoutingConfig(
+            default_base=default_base,
+            earth_radius_km=self._expect_positive_number(
+                section["earth_radius_km"], "ROUTING.earth_radius_km"
+            ),
+            sleigh_arc_vertices=self._expect_positive_int(
+                section["sleigh_arc_vertices"], "ROUTING.sleigh_arc_vertices"
+            ),
+        )
 
     def _parse_logging(self, section: dict[str, object]) -> LoggingConfig:
         """Validate and build the LOGGING section."""

@@ -53,6 +53,7 @@ SAFETY:
   channel3_max_retries: 1
   nominatim_timeout_seconds: 10
   osrm_timeout_seconds: 10
+  osrm_max_retries: 1
   max_llm_retries: 2
   retry_backoff_seconds:
     - 1
@@ -112,12 +113,15 @@ NOTICES:
   extraction_failed: "Santa's elves couldn't read this letter right now. Please try a demo letter or try again in a moment."
   emotional_wish: "Good luck! Santa Claus will know where you are, no worries, he will use his magic."
   base_not_found: "Santa couldn't find that base — he'll start from his home in Rovaniemi!"
+  sleigh_fallback: "Santa will come by sleigh for this delivery!"
 
 ROUTING:
   default_base:
     name: Rovaniemi, Finland
     latitude: 66.5039
     longitude: 25.7294
+  earth_radius_km: 6371.0088
+  sleigh_arc_vertices: 32
 
 LOGGING:
   level: INFO

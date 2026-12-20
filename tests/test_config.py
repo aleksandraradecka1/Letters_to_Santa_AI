@@ -62,6 +62,7 @@ def test_loads_repository_config() -> None:
     assert config.safety.channel3_max_retries == 1
     assert config.safety.nominatim_timeout_seconds == 10.0
     assert config.safety.osrm_timeout_seconds == 10.0
+    assert config.safety.osrm_max_retries == 1
     assert config.safety.max_llm_retries == 2
     assert config.safety.retry_backoff_seconds == (1.0, 2.0)
     assert config.safety.retry_jitter_seconds == 0.5
@@ -80,6 +81,8 @@ def test_loads_repository_config() -> None:
     assert config.routing.default_base.name == "Rovaniemi, Finland"
     assert config.routing.default_base.latitude == 66.5039
     assert config.routing.default_base.longitude == 25.7294
+    assert config.routing.earth_radius_km == 6371.0088
+    assert config.routing.sleigh_arc_vertices == 32
     assert config.services.openrouter.endpoint == "https://openrouter.ai/api/v1"
     assert config.services.openrouter.retry_after_header == "Retry-After"
     assert config.services.channel3.endpoint == "https://api.trychannel3.com/v1/search"
@@ -119,6 +122,9 @@ def test_loads_repository_config() -> None:
     )
     assert config.notices.base_not_found == (
         "Santa couldn't find that base — he'll start from his home in Rovaniemi!"
+    )
+    assert config.notices.sleigh_fallback == (
+        "Santa will come by sleigh for this delivery!"
     )
     assert config.logging.level == "INFO"
     assert config.logging.format

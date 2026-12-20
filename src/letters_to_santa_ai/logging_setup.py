@@ -20,4 +20,6 @@ class LoggingConfigurator:
         handler = logging.StreamHandler(stream=sys.stdout)
         handler.setFormatter(logging.Formatter(config.format))
         root_logger.addHandler(handler)
+        for name in ("httpx", "httpcore", "urllib3"):
+            logging.getLogger(name).setLevel(logging.WARNING)
         LOGGER.debug("Logging configured at level %s", config.level.upper())

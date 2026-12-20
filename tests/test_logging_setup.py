@@ -16,9 +16,15 @@ def restore_logging() -> Iterator[None]:
     root = logging.getLogger()
     original_level = root.level
     original_handlers = list(root.handlers)
+    third_party_levels = {
+        name: logging.getLogger(name).level
+        for name in ("httpx", "httpcore", "urllib3")
+    }
     yield
     root.handlers = original_handlers
     root.setLevel(original_level)
+    for name, level in third_party_levels.items():
+        logging.getLogger(name).setLevel(level)
 
 
 def test_configure_sets_level_format_and_stdout_handler(
@@ -42,6 +48,17 @@ def test_configure_is_idempotent(restore_logging: None) -> None:
     configurator.configure(config)
     configurator.configure(config)
     assert len(logging.getLogger().handlers) == 1
+
+
+def test_configure_quiets_third_party_http_loggers(
+    restore_logging: None,
+) -> None:
+    """Silence library request logs that could carry addresses or coordinates."""
+    LoggingConfigurator().configure(
+        LoggingConfig(level="DEBUG", format="%(message)s")
+    )
+    for name in ("httpx", "httpcore", "urllib3"):
+        assert logging.getLogger(name).level == logging.WARNING
 
 
 def test_configure_rejects_unknown_level(restore_logging: None) -> None:
