@@ -1,6 +1,7 @@
 """Test resolving Santa's Base of Operations from a search query."""
 
 from letters_to_santa_ai.clients.geocoding import (
+    GeocodingClient,
     GeocodingFailureReason,
     GeocodingUnavailable,
 )
@@ -34,9 +35,16 @@ class FakeGeocoder:
         return self._result
 
 
+def _client(geocoder: FakeGeocoder) -> GeocodingClient:
+    """Wrap a scripted geocoder in a caching client."""
+    return GeocodingClient(geocoder, requests_per_second=1.0)
+
+
 def _resolver(result: object) -> BaseOfOperationsResolver:
     """Build a resolver backed by a scripted geocoder."""
-    return BaseOfOperationsResolver(FakeGeocoder(result), DEFAULT, CONFIG.notices)
+    return BaseOfOperationsResolver(
+        _client(FakeGeocoder(result)), DEFAULT, CONFIG.notices
+    )
 
 
 def test_resolves_searched_base() -> None:
@@ -72,7 +80,9 @@ def test_keeps_previous_base_on_service_failure() -> None:
 def test_blank_query_keeps_previous_base_without_notice() -> None:
     """Ignore a blank search and keep the previous base silently."""
     geocoder = FakeGeocoder(GeoCoord(latitude=1.0, longitude=2.0))
-    resolver = BaseOfOperationsResolver(geocoder, DEFAULT, CONFIG.notices)
+    resolver = BaseOfOperationsResolver(
+        _client(geocoder), DEFAULT, CONFIG.notices
+    )
     resolution = resolver.resolve("   ", previous=PREVIOUS)
     assert resolution.base == PREVIOUS
     assert resolution.notice is None

@@ -3,7 +3,7 @@
 import logging
 
 from letters_to_santa_ai.clients.geocoding import (
-    GeocoderAdapter,
+    GeocodingClient,
     GeocodingUnavailable,
 )
 from letters_to_santa_ai.schemas import LetterState
@@ -14,7 +14,7 @@ LOGGER = logging.getLogger(__name__)
 class GeocodeAddressesNode:
     """Resolve the letter's address to a coordinate when possible."""
 
-    def __init__(self, geocoder: GeocoderAdapter) -> None:
+    def __init__(self, geocoder: GeocodingClient) -> None:
         """Store the geocoder used to resolve addresses."""
         self._geocoder = geocoder
 

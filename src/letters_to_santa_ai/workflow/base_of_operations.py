@@ -4,7 +4,7 @@ import logging
 from dataclasses import dataclass
 
 from letters_to_santa_ai.clients.geocoding import (
-    GeocoderAdapter,
+    GeocodingClient,
     GeocodingUnavailable,
 )
 from letters_to_santa_ai.config import NoticesConfig
@@ -26,7 +26,7 @@ class BaseOfOperationsResolver:
 
     def __init__(
         self,
-        geocoder: GeocoderAdapter,
+        geocoder: GeocodingClient,
         default_base: GeoCoord,
         notices: NoticesConfig,
     ) -> None:

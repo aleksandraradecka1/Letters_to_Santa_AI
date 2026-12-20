@@ -2,7 +2,6 @@
 
 import json
 from pathlib import Path
-from typing import Any
 
 import pytest
 from geopy.adapters import BaseSyncAdapter
@@ -32,7 +31,7 @@ class RecordingAdapter(BaseSyncAdapter):
         super().__init__(proxies=None, ssl_context=None)
         self._payload = payload
         self._error = error
-        self.requests: list[dict[str, Any]] = []
+        self.requests: list[dict[str, object]] = []
 
     def get_json(
         self, url: str, *, timeout: float, headers: dict[str, str]

@@ -76,7 +76,6 @@ class NominatimGeocoder:
         try:
             location = self.geocoder.geocode(query)
         except GeopyError as error:
-            LOGGER.warning("Nominatim request failed: %s", type(error).__name__)
             raise GeocodingUnavailable(GeocodingFailureReason.TRANSPORT) from error
         if location is None:
             return None

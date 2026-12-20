@@ -5,6 +5,7 @@ import logging
 import pytest
 
 from letters_to_santa_ai.clients.geocoding import (
+    GeocodingClient,
     GeocodingFailureReason,
     GeocodingUnavailable,
 )
@@ -38,11 +39,18 @@ def _state(**overrides: object) -> LetterState:
     return LetterState(**values)
 
 
+def _node(geocoder: FakeGeocoder) -> GeocodeAddressesNode:
+    """Build a node over a caching client backed by a scripted geocoder."""
+    return GeocodeAddressesNode(
+        GeocodingClient(geocoder, requests_per_second=1.0)
+    )
+
+
 def test_rejected_letter_is_untouched() -> None:
     """Leave a rejected letter without a coordinate and skip geocoding."""
     geocoder = FakeGeocoder(GeoCoord(latitude=1.0, longitude=2.0))
     state = _state(rejection_message="Sorry, try again.")
-    result = GeocodeAddressesNode(geocoder)(state)
+    result = _node(geocoder)(state)
     assert result.geocoded_address is None
     assert geocoder.queries == []
 
@@ -51,7 +59,7 @@ def test_letter_without_address_is_untouched() -> None:
     """Leave a letter without an address ungeocoded."""
     geocoder = FakeGeocoder(GeoCoord(latitude=1.0, longitude=2.0))
     state = _state(address=None)
-    result = GeocodeAddressesNode(geocoder)(state)
+    result = _node(geocoder)(state)
     assert result.geocoded_address is None
     assert geocoder.queries == []
 
@@ -59,7 +67,7 @@ def test_letter_without_address_is_untouched() -> None:
 def test_resolves_address_to_coordinate() -> None:
     """Store the resolved coordinate on the letter state."""
     geocoder = FakeGeocoder(GeoCoord(latitude=66.5039, longitude=25.7294))
-    result = GeocodeAddressesNode(geocoder)(_state())
+    result = _node(geocoder)(_state())
     assert result.geocoded_address == GeoCoord(
         latitude=66.5039, longitude=25.7294
     )
@@ -69,7 +77,7 @@ def test_resolves_address_to_coordinate() -> None:
 def test_unmatched_address_leaves_no_coordinate() -> None:
     """Leave the coordinate empty when the address cannot be matched."""
     geocoder = FakeGeocoder(None)
-    result = GeocodeAddressesNode(geocoder)(_state())
+    result = _node(geocoder)(_state())
     assert result.geocoded_address is None
 
 
@@ -77,7 +85,7 @@ def test_unavailable_geocoder_leaves_no_coordinate() -> None:
     """Keep the letter usable when the geocoding service is unreachable."""
     failure = GeocodingUnavailable(GeocodingFailureReason.TRANSPORT)
     geocoder = FakeGeocoder(failure)
-    result = GeocodeAddressesNode(geocoder)(_state())
+    result = _node(geocoder)(_state())
     assert result.geocoded_address is None
 
 
@@ -85,7 +93,7 @@ def test_preserves_other_letter_fields() -> None:
     """Keep the rest of the letter state intact after geocoding."""
     geocoder = FakeGeocoder(GeoCoord(latitude=1.0, longitude=2.0))
     state = _state(child_name="Joonas")
-    result = GeocodeAddressesNode(geocoder)(state)
+    result = _node(geocoder)(state)
     assert result.child_name == "Joonas"
     assert result.address == "Kluuvisi, Rovaniemi, Finland"
 
@@ -95,5 +103,5 @@ def test_address_never_logged(caplog: pytest.LogCaptureFixture) -> None:
     geocoder = FakeGeocoder(None)
     state = _state(address="Secret Street 12, Rovaniemi")
     with caplog.at_level(logging.DEBUG):
-        GeocodeAddressesNode(geocoder)(state)
+        _node(geocoder)(state)
     assert "Secret Street" not in caplog.text
