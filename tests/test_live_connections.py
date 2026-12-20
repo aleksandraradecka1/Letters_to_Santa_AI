@@ -17,6 +17,10 @@ SAMPLE_LETTER = "Dear Santa, my name is Joonas. I would love a red fire truck."
 SAMPLE_TOY = "a red fire truck"
 SAMPLE_ADDRESS = "Rovaniemi, Finland"
 SAMPLE_MAP_SEARCH_ADDRESS = "Sarmacka, 5, Warsaw, Poland"
+SAMPLE_PROSE_LETTER = (
+    "Dear Santa, my name is Joonas. I would love a red fire truck. "
+    "I live at Sarmacka street number 5 appartment 10 in Warsaw (Poland)."
+)
 
 pytestmark = pytest.mark.skipif(
     os.environ.get(LIVE_ENV) != "1",
@@ -43,6 +47,23 @@ def test_openrouter_reads_a_real_letter() -> None:
     outcome = ExtractionClient.from_config(config, key).extract(SAMPLE_LETTER, None)
     assert outcome.result.is_letter_to_santa is True
     assert outcome.result.toys
+
+
+def test_openrouter_writes_a_map_search_address() -> None:
+    """Rewrite a prose address into the fixed map-search pattern."""
+    config = _config()
+    key = _secrets(config).openrouter_api_key
+    if key is None:
+        pytest.fail("the live stage needs OPENROUTER_API_KEY configured")
+    outcome = ExtractionClient.from_config(config, key).extract(
+        SAMPLE_PROSE_LETTER, None
+    )
+    geocoding_address = outcome.result.geocoding_address
+    assert geocoding_address is not None
+    assert "Sarmacka" in geocoding_address
+    assert "street number" not in geocoding_address.lower()
+    assert "appartment" not in geocoding_address.lower()
+    assert "apartment" not in geocoding_address.lower()
 
 
 def test_channel3_searches_a_real_toy() -> None:
