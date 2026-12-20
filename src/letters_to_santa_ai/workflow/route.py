@@ -20,8 +20,8 @@ LOGGER = logging.getLogger(__name__)
 class RouteMode(str, Enum):
     """Name the two ways Santa travels a route."""
 
-    CAR = "car"
-    SLEIGH = "sleigh"
+    XMAS_CAR = "car"
+    SLEIGH_MODE = "sleigh"
 
 
 @dataclass(frozen=True)
@@ -67,9 +67,9 @@ class RouteNode:
             return self._sleigh_result(
                 base, stops, fallback_notice=self._notices.sleigh_fallback
             )
-        ordered = tuple(stops[index] for index in road.order)
+        ordered = self._ordered_stops(stops, road.order)
         return RouteResult(
-            mode=RouteMode.CAR,
+            mode=RouteMode.XMAS_CAR,
             stops=ordered,
             geometry=road.geometry,
             fallback_notice=None,
@@ -91,13 +91,19 @@ class RouteNode:
     ) -> RouteResult:
         """Order the stops and build the great-circle route."""
         order = optimize_sleigh_order(base, stops, self._routing.earth_radius_km)
-        ordered = tuple(stops[index] for index in order)
+        ordered = self._ordered_stops(stops, order)
         geometry = build_sleigh_geometry(
             base, ordered, self._routing.sleigh_arc_vertices
         )
         return RouteResult(
-            mode=RouteMode.SLEIGH,
+            mode=RouteMode.SLEIGH_MODE,
             stops=ordered,
             geometry=geometry,
             fallback_notice=fallback_notice,
         )
+
+    def _ordered_stops(
+        self, stops: Sequence[GeoCoord], order: tuple[int, ...]
+    ) -> tuple[GeoCoord, ...]:
+        """Arrange the stops in the given visiting order."""
+        return tuple(stops[index] for index in order)

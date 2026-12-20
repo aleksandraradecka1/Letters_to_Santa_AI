@@ -31,7 +31,9 @@ def test_configure_sets_level_format_and_stdout_handler(
     restore_logging: None,
 ) -> None:
     """Apply configured level and format with a stdout handler."""
-    config = LoggingConfig(level="DEBUG", format="%(levelname)s:%(message)s")
+    config = LoggingConfig(
+        level="DEBUG", format="%(levelname)s:%(message)s", quiet_loggers={}
+    )
     LoggingConfigurator().configure(config)
     root = logging.getLogger()
     assert root.level == logging.DEBUG
@@ -44,26 +46,30 @@ def test_configure_sets_level_format_and_stdout_handler(
 def test_configure_is_idempotent(restore_logging: None) -> None:
     """Keep one application handler when configured repeatedly."""
     configurator = LoggingConfigurator()
-    config = LoggingConfig(level="INFO", format="%(message)s")
+    config = LoggingConfig(level="INFO", format="%(message)s", quiet_loggers={})
     configurator.configure(config)
     configurator.configure(config)
     assert len(logging.getLogger().handlers) == 1
 
 
-def test_configure_quiets_third_party_http_loggers(
+def test_configure_applies_the_configured_third_party_levels(
     restore_logging: None,
 ) -> None:
     """Silence library request logs that could carry addresses or coordinates."""
     LoggingConfigurator().configure(
-        LoggingConfig(level="DEBUG", format="%(message)s")
+        LoggingConfig(
+            level="DEBUG",
+            format="%(message)s",
+            quiet_loggers={"httpx": "ERROR", "urllib3": "WARNING"},
+        )
     )
-    for name in ("httpx", "httpcore", "urllib3"):
-        assert logging.getLogger(name).level == logging.WARNING
+    assert logging.getLogger("httpx").level == logging.ERROR
+    assert logging.getLogger("urllib3").level == logging.WARNING
 
 
 def test_configure_rejects_unknown_level(restore_logging: None) -> None:
     """Raise when the configured level is unknown."""
     with pytest.raises(ValueError):
         LoggingConfigurator().configure(
-            LoggingConfig(level="LOUD", format="%(message)s")
+            LoggingConfig(level="LOUD", format="%(message)s", quiet_loggers={})
         )

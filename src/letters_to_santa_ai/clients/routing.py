@@ -9,6 +9,7 @@ from typing import Protocol
 
 import httpx
 
+from letters_to_santa_ai.clients.routing_utils import route_cache_key
 from letters_to_santa_ai.config import AppConfig, OsrmServiceConfig, SafetyConfig
 from letters_to_santa_ai.schemas import GeoCoord
 
@@ -74,7 +75,7 @@ class RoutingAdapter(Protocol):
 
 
 class OsrmRoutingClient:
-    """Call the OSRM router with one bounded retry."""
+    """Call the OSRM router with one bounded retry and a result cache."""
 
     def __init__(
         self,
@@ -92,6 +93,7 @@ class OsrmRoutingClient:
             else httpx.Client(timeout=safety.osrm_timeout_seconds)
         )
         self._sleeper = sleeper if sleeper is not None else time.sleep
+        self._cache: dict[str, RoadRoute] = {}
 
     @classmethod
     def from_config(
@@ -104,6 +106,16 @@ class OsrmRoutingClient:
         return cls(config.services.osrm, config.safety, http_client, sleeper)
 
     def route(self, base: GeoCoord, stops: Sequence[GeoCoord]) -> RoadRoute:
+        """Return a cached road route or resolve it once through the router."""
+        key = route_cache_key(base, stops)
+        cached = self._cache.get(key)
+        if cached is not None:
+            return cached
+        result = self._resolve(base, stops)
+        self._cache[key] = result
+        return result
+
+    def _resolve(self, base: GeoCoord, stops: Sequence[GeoCoord]) -> RoadRoute:
         """Resolve one road route within the retry policy."""
         retries_used = 0
         while True:
@@ -127,7 +139,8 @@ class OsrmRoutingClient:
 
     def _send(self, base: GeoCoord, stops: Sequence[GeoCoord]) -> RoadRoute:
         """Send one routing request and parse its response."""
-        url, params = self._build_request(base, stops)
+        is_trip = len(stops) > 1
+        url, params = self._build_request(base, stops, is_trip)
         try:
             response = self._http_client.get(url, params=params)
         except httpx.TransportError as error:
@@ -138,18 +151,16 @@ class OsrmRoutingClient:
             payload = response.json()
         except ValueError as error:
             raise RoutingTransportError(invalid_response=True) from error
-        return self._parse(payload, len(stops))
+        return self._parse(payload, is_trip)
 
     def _build_request(
-        self, base: GeoCoord, stops: Sequence[GeoCoord]
+        self, base: GeoCoord, stops: Sequence[GeoCoord], is_trip: bool
     ) -> tuple[str, dict[str, str]]:
         """Build the router URL and query for one or many stops."""
         coordinates = self._format_coordinates(base, stops)
         params = {"geometries": "geojson", "overview": "full"}
-        if len(stops) == 1:
-            service = "route"
-        else:
-            service = "trip"
+        service = "trip" if is_trip else "route"
+        if is_trip:
             params.update(
                 {"source": "first", "destination": "any", "roundtrip": "false"}
             )
@@ -165,15 +176,15 @@ class OsrmRoutingClient:
             f"{point.longitude},{point.latitude}" for point in points
         )
 
-    def _parse(self, payload: dict[str, object], stop_count: int) -> RoadRoute:
+    def _parse(self, payload: dict[str, object], is_trip: bool) -> RoadRoute:
         """Read the geometry and stop order from a router response."""
         try:
-            if stop_count == 1:
-                geometry = payload["routes"][0]["geometry"]
-                order = (0,)
-            else:
+            if is_trip:
                 geometry = payload["trips"][0]["geometry"]
                 order = self._optimized_order(payload["waypoints"])
+            else:
+                geometry = payload["routes"][0]["geometry"]
+                order = (0,)
         except (KeyError, IndexError, TypeError) as error:
             raise RoutingTransportError(invalid_response=True) from error
         if not isinstance(geometry, dict):
@@ -197,6 +208,8 @@ class OsrmRoutingClient:
         self, error: RoutingTransportError, retries_used: int
     ) -> bool:
         """Check whether a failed call deserves the single retry."""
+        if error.invalid_response:
+            return False
         if retries_used >= self._safety.osrm_max_retries:
             return False
         return error.status_code is None or self._is_retryable(error.status_code)

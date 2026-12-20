@@ -128,6 +128,11 @@ def test_loads_repository_config() -> None:
     )
     assert config.logging.level == "INFO"
     assert config.logging.format
+    assert config.logging.quiet_loggers == {
+        "httpx": "WARNING",
+        "httpcore": "WARNING",
+        "urllib3": "WARNING",
+    }
 
 
 def test_missing_config_file_fails_loudly(tmp_path: Path) -> None:
@@ -174,6 +179,16 @@ def test_invalid_logging_level_fails_loudly(tmp_path: Path) -> None:
 
     with pytest.raises(ConfigError):
         ConfigLoader().load(_write_mutated_config(tmp_path, invalidate_level))
+
+
+def test_invalid_quiet_logger_level_fails_loudly(tmp_path: Path) -> None:
+    """Raise a config error for an unknown third-party logging level."""
+    def invalidate_quiet_level(data: dict[str, object]) -> None:
+        """Set an unknown level for a quieted logger."""
+        data["LOGGING"]["quiet_loggers"]["httpx"] = "LOUD"
+
+    with pytest.raises(ConfigError):
+        ConfigLoader().load(_write_mutated_config(tmp_path, invalidate_quiet_level))
 
 
 def test_mismatched_tier_lengths_fail_loudly(tmp_path: Path) -> None:

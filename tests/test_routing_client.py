@@ -206,6 +206,70 @@ def test_invalid_response_is_reported() -> None:
     assert caught.value.reason is RoutingFailureReason.INVALID_RESPONSE
 
 
+def test_unreadable_response_is_not_retried() -> None:
+    """Give up on an unreadable answer without spending the retry."""
+    calls: list[int] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        calls.append(1)
+        return httpx.Response(200, content=b"not json")
+
+    with pytest.raises(RoutingUnavailable) as caught:
+        _client(_config(), handler).route(
+            _coord(66.5039, 25.7294), [_coord(66.5100, 25.7500)]
+        )
+    assert caught.value.reason is RoutingFailureReason.INVALID_RESPONSE
+    assert len(calls) == 1
+
+
+def test_transport_failure_gets_the_single_retry() -> None:
+    """Retry a dropped connection once before reporting it."""
+    calls: list[int] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        calls.append(1)
+        raise httpx.ConnectError("boom")
+
+    with pytest.raises(RoutingUnavailable) as caught:
+        _client(_config(), handler).route(
+            _coord(66.5039, 25.7294), [_coord(66.5100, 25.7500)]
+        )
+    assert caught.value.reason is RoutingFailureReason.TRANSPORT
+    assert len(calls) == 2
+
+
+def test_identical_routes_are_served_from_the_cache() -> None:
+    """Reuse one router answer for an identical base and stop list."""
+    calls: list[int] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        calls.append(1)
+        return httpx.Response(200, json=_route_response())
+
+    client = _client(_config(), handler)
+    base = _coord(66.5039, 25.7294)
+    stops = [_coord(66.5100, 25.7500)]
+    first = client.route(base, stops)
+    second = client.route(base, stops)
+    assert len(calls) == 1
+    assert first == second
+
+
+def test_different_routes_are_not_shared_in_the_cache() -> None:
+    """Ask the router again when the stop list changes."""
+    calls: list[int] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        calls.append(1)
+        return httpx.Response(200, json=_route_response())
+
+    client = _client(_config(), handler)
+    base = _coord(66.5039, 25.7294)
+    client.route(base, [_coord(66.5100, 25.7500)])
+    client.route(base, [_coord(66.4900, 25.7000)])
+    assert len(calls) == 2
+
+
 def test_coordinates_are_never_logged(caplog: pytest.LogCaptureFixture) -> None:
     """Never write the delivery coordinates to the application log."""
 

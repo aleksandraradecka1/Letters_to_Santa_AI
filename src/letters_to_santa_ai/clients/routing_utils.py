@@ -27,6 +27,14 @@ def haversine_km(
     return 2 * earth_radius_km * math.asin(math.sqrt(haversine))
 
 
+def route_cache_key(base: GeoCoord, stops: Sequence[GeoCoord]) -> str:
+    """Build a stable cache key from the base and its ordered stops."""
+    points = (base, *stops)
+    return "|".join(
+        f"{point.latitude:.6f},{point.longitude:.6f}" for point in points
+    )
+
+
 def densify_arc(start: GeoCoord, end: GeoCoord, vertices: int) -> list[list[float]]:
     """Sample a great-circle arc into [longitude, latitude] points."""
     count = max(vertices, 2)

@@ -182,10 +182,11 @@ class RoutingConfig:
 
 @dataclass(frozen=True)
 class LoggingConfig:
-    """Hold logging level and message format."""
+    """Hold the logging level, message format and quieted third-party loggers."""
 
     level: str
     format: str
+    quiet_loggers: dict[str, str]
 
 
 @dataclass(frozen=True)
@@ -817,12 +818,10 @@ class ConfigLoader:
 
     def _parse_logging(self, section: dict[str, object]) -> LoggingConfig:
         """Validate and build the LOGGING section."""
-        self._check_keys(section, ("level", "format"), "LOGGING")
-        level = self._expect_non_empty_str(
-            section["level"], "LOGGING.level"
-        ).upper()
-        if level not in logging.getLevelNamesMapping():
-            raise ConfigError(f"LOGGING.level is not a valid level: {level}")
+        self._check_keys(
+            section, ("level", "format", "quiet_loggers"), "LOGGING"
+        )
+        level = self._expect_log_level(section["level"], "LOGGING.level")
         log_format = self._expect_non_empty_str(
             section["format"], "LOGGING.format"
         )
@@ -830,7 +829,28 @@ class ConfigLoader:
             logging.Formatter(log_format)
         except ValueError as error:
             raise ConfigError("LOGGING.format is not a valid format string") from error
-        return LoggingConfig(level=level, format=log_format)
+        return LoggingConfig(
+            level=level,
+            format=log_format,
+            quiet_loggers=self._expect_log_levels(
+                section["quiet_loggers"], "LOGGING.quiet_loggers"
+            ),
+        )
+
+    def _expect_log_level(self, value: object, context: str) -> str:
+        """Require a valid logging level name."""
+        level = self._expect_non_empty_str(value, context).upper()
+        if level not in logging.getLevelNamesMapping():
+            raise ConfigError(f"{context} is not a valid level: {level}")
+        return level
+
+    def _expect_log_levels(self, value: object, context: str) -> dict[str, str]:
+        """Require a mapping of logger names to valid logging levels."""
+        mapping = self._expect_mapping(value, context)
+        return {
+            name: self._expect_log_level(level, f"{context}.{name}")
+            for name, level in mapping.items()
+        }
 
     def _expect_mapping(self, value: object, context: str) -> dict[str, object]:
         """Require a string-keyed mapping and return it as a plain dict."""

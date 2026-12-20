@@ -61,7 +61,7 @@ def test_near_stops_travel_by_xmas_car() -> None:
     router = FakeRouter(_road((0, 1)))
     result = _node(router)(BASE, [NEAR, ALSO_NEAR])
     assert result is not None
-    assert result.mode is RouteMode.CAR
+    assert result.mode is RouteMode.XMAS_CAR
     assert result.fallback_notice is None
     assert len(router.calls) == 1
 
@@ -90,7 +90,7 @@ def test_a_far_stop_switches_the_whole_route_to_sleigh() -> None:
     router = FakeRouter(_road())
     result = _node(router)(BASE, [NEAR, FAR])
     assert result is not None
-    assert result.mode is RouteMode.SLEIGH
+    assert result.mode is RouteMode.SLEIGH_MODE
     assert result.fallback_notice is None
     assert router.calls == []
 
@@ -108,7 +108,7 @@ def test_a_stop_just_under_fifty_km_stays_on_the_road() -> None:
     router = FakeRouter(_road((0,)))
     result = _node(router)(BASE, [JUST_UNDER_50_KM])
     assert result is not None
-    assert result.mode is RouteMode.CAR
+    assert result.mode is RouteMode.XMAS_CAR
 
 
 def test_a_stop_at_fifty_km_switches_to_sleigh() -> None:
@@ -116,7 +116,7 @@ def test_a_stop_at_fifty_km_switches_to_sleigh() -> None:
     router = FakeRouter(_road())
     result = _node(router)(BASE, [AT_50_KM])
     assert result is not None
-    assert result.mode is RouteMode.SLEIGH
+    assert result.mode is RouteMode.SLEIGH_MODE
 
 
 def test_sleigh_geometry_has_one_arc_per_leg() -> None:
@@ -138,7 +138,7 @@ def test_road_failure_falls_back_to_sleigh_with_the_notice() -> None:
     )
     result = _node(router)(BASE, [NEAR, ALSO_NEAR])
     assert result is not None
-    assert result.mode is RouteMode.SLEIGH
+    assert result.mode is RouteMode.SLEIGH_MODE
     assert result.fallback_notice == (
         "Santa will come by sleigh for this delivery!"
     )

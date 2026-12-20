@@ -126,3 +126,7 @@ ROUTING:
 LOGGING:
   level: INFO
   format: "%(asctime)s - %(levelname)s - %(name)s - %(message)s"
+  quiet_loggers:
+    httpx: WARNING
+    httpcore: WARNING
+    urllib3: WARNING
