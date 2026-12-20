@@ -61,4 +61,7 @@ LETTERS_TO_SANTA_LIVE_TESTS=1 uv run pytest tests/test_live_connections.py
 $env:LETTERS_TO_SANTA_LIVE_TESTS=1; uv run pytest tests/test_live_connections.py
 ```
 
-They are skipped by default, so ordinary runs stay offline and free.
+They are skipped by default, so ordinary runs stay offline and free. When you opt
+in, configure both `OPENROUTER_API_KEY` and `CHANNEL3_TOKEN` first: a missing key
+fails the run loudly rather than passing quietly, so the live stage can never
+report green without touching the paid providers.

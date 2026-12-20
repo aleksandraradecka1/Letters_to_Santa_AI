@@ -176,8 +176,8 @@ def _image_with_caption() -> bytes:
     return buffer.getvalue()
 
 
-def _service(config: AppConfig) -> LetterService:
-    """Build a letter service over sentinel-bearing fakes."""
+def _service_over_sentinels(config: AppConfig) -> LetterService:
+    """Build a letter service wired to sentinel-bearing fakes."""
     geocoding = GeocodingClient(
         SentinelGeocoder(),
         config.services.nominatim.requests_per_second,
@@ -201,7 +201,7 @@ def test_a_full_submission_keeps_private_content_out_of_the_logs(
     config = _config()
     draft = LetterDraft(text=LETTER_TEXT, images=(_image_with_caption(),))
     with caplog.at_level(logging.DEBUG):
-        result = _service(config).process([draft], _base(config))
+        result = _service_over_sentinels(config).process([draft], _base(config))
     assert result.letters
     for sentinel in FORBIDDEN:
         assert sentinel not in caplog.text

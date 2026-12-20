@@ -38,7 +38,7 @@ def test_openrouter_reads_a_real_letter() -> None:
     config = _config()
     key = _secrets(config).openrouter_api_key
     if key is None:
-        pytest.skip("OPENROUTER_API_KEY is not configured")
+        pytest.fail("the live stage needs OPENROUTER_API_KEY configured")
     outcome = ExtractionClient.from_config(config, key).extract(SAMPLE_LETTER, None)
     assert outcome.result.is_letter_to_santa is True
     assert outcome.result.toys
@@ -49,7 +49,7 @@ def test_channel3_searches_a_real_toy() -> None:
     config = _config()
     token = _secrets(config).channel3_token
     if token is None:
-        pytest.skip("CHANNEL3_TOKEN is not configured")
+        pytest.fail("the live stage needs CHANNEL3_TOKEN configured")
     response = Channel3ProductSearchClient.from_config(config, token).search(SAMPLE_TOY)
     assert response.products
 
