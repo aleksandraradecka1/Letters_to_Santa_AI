@@ -276,10 +276,8 @@ UI:
       white-space: pre-line !important;
       margin: 0 !important;
     }
-    .stApp [class*="st-key-choice-"] button p:first-of-type::first-line,
-    .stApp [class*="st-key-choice-"] button::first-line {
+    .stApp [class*="st-key-choice-"] button p:first-of-type::first-line {
       font-size: 1.8rem !important;
-      font-weight: 700 !important;
     }
   elf_svg: |
     <svg class="elvesSvg" viewBox="0 0 360 165" role="img" aria-label="Two Christmas elves at work">
@@ -336,7 +334,7 @@ UI:
     .hero { text-align: center; color: #fff3dc; }
     .hero .santa { font-size: 84px; line-height: 1; }
     .hero h1 { margin: 4px 0; }
-    .hero .cta, .hero .sub { text-align: center; }
+    .hero .cta { text-align: center !important; }
     .wishcard { background: #fffaf0; border: 1px dashed #c9a86a; border-radius: 10px;
                 padding: 14px; margin: 6px 0; color: #3a2c1a; }
     .cards { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; }

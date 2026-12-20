@@ -233,7 +233,7 @@ class NoticesConfig:
 
 @dataclass(frozen=True)
 class DemoChoiceConfig:
-    """Hold one demo picker choice as a theme name and its demo id."""
+    """Hold one demo picker choice as a theme name, its demo id and its multi-child flag."""
 
     id: str
     name: str
