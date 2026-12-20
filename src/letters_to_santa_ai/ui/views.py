@@ -128,12 +128,16 @@ class ShoppingView:
     hint: str
     available: bool
     notice: str | None
-    grouped: bool
     groups: tuple[ShoppingGroupView, ...]
     shelf_badge: str
     shelf_explanation: str
     disclosure: str
     view_label: str
+
+    @property
+    def grouped(self) -> bool:
+        """Report whether the shopping list is split into more than one child group."""
+        return len(self.groups) > 1
 
 
 @dataclass(frozen=True)

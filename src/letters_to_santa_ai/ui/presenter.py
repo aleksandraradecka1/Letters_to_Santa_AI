@@ -266,7 +266,6 @@ class UiPresenter:
             hint=ui.shopping_hint,
             available=available,
             notice=None if available else self._config.notices.catalogue_unavailable,
-            grouped=len(groups) > 1,
             groups=groups,
             shelf_badge=ui.shelf_badge,
             shelf_explanation=ui.shelf_explanation,

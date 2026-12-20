@@ -301,6 +301,7 @@ class UiConfig:
     route_map_stop_mark: str
     route_map_stop_number_background: str
     route_map_stop_number_color: str
+    route_map_stop_number_html: str
     base_heading: str
     base_input_label: str
     base_button: str
@@ -318,6 +319,7 @@ class UiConfig:
     highlight_name_background: str
     highlight_address_background: str
     highlight_wish_background: str
+    highlight_span_html: str
     product_image_width: int
     landing_choice_css: str
     elf_svg: str
@@ -1142,6 +1144,7 @@ class ConfigLoader:
                 "route_map_stop_mark",
                 "route_map_stop_number_background",
                 "route_map_stop_number_color",
+                "route_map_stop_number_html",
                 "base_heading",
                 "base_input_label",
                 "base_button",
@@ -1159,6 +1162,7 @@ class ConfigLoader:
                 "highlight_name_background",
                 "highlight_address_background",
                 "highlight_wish_background",
+                "highlight_span_html",
                 "product_image_width",
                 "landing_choice_css",
                 "elf_svg",
@@ -1343,6 +1347,10 @@ class ConfigLoader:
                 section["route_map_stop_number_color"],
                 "UI.route_map_stop_number_color",
             ),
+            route_map_stop_number_html=self._expect_non_empty_str(
+                section["route_map_stop_number_html"],
+                "UI.route_map_stop_number_html",
+            ),
             base_heading=self._expect_non_empty_str(
                 section["base_heading"], "UI.base_heading"
             ),
@@ -1392,6 +1400,9 @@ class ConfigLoader:
             ),
             highlight_wish_background=self._expect_non_empty_str(
                 section["highlight_wish_background"], "UI.highlight_wish_background"
+            ),
+            highlight_span_html=self._expect_non_empty_str(
+                section["highlight_span_html"], "UI.highlight_span_html"
             ),
             product_image_width=self._expect_positive_int(
                 section["product_image_width"], "UI.product_image_width"

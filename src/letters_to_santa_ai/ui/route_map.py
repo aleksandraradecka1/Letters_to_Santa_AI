@@ -77,13 +77,9 @@ class RouteMapBuilder:
         if order is None:
             return mark
         ui = self._config.ui
-        return (
-            "<div style='position:relative;font-size:22px;line-height:1'>"
-            f"{mark}"
-            "<span style='position:absolute;top:-7px;right:-9px;"
-            f"background:{ui.route_map_stop_number_background};"
-            f"color:{ui.route_map_stop_number_color};border-radius:50%;"
-            "font-size:11px;font-weight:700;min-width:16px;height:16px;"
-            "line-height:16px;text-align:center;padding:1px 3px'>"
-            f"{order}</span></div>"
+        return ui.route_map_stop_number_html.format(
+            mark=mark,
+            order=order,
+            background=ui.route_map_stop_number_background,
+            color=ui.route_map_stop_number_color,
         )

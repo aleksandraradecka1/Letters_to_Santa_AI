@@ -20,7 +20,6 @@ from letters_to_santa_ai.ui.views import (
     ProductRowView,
     ResultView,
     RouteView,
-    ShoppingGroupView,
     ShoppingView,
     WishCardView,
 )
@@ -292,8 +291,9 @@ class SantaApp:
         }
         body = "".join(
             (
-                f"<span style='background:{backgrounds[segment.role]};"
-                f"border-radius:4px;padding:0 3px'>{escape(segment.text)}</span>"
+                ui.highlight_span_html.format(
+                    background=backgrounds[segment.role], text=escape(segment.text)
+                )
                 if segment.role in backgrounds
                 else escape(segment.text)
             )
@@ -319,7 +319,9 @@ class SantaApp:
             )
             st.markdown(f"<p>{view.shelf_explanation}</p>", unsafe_allow_html=True)
             for group in view.groups:
-                self._render_group_heading(view, group)
+                if not group.shelf_names:
+                    continue
+                self._render_group_heading(view.grouped, group.child_name)
                 for name in group.shelf_names:
                     st.markdown(
                         f"<div class='prod'>{escape(name)}</div>",
@@ -327,17 +329,17 @@ class SantaApp:
                     )
             return
         for group in view.groups:
-            self._render_group_heading(view, group)
+            if not group.rows:
+                continue
+            self._render_group_heading(view.grouped, group.child_name)
             for row in group.rows:
                 self._render_product(row)
         st.caption(view.disclosure)
 
-    def _render_group_heading(self, view: ShoppingView, group: ShoppingGroupView) -> None:
+    def _render_group_heading(self, grouped: bool, child_name: str) -> None:
         """Render a child's name as a section heading when the list is grouped."""
-        if view.grouped:
-            st.markdown(
-                f"<h3>For {escape(group.child_name)}</h3>", unsafe_allow_html=True
-            )
+        if grouped:
+            st.markdown(f"<h3>For {escape(child_name)}</h3>", unsafe_allow_html=True)
 
     def _render_product(self, row: ProductRowView) -> None:
         """Render one matched product with its image, price and buy link."""
@@ -397,14 +399,17 @@ class SantaApp:
         if view.try_again is None:
             return
         if st.button(view.try_again, key="try-again"):
-            st.session_state.clear()
-            st.rerun()
+            self._reset_visit()
 
     def _render_start_over(self) -> None:
         """Render the control that clears the visit and returns to the landing hero."""
         if st.button(self._services.config.ui.start_over, key="start-over"):
-            st.session_state.clear()
-            st.rerun()
+            self._reset_visit()
+
+    def _reset_visit(self) -> None:
+        """Clear the whole visit and redraw the app from the landing hero."""
+        st.session_state.clear()
+        st.rerun()
 
     def _start(self, key: str) -> None:
         """Switch to the stage that the chosen landing option opens."""

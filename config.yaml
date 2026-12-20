@@ -230,6 +230,7 @@ UI:
   route_map_stop_mark: "🎁"
   route_map_stop_number_background: "#d9a441"
   route_map_stop_number_color: "#3a2c1a"
+  route_map_stop_number_html: "<div style='position:relative;font-size:22px;line-height:1'>{mark}<span style='position:absolute;top:-7px;right:-9px;background:{background};color:{color};border-radius:50%;font-size:11px;font-weight:700;min-width:16px;height:16px;line-height:16px;text-align:center;padding:1px 3px'>{order}</span></div>"
   base_heading: "🧭 Base of Operations"
   base_input_label: "Where should Santa start?"
   base_button: "Set base"
@@ -247,6 +248,7 @@ UI:
   highlight_name_background: "rgba(179, 38, 30, 0.22)"
   highlight_address_background: "rgba(26, 127, 55, 0.20)"
   highlight_wish_background: "rgba(138, 90, 0, 0.24)"
+  highlight_span_html: "<span style='background:{background};border-radius:4px;padding:0 3px'>{text}</span>"
   product_image_width: 120
   landing_choice_css: |
     [class*="st-key-choice-"] button {
@@ -323,9 +325,6 @@ UI:
     .hero { text-align: center; color: #fff3dc; }
     .hero .santa { font-size: 84px; line-height: 1; }
     .hero h1 { margin: 4px 0; }
-    .wood { background: #6b3f21; border-radius: 14px; padding: 18px;
-            box-shadow: inset 0 0 0 3px #4a2a13, 0 6px 0 #3a2010; color: #ffe9c9; }
-    .privacy { font-size: 0.78rem; opacity: 0.72; color: #ffeccd; margin: 2px 0; }
     .wishcard { background: #fffaf0; border: 1px dashed #c9a86a; border-radius: 10px;
                 padding: 14px; margin: 6px 0; color: #3a2c1a; }
     .cards { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; }
@@ -339,16 +338,15 @@ UI:
     .prod { background: #5a3418; border-radius: 10px; padding: 12px; margin: 8px 0; color: #ffe9c9; }
     .badge { display: inline-block; background: #d9a441; color: #3a2c1a; border-radius: 8px;
              padding: 4px 10px; font-weight: 700; letter-spacing: 1px; }
-    .stamp { display: inline-block; border: 4px solid #b3261e; color: #b3261e; border-radius: 10px;
+    .stamp { display: inline-block; border: 4px solid #b3261e; background: #fff4d6; color: #b3261e;
+             border-radius: 10px;
              padding: 10px 18px; font-weight: 800; letter-spacing: 2px; transform: rotate(-8deg); }
     .magic { background: #fff4d6; border: 2px solid #e3b23c; border-radius: 12px;
              padding: 16px; margin: 10px 0; color: #4a3410; }
     .nomap { background: #4a2a13; border-radius: 10px; padding: 14px; color: #ffe9c9; }
     .finale { text-align: center; color: #fff3dc; }
-    .finale .elf { font-size: 64px; }
     .finale .elvesSvg { width: min(360px, 90%); height: auto; display: block;
-                        margin: 0 auto; animation: bob 1.8s ease-in-out infinite; }
-    @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+                        margin: 0 auto; }
     .stApp, .stApp p, .stApp h1, .stApp h2, .stApp h3, .stApp h4,
     .stApp li, .stApp label, .stApp [data-testid="stMarkdownContainer"],
     .stApp [data-testid="stCaptionContainer"], .stApp [data-testid="stWidgetLabel"] p {
