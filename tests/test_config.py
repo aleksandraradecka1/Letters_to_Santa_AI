@@ -34,6 +34,10 @@ def test_loads_repository_config() -> None:
     assert config.model.cap_per_letter_usd == 0.11
     assert config.model.reasoning_effort == "low"
     assert config.model.base_url == "https://openrouter.ai/api/v1"
+    assert "Santa" in config.model.system_prompt
+    assert config.model.unusable_finish_reasons == ("length", "content_filter")
+    assert config.model.provider.require_parameters is True
+    assert config.model.provider.sort == "price"
     assert config.safety.max_letters_per_submission == 10
     assert config.safety.max_toys_per_letter == 5
     assert config.safety.max_distinct_searches_per_submission == 20
@@ -55,7 +59,11 @@ def test_loads_repository_config() -> None:
     assert config.safety.osrm_timeout_seconds == 10.0
     assert config.safety.max_llm_retries == 2
     assert config.safety.retry_backoff_seconds == (1.0, 2.0)
+    assert config.safety.retry_jitter_seconds == 0.5
     assert config.safety.max_retry_wait_seconds == 30.0
+    assert config.safety.retryable_status_codes == (429,)
+    assert config.safety.retryable_status_min == 500
+    assert config.safety.retryable_status_max == 599
     assert config.safety.openrouter_monthly_limit_usd == 20.0
     assert config.safety.breaker.live_letters_per_hour == 300
     assert config.safety.breaker.spend_usd_per_day == 5.0
@@ -65,6 +73,7 @@ def test_loads_repository_config() -> None:
     assert config.paths.config_file == Path(__file__).resolve().parents[1] / "config.yaml"
     assert config.paths.demos_dir == Path(__file__).resolve().parents[1] / "demos"
     assert config.services.openrouter.endpoint == "https://openrouter.ai/api/v1"
+    assert config.services.openrouter.retry_after_header == "Retry-After"
     assert config.services.channel3.endpoint == "https://api.trychannel3.com/v1/search"
     assert config.services.channel3.auth_header == "x-api-key"
     assert config.services.nominatim.requests_per_second == 1.0
@@ -91,6 +100,10 @@ def test_loads_repository_config() -> None:
     assert config.notices.too_many_images == (
         "Only one image can go with each letter — please upload one PNG, JPEG, "
         "or WebP image up to 10 MB and 25 megapixels."
+    )
+    assert config.notices.extraction_failed == (
+        "Santa's elves couldn't read this letter right now. Please try a demo "
+        "letter or try again in a moment."
     )
     assert config.logging.level == "INFO"
     assert config.logging.format

@@ -17,6 +17,14 @@ class ConfigError(ValueError):
 
 
 @dataclass(frozen=True)
+class ModelProviderConfig:
+    """Hold OpenRouter provider routing settings."""
+
+    require_parameters: bool
+    sort: str
+
+
+@dataclass(frozen=True)
 class ModelConfig:
     """Hold the extraction model ladder and shared model settings."""
 
@@ -26,6 +34,9 @@ class ModelConfig:
     prompt_tokens_max: int
     cap_per_letter_usd: float
     reasoning_effort: str
+    system_prompt: str
+    unusable_finish_reasons: tuple[str, ...]
+    provider: ModelProviderConfig
 
 
 @dataclass(frozen=True)
@@ -58,7 +69,11 @@ class SafetyConfig:
     osrm_timeout_seconds: float
     max_llm_retries: int
     retry_backoff_seconds: tuple[float, ...]
+    retry_jitter_seconds: float
     max_retry_wait_seconds: float
+    retryable_status_codes: tuple[int, ...]
+    retryable_status_min: int
+    retryable_status_max: int
     openrouter_monthly_limit_usd: float
     breaker: BreakerConfig
     sleigh_mode_distance_km: float
@@ -78,6 +93,7 @@ class OpenRouterServiceConfig:
     """Hold OpenRouter endpoint settings."""
 
     endpoint: str
+    retry_after_header: str
 
 
 @dataclass(frozen=True)
@@ -150,6 +166,7 @@ class NoticesConfig:
     image_rejected: str
     image_reasons: dict[str, str]
     too_many_images: str
+    extraction_failed: str
 
 
 @dataclass(frozen=True)
@@ -243,12 +260,38 @@ class ConfigLoader:
                 "prompt_tokens_max",
                 "cap_per_letter_usd",
                 "reasoning_effort",
+                "system_prompt",
+                "unusable_finish_reasons",
+                "provider",
             ),
             "MODEL",
         )
         tiers = self._expect_string_tuple(section["tiers"], "MODEL.tiers")
         if not tiers:
             raise ConfigError("MODEL.tiers must not be empty")
+        unusable_finish_reasons = self._expect_string_tuple(
+            section["unusable_finish_reasons"],
+            "MODEL.unusable_finish_reasons",
+        )
+        if not unusable_finish_reasons:
+            raise ConfigError("MODEL.unusable_finish_reasons must not be empty")
+        provider_section = self._expect_mapping(
+            section["provider"], "MODEL.provider"
+        )
+        self._check_keys(
+            provider_section,
+            ("require_parameters", "sort"),
+            "MODEL.provider",
+        )
+        provider = ModelProviderConfig(
+            require_parameters=self._expect_bool(
+                provider_section["require_parameters"],
+                "MODEL.provider.require_parameters",
+            ),
+            sort=self._expect_non_empty_str(
+                provider_section["sort"], "MODEL.provider.sort"
+            ),
+        )
         return ModelConfig(
             base_url=self._expect_non_empty_str(
                 section["base_url"], "MODEL.base_url"
@@ -266,6 +309,11 @@ class ConfigLoader:
             reasoning_effort=self._expect_non_empty_str(
                 section["reasoning_effort"], "MODEL.reasoning_effort"
             ),
+            system_prompt=self._expect_non_empty_str(
+                section["system_prompt"], "MODEL.system_prompt"
+            ),
+            unusable_finish_reasons=unusable_finish_reasons,
+            provider=provider,
         )
 
     def _parse_safety(self, section: dict[str, object]) -> SafetyConfig:
@@ -290,7 +338,11 @@ class ConfigLoader:
                 "osrm_timeout_seconds",
                 "max_llm_retries",
                 "retry_backoff_seconds",
+                "retry_jitter_seconds",
                 "max_retry_wait_seconds",
+                "retryable_status_codes",
+                "retryable_status_min",
+                "retryable_status_max",
                 "openrouter_monthly_limit_usd",
                 "breaker",
                 "sleigh_mode_distance_km",
@@ -329,6 +381,27 @@ class ConfigLoader:
         )
         if any(value < 0 for value in backoff):
             raise ConfigError("SAFETY.retry_backoff_seconds must not be negative")
+        max_llm_retries = self._expect_non_negative_int(
+            section["max_llm_retries"], "SAFETY.max_llm_retries"
+        )
+        if len(backoff) < max_llm_retries:
+            raise ConfigError(
+                "SAFETY.retry_backoff_seconds must cover SAFETY.max_llm_retries"
+            )
+        retryable_status_codes = self._expect_int_tuple(
+            section["retryable_status_codes"],
+            "SAFETY.retryable_status_codes",
+        )
+        retryable_status_min = self._expect_positive_int(
+            section["retryable_status_min"], "SAFETY.retryable_status_min"
+        )
+        retryable_status_max = self._expect_positive_int(
+            section["retryable_status_max"], "SAFETY.retryable_status_max"
+        )
+        if retryable_status_min > retryable_status_max:
+            raise ConfigError(
+                "SAFETY.retryable_status_min must not exceed SAFETY.retryable_status_max"
+            )
         tier_worst_case = self._expect_number_tuple(
             section["tier_worst_case_usd"], "SAFETY.tier_worst_case_usd"
         )
@@ -395,13 +468,17 @@ class ConfigLoader:
             osrm_timeout_seconds=self._expect_positive_number(
                 section["osrm_timeout_seconds"], "SAFETY.osrm_timeout_seconds"
             ),
-            max_llm_retries=self._expect_non_negative_int(
-                section["max_llm_retries"], "SAFETY.max_llm_retries"
-            ),
+            max_llm_retries=max_llm_retries,
             retry_backoff_seconds=backoff,
+            retry_jitter_seconds=self._expect_non_negative_number(
+                section["retry_jitter_seconds"], "SAFETY.retry_jitter_seconds"
+            ),
             max_retry_wait_seconds=self._expect_positive_number(
                 section["max_retry_wait_seconds"], "SAFETY.max_retry_wait_seconds"
             ),
+            retryable_status_codes=retryable_status_codes,
+            retryable_status_min=retryable_status_min,
+            retryable_status_max=retryable_status_max,
             openrouter_monthly_limit_usd=self._expect_positive_number(
                 section["openrouter_monthly_limit_usd"],
                 "SAFETY.openrouter_monthly_limit_usd",
@@ -449,7 +526,9 @@ class ConfigLoader:
             section["openrouter"], "SERVICES.openrouter"
         )
         self._check_keys(
-            openrouter_section, ("endpoint",), "SERVICES.openrouter"
+            openrouter_section,
+            ("endpoint", "retry_after_header"),
+            "SERVICES.openrouter",
         )
         channel3_section = self._expect_mapping(
             section["channel3"], "SERVICES.channel3"
@@ -490,7 +569,11 @@ class ConfigLoader:
                 endpoint=self._expect_non_empty_str(
                     openrouter_section["endpoint"],
                     "SERVICES.openrouter.endpoint",
-                )
+                ),
+                retry_after_header=self._expect_non_empty_str(
+                    openrouter_section["retry_after_header"],
+                    "SERVICES.openrouter.retry_after_header",
+                ),
             ),
             channel3=Channel3ServiceConfig(
                 endpoint=self._expect_non_empty_str(
@@ -558,6 +641,7 @@ class ConfigLoader:
                 "image_rejected",
                 "image_reasons",
                 "too_many_images",
+                "extraction_failed",
             ),
             "NOTICES",
         )
@@ -598,6 +682,9 @@ class ConfigLoader:
             image_reasons=image_reasons,
             too_many_images=self._expect_non_empty_str(
                 section["too_many_images"], "NOTICES.too_many_images"
+            ),
+            extraction_failed=self._expect_non_empty_str(
+                section["extraction_failed"], "NOTICES.extraction_failed"
             ),
         )
 
@@ -653,6 +740,12 @@ class ConfigLoader:
             raise ConfigError(f"{context} must be a non-empty string")
         return value
 
+    def _expect_bool(self, value: object, context: str) -> bool:
+        """Require a boolean value."""
+        if not isinstance(value, bool):
+            raise ConfigError(f"{context} must be a boolean")
+        return value
+
     def _expect_sequence(self, value: object, context: str) -> Sequence[object]:
         """Require a non-string sequence value."""
         if isinstance(value, (str, bytes)) or not isinstance(value, Sequence):
@@ -683,6 +776,16 @@ class ConfigLoader:
             raise ConfigError(f"{context} must be an integer of at least {minimum}")
         return value
 
+    def _expect_int_tuple(
+        self, value: object, context: str
+    ) -> tuple[int, ...]:
+        """Require a sequence of positive integers."""
+        items = self._expect_sequence(value, context)
+        return tuple(
+            self._expect_positive_int(item, f"{context}[{index}]")
+            for index, item in enumerate(items)
+        )
+
     def _expect_positive_number(self, value: object, context: str) -> float:
         """Require a positive number value."""
         if (
@@ -691,6 +794,16 @@ class ConfigLoader:
             or value <= 0
         ):
             raise ConfigError(f"{context} must be a positive number")
+        return float(value)
+
+    def _expect_non_negative_number(self, value: object, context: str) -> float:
+        """Require a number value at or above zero."""
+        if (
+            isinstance(value, bool)
+            or not isinstance(value, (int, float))
+            or value < 0
+        ):
+            raise ConfigError(f"{context} must be a non-negative number")
         return float(value)
 
     def _expect_quality(self, value: object, context: str) -> int:

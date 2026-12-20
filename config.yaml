@@ -8,6 +8,20 @@ MODEL:
   prompt_tokens_max: 20000
   cap_per_letter_usd: 0.11
   reasoning_effort: low
+  system_prompt: |
+    You extract structured wishes from a child's letter to Santa.
+    Decide whether the letter is really addressed to Santa.
+    Use the child's name exactly as written, or an empty string when it is missing.
+    List each requested toy once with its quantity when the letter states one.
+    Return the delivery address only when the letter provides one; otherwise return null.
+    A letter may arrive as text, as an image, or as both.
+    Never invent a name, toy, quantity, or address.
+  unusable_finish_reasons:
+    - length
+    - content_filter
+  provider:
+    require_parameters: true
+    sort: price
 
 SAFETY:
   max_letters_per_submission: 10
@@ -32,7 +46,12 @@ SAFETY:
   retry_backoff_seconds:
     - 1
     - 2
+  retry_jitter_seconds: 0.5
   max_retry_wait_seconds: 30
+  retryable_status_codes:
+    - 429
+  retryable_status_min: 500
+  retryable_status_max: 599
   openrouter_monthly_limit_usd: 20.0
   breaker:
     live_letters_per_hour: 300
@@ -51,6 +70,7 @@ PATHS:
 SERVICES:
   openrouter:
     endpoint: https://openrouter.ai/api/v1
+    retry_after_header: Retry-After
   channel3:
     endpoint: https://api.trychannel3.com/v1/search
     auth_header: x-api-key
@@ -78,6 +98,7 @@ NOTICES:
     image_too_large: image too large
     unreadable: couldn't be read
   too_many_images: "Only one image can go with each letter — please upload one PNG, JPEG, or WebP image up to 10 MB and 25 megapixels."
+  extraction_failed: "Santa's elves couldn't read this letter right now. Please try a demo letter or try again in a moment."
 
 LOGGING:
   level: INFO
