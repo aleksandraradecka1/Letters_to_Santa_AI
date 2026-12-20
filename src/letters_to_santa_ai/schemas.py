@@ -8,6 +8,9 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 LOGGER = logging.getLogger(__name__)
 
 CurrencyCode = Annotated[str, StringConstraints(pattern=r"^[A-Z]{3}$")]
+Channel3BuyUrl = Annotated[
+    str, StringConstraints(pattern=r"^https://(?:www\.)?buy\.trychannel3\.com/")
+]
 OfferAvailability = Literal["InStock", "OutOfStock"]
 OfferCondition = Literal["new", "used"]
 ProductGender = Literal["male", "female"]
@@ -98,7 +101,7 @@ class ReturnOption(DomainModel):
 class ReturnPolicy(DomainModel):
     """Represent a merchant return policy for an offer."""
 
-    accepted: bool
+    accepted: bool | None = None
     window_days: int | None = None
     window_unlimited: bool | None = None
     free: bool | None = None
@@ -112,7 +115,7 @@ class ReturnPolicy(DomainModel):
 class Offer(DomainModel):
     """Represent a purchasable offer from a merchant."""
 
-    url: str
+    url: Channel3BuyUrl
     domain: str
     price: Price
     availability: OfferAvailability
@@ -197,8 +200,8 @@ class SelectedVariantOption(DomainModel):
 class ProductVariants(DomainModel):
     """Represent the variant options of a product."""
 
-    options: list[VariantOption]
-    selected: list[SelectedVariantOption]
+    options: list[VariantOption] = Field(default_factory=list)
+    selected: list[SelectedVariantOption] = Field(default_factory=list)
 
 
 class ProductMatch(DomainModel):

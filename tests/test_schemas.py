@@ -1,6 +1,7 @@
 """Test domain schemas and recorded external-service fixtures."""
 
 import json
+import logging
 from pathlib import Path
 
 import pytest
@@ -17,7 +18,28 @@ from letters_to_santa_ai.schemas import (
     ToyExtraction,
 )
 
+LOGGER = logging.getLogger(__name__)
 FIXTURES_DIR = Path(__file__).resolve().parent / "fixtures"
+
+
+def _load_fixture(name: str) -> dict[str, object]:
+    """Load a JSON fixture from the test fixture directory."""
+    return json.loads((FIXTURES_DIR / name).read_text(encoding="utf-8"))
+
+
+def _make_offer(
+    availability: str | None = "InStock",
+    url: str = "https://buy.trychannel3.com/c50567ef-3203-575a-8bd7-53867d8977ef",
+) -> Offer:
+    """Build an offer for testing with optional availability overrides."""
+    fields: dict[str, object] = {
+        "url": url,
+        "domain": "plantoys.com",
+        "price": Price(price=14.99, currency="USD"),
+    }
+    if availability is not None:
+        fields["availability"] = availability
+    return Offer.model_validate(fields)
 
 
 def test_toy_extraction_defaults_quantity_to_none() -> None:
@@ -93,9 +115,7 @@ def test_letter_state_rejects_invalid_field_types() -> None:
 
 def test_extraction_result_validates_structured_extraction_fixture() -> None:
     """Validate a structured extraction fixture matching the OpenRouter shape."""
-    payload = json.loads(
-        (FIXTURES_DIR / "openrouter_extraction.json").read_text(encoding="utf-8")
-    )
+    payload = _load_fixture("openrouter_extraction.json")
     result = ExtractionResult.model_validate(payload)
     assert result.is_letter_to_santa is True
     assert result.child_name == "Joonas"
@@ -159,39 +179,23 @@ def test_price_allows_missing_compare_at_price() -> None:
 
 
 def test_offer_validates_required_fields_and_defaults() -> None:
-    """Validate offer fields and optional defaults."""
-    offer = Offer(
-        url="https://buy.trychannel3.com/c50567ef-3203-575a-8bd7-53867d8977ef",
-        domain="plantoys.com",
-        price=Price(price=14.99, currency="USD"),
-        availability="InStock",
-    )
+    """Validate offer fields, defaults, availability, and buy-link host."""
+    offer = _make_offer()
     assert offer.condition is None
     assert offer.max_commission_rate is None
     assert offer.shipping_policy is None
     assert offer.return_policy is None
     with pytest.raises(ValidationError):
-        Offer(
-            url="https://buy.trychannel3.com/c50567ef-3203-575a-8bd7-53867d8977ef",
-            domain="plantoys.com",
-            price=Price(price=14.99, currency="USD"),
-            availability="SoldOut",
-        )
+        _make_offer(availability="SoldOut")
     with pytest.raises(ValidationError):
-        Offer(
-            url="https://buy.trychannel3.com/c50567ef-3203-575a-8bd7-53867d8977ef",
-            domain="plantoys.com",
-            price=Price(price=14.99, currency="USD"),
-        )
+        _make_offer(availability=None)
+    with pytest.raises(ValidationError):
+        _make_offer(url="https://retailer.example/product")
 
 
 def test_channel3_search_response_validates_recorded_fixture() -> None:
     """Validate a recorded Channel3 search response."""
-    payload = json.loads(
-        (FIXTURES_DIR / "channel3_search_fire_truck.json").read_text(
-            encoding="utf-8"
-        )
-    )
+    payload = _load_fixture("channel3_search_fire_truck.json")
     response = Channel3SearchResponse.model_validate(payload)
     assert len(response.products) == 5
     first_product = response.products[0]
