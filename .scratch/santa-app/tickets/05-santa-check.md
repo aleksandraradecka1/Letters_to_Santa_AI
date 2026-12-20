@@ -4,6 +4,10 @@
 
 **Blocked by:** 01, 02, 04
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] unit tests for each path, including toy plus emotional wishes, with exact microcopy assertions
+- [x] unit tests for each path, including toy plus emotional wishes, with exact microcopy assertions
+
+## Comments
+
+Implemented in `95ee189`, with a test tidy-up and glossary vocabulary in `a3ec16e`. `src/letters_to_santa_ai/workflow/santa_check.py` decides from the whole letter: a letter with toys continues, a letter with only emotional wishes gets the warm magic reply, and other input stops at the Santa check. Covered by `tests/test_santa_check.py`.

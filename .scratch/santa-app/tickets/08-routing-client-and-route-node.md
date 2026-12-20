@@ -4,8 +4,12 @@
 
 **Blocked by:** 01, 02, 05, 07
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] unit tests with a fake router for the mode rule and ordering
-- [ ] contract tests with recorded fixtures for the routing responses
-- [ ] sleigh fallback test
+- [x] unit tests with a fake router for the mode rule and ordering
+- [x] contract tests with recorded fixtures for the routing responses
+- [x] sleigh fallback test
+
+## Comments
+
+Implemented in `a9a1e4e`, with review fixes in `0980aad`. `src/letters_to_santa_ai/workflow/route.py` picks the mode from the farthest geocoded stop and the OSRM client (`src/letters_to_santa_ai/clients/routing.py`) returns the travel-optimized geometry, falling back to Sleigh Mode when road routing fails. Covered by `tests/test_routing_contract.py`, `tests/test_routing_client.py`, `tests/test_route_node.py` and `tests/test_routing_utils.py`.

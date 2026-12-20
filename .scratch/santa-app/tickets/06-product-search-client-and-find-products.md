@@ -4,7 +4,11 @@
 
 **Blocked by:** 01, 02, 04, 05
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] contract tests with recorded fixtures for the Channel3 search response
-- [ ] unit tests for dedupe, caps, first-product mapping, fallbacks, and the retry policy
+- [x] contract tests with recorded fixtures for the Channel3 search response
+- [x] unit tests for dedupe, caps, first-product mapping, fallbacks, and the retry policy
+
+## Comments
+
+Implemented in `b4ef5f2`, with a follow-up in `03fa0ab` so every leading toy is searched rather than stopping at the first without a product. The `find_products` node (`src/letters_to_santa_ai/workflow/find_products.py`) uses the Channel3 client (`src/letters_to_santa_ai/clients/product_search.py`) and the `ProductSearchSession` for dedupe and caps. Covered by `tests/test_product_search_contract.py`, `tests/test_product_search_client.py`, `tests/test_find_products_node.py`, `tests/test_product_search_session.py` and `tests/test_product_search_utils.py`.

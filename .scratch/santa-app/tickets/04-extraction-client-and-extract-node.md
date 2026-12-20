@@ -4,7 +4,11 @@
 
 **Blocked by:** 01, 02, 03
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] contract tests with recorded fixtures for the extraction JSON schema
-- [ ] unit tests for ladder order, escalation only on validation failure or unusable result, retry policy, and the budget pre-check
+- [x] contract tests with recorded fixtures for the extraction JSON schema
+- [x] unit tests for ladder order, escalation only on validation failure or unusable result, retry policy, and the budget pre-check
+
+## Comments
+
+Implemented in `831b161`, with review fixes in `9d2d86b`. The extract node is a pure function over `LetterState` (`src/letters_to_santa_ai/workflow/extract.py`) wired to the injected `ExtractionClient` (`src/letters_to_santa_ai/clients/extraction.py`), which runs the model ladder with app-orchestrated escalation, the retry policy and the per-letter budget ledger. Covered by `tests/test_extraction_contract.py`, `tests/test_extraction_client.py`, `tests/test_extract_node.py` and `tests/test_extraction_utils.py`.
