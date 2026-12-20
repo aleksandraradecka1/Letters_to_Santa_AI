@@ -2,6 +2,7 @@
 
 import base64
 import logging
+import re
 from collections.abc import Sequence
 
 from letters_to_santa_ai.config import AppConfig
@@ -193,16 +194,54 @@ class UiPresenter:
         for value, role in candidates:
             if not value:
                 continue
-            start = lowered.find(value.lower())
-            if start < 0:
+            span = self._exact_span(lowered, value)
+            if span is None:
+                span = self._shared_span(text, value)
+            if span is None:
                 continue
-            end = start + len(value)
-            if any(start < taken_end and taken_start < end for taken_start, taken_end in taken):
+            start, end = span
+            if any(
+                start < taken_end and taken_start < end
+                for taken_start, taken_end in taken
+            ):
                 continue
             taken.append((start, end))
             located.append((start, end, role))
         located.sort(key=lambda span: span[0])
         return tuple(located)
+
+    def _exact_span(self, lowered: str, value: str) -> tuple[int, int] | None:
+        """Find a candidate as a substring of the already-lowered letter."""
+        start = lowered.find(value.lower())
+        if start < 0:
+            return None
+        return start, start + len(value)
+
+    def _shared_span(self, text: str, value: str) -> tuple[int, int] | None:
+        """Find the letter's longest run of consecutive words shared with a candidate."""
+        pattern = re.compile(r"\w+")
+        words = [
+            (match.group().lower(), match.start(), match.end())
+            for match in pattern.finditer(text)
+        ]
+        wanted = [match.group().lower() for match in pattern.finditer(value)]
+        best_length = 0
+        best_start = 0
+        for text_index in range(len(words)):
+            for value_index in range(len(wanted)):
+                length = 0
+                while (
+                    text_index + length < len(words)
+                    and value_index + length < len(wanted)
+                    and words[text_index + length][0] == wanted[value_index + length]
+                ):
+                    length += 1
+                if length > best_length:
+                    best_length = length
+                    best_start = text_index
+        if best_length == 0:
+            return None
+        return words[best_start][1], words[best_start + best_length - 1][2]
 
     def _is_wish(self, letter: LetterState) -> bool:
         """Tell whether the letter is a genuine Santa letter carrying toys."""

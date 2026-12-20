@@ -415,6 +415,46 @@ def test_highlight_segments_rebuild_the_letter_text():
     assert HighlightRole.WISH in roles
 
 
+def test_highlight_keeps_a_rewritten_address_highlighted() -> None:
+    """Highlight the letter's own words when the model rewrote the address."""
+    text = (
+        "Dear Santa, my name is Joonas. I would love a red fire truck. "
+        "I live at Sarmacka street number 5 appartment 10 in Warsaw (Poland)."
+    )
+    presenter = _presenter()
+
+    segments = presenter.highlight(
+        text,
+        "Joonas",
+        "Sarmacka street number 5 appartment 10, Warsaw, Poland",
+        ("a red fire truck",),
+    )
+
+    assert "".join(segment.text for segment in segments) == text
+    highlighted = "".join(
+        segment.text
+        for segment in segments
+        if segment.role is HighlightRole.ADDRESS
+    )
+    assert highlighted == "Sarmacka street number 5 appartment 10"
+
+
+def test_highlight_keeps_a_rewritten_wish_highlighted() -> None:
+    """Highlight the letter's own words when the model rewrote a wish."""
+    text = "Dear Santa, I would really love the big lego spaceship please."
+    presenter = _presenter()
+
+    segments = presenter.highlight(text, "Santa's Fun", None, ("a big LEGO spaceship",))
+
+    assert "".join(segment.text for segment in segments) == text
+    highlighted = "".join(
+        segment.text
+        for segment in segments
+        if segment.role is HighlightRole.WISH
+    )
+    assert highlighted == "big lego spaceship"
+
+
 def test_wish_card_shows_the_photo_when_a_letter_has_no_text():
     """A letter sent as a photo alone carries its uploaded photo, not empty text."""
     letter = _letter("", toys=("wooden train",)).model_copy(

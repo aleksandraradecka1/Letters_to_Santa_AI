@@ -16,6 +16,7 @@ MODEL:
     Return the delivery address only when the letter provides one; otherwise return null.
     Also return that address in `geocoding_address`, written for a map search in a fixed pattern: the street name, then the building number, then the city, then the country, each part joined with commas.
     In `geocoding_address`, leave out any apartment, unit, suite or floor number and any extra wording such as "street number"; when the letter names no street, return just the city and the country.
+    Copy each toy name and the delivery address character-for-character from the letter; rewrite only `geocoding_address`.
     A letter may arrive as text, as an image, or as both.
     Never invent a name, toy, quantity, or address.
   unusable_finish_reasons:

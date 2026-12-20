@@ -38,6 +38,7 @@ def test_loads_repository_config() -> None:
     assert "geocoding_address" in config.model.system_prompt
     assert "building number" in config.model.system_prompt
     assert "apartment" in config.model.system_prompt
+    assert "character-for-character" in config.model.system_prompt
     assert "as the letter writes them" not in config.model.system_prompt
     assert config.model.unusable_finish_reasons == ("length", "content_filter")
     assert config.model.provider.require_parameters is True
