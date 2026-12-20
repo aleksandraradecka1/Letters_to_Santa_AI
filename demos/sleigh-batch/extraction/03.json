@@ -7,5 +7,6 @@
       "quantity": null
     }
   ],
-  "address": "Unter den Linden 7, Berlin, Germany"
+  "address": "Unter den Linden 7, Berlin, Germany",
+  "geocoding_address": "Unter den Linden 7, Berlin, Germany"
 }

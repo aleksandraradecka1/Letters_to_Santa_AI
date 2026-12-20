@@ -2,5 +2,6 @@
   "is_letter_to_santa": true,
   "child_name": "Leo",
   "toys": [],
-  "address": null
+  "address": null,
+  "geocoding_address": null
 }

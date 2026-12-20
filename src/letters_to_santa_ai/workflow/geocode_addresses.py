@@ -22,10 +22,11 @@ class GeocodeAddressesNode:
         """Return the letter state with a resolved coordinate when possible."""
         if state.rejection_message is not None:
             return state
-        if state.address is None:
+        query = state.geocoding_address or state.address
+        if query is None:
             return state
         try:
-            coordinate = self._geocoder.geocode(state.address)
+            coordinate = self._geocoder.geocode(query)
         except GeocodingUnavailable:
             LOGGER.warning("The geocoding service could not be reached.")
             return state.model_copy(update={"geocoded_address": None})

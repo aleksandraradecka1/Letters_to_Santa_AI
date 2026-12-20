@@ -86,6 +86,7 @@ def test_recorded_fixture_is_a_valid_extraction() -> None:
     assert result.is_letter_to_santa is True
     assert result.child_name == "Joonas"
     assert result.address == "Kluuvisi, Rovaniemi, Finland"
+    assert result.geocoding_address == "Kluuvisi, Rovaniemi, Finland"
     assert [toy.name for toy in result.toys] == ["a storybook to read before bed"]
 
 

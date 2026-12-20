@@ -7,5 +7,6 @@
       "quantity": 1
     }
   ],
-  "address": "5 Rue de la Paix, Paris, France"
+  "address": "5 Rue de la Paix, Paris, France",
+  "geocoding_address": "5 Rue de la Paix, Paris, France"
 }

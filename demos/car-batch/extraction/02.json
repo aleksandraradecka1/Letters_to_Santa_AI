@@ -7,5 +7,6 @@
       "quantity": null
     }
   ],
-  "address": "Koskikatu 20, Rovaniemi, Finland"
+  "address": "Koskikatu 20, Rovaniemi, Finland",
+  "geocoding_address": "Koskikatu 20, Rovaniemi, Finland"
 }

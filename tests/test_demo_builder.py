@@ -58,6 +58,21 @@ class FakeProductSearch:
         return Channel3SearchResponse(products=[product], next_page_token=None)
 
 
+class GeocodingOnlyExtraction:
+    """Return one extraction that carries only a map-search address."""
+
+    def extract(self, letter_text: str, image: LetterImage | None) -> ExtractionOutcome:
+        """Return the letter's wish with a geocoding address but no address."""
+        result = ExtractionResult(
+            is_letter_to_santa=True,
+            child_name="Aino",
+            toys=[ToyExtraction(name=TOY)],
+            address=None,
+            geocoding_address=ADDRESS,
+        )
+        return ExtractionOutcome(result=result, model="fake", spent_usd=0.0)
+
+
 class FakeGeocoder:
     """Return one fixed coordinate for every address."""
 
@@ -95,7 +110,11 @@ def _config(tmp_path: Path) -> AppConfig:
     return replace(config, paths=replace(config.paths, demos_dir=tmp_path / "demos"))
 
 
-def _build(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> AppConfig:
+def _build(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    extraction: object = FakeExtraction,
+) -> AppConfig:
     """Write one letter, run the builder over it, and return the config."""
     config = _config(tmp_path)
     letters = config.paths.demos_dir / "mini" / config.demos.letters_dir
@@ -106,7 +125,7 @@ def _build(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> AppConfig:
         Secrets(openrouter_api_key=None, channel3_token=None),
         FakeImageFetcher(),
     )
-    monkeypatch.setattr(builder, "_extraction_client", FakeExtraction)
+    monkeypatch.setattr(builder, "_extraction_client", extraction)
     monkeypatch.setattr(builder, "_product_search_client", FakeProductSearch)
     monkeypatch.setattr(builder, "_geocoder", FakeGeocoder)
     monkeypatch.setattr(builder, "_routing_client", FakeRouter)
@@ -162,6 +181,19 @@ def test_writes_the_geocodes_and_route(
     assert route["mode"] == "car"
     assert route["order"] == [0]
     assert route["geometry"]["type"] == "LineString"
+
+
+def test_writes_geocodes_for_a_geocoding_only_address(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Write the geocodes when a letter carries only a map-search address."""
+    config = _build(tmp_path, monkeypatch, GeocodingOnlyExtraction)
+    geocodes = json.loads(
+        (
+            config.paths.demos_dir / "mini" / config.demos.geocodes_file
+        ).read_text(encoding="utf-8")
+    )
+    assert list(geocodes["geocodes"]) == [ADDRESS]
 
 
 def test_caches_the_product_image(

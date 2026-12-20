@@ -7,5 +7,6 @@
       "quantity": null
     }
   ],
-  "address": "221B Baker Street, London, UK"
+  "address": "221B Baker Street, London, UK",
+  "geocoding_address": "221B Baker Street, London, UK"
 }

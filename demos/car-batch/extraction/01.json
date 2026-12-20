@@ -11,5 +11,6 @@
       "quantity": null
     }
   ],
-  "address": "Rovakatu 1, Rovaniemi, Finland"
+  "address": "Rovakatu 1, Rovaniemi, Finland",
+  "geocoding_address": "Rovakatu 1, Rovaniemi, Finland"
 }

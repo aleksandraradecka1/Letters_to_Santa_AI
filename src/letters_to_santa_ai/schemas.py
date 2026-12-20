@@ -258,6 +258,7 @@ class LetterState(DomainModel):
     is_letter_to_santa: bool = False
     toys: list[ToyExtraction] = Field(default_factory=list)
     address: str | None = None
+    geocoding_address: str | None = None
     child_name: str = "Santa's Fun"
     rejection_message: str | None = None
     product_matches: list[ProductMatch] = Field(default_factory=list)
@@ -273,3 +274,4 @@ class ExtractionResult(DomainModel):
     child_name: str
     toys: list[ToyExtraction]
     address: str | None
+    geocoding_address: str | None = None

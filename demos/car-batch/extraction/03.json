@@ -7,5 +7,6 @@
       "quantity": 1
     }
   ],
-  "address": "Maakuntakatu 10, Rovaniemi, Finland"
+  "address": "Maakuntakatu 10, Rovaniemi, Finland",
+  "geocoding_address": "Maakuntakatu 10, Rovaniemi, Finland"
 }

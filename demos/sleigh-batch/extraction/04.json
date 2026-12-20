@@ -7,5 +7,6 @@
       "quantity": null
     }
   ],
-  "address": "Skeppsbron 5, Stockholm, Sweden"
+  "address": "Skeppsbron 5, Stockholm, Sweden",
+  "geocoding_address": "Skeppsbron 5, Stockholm, Sweden"
 }

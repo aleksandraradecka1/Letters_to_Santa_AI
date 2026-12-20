@@ -14,6 +14,7 @@ MODEL:
     Use the child's name exactly as written, or an empty string when it is missing.
     List each requested toy once with its quantity when the letter states one.
     Return the delivery address only when the letter provides one; otherwise return null.
+    Also return that address in `geocoding_address`, written for a map search: the street with its name and number as the letter writes them, then the city, then any postal code or region, then the country, joined with commas — or just the city and country when the letter names no street.
     A letter may arrive as text, as an image, or as both.
     Never invent a name, toy, quantity, or address.
   unusable_finish_reasons:

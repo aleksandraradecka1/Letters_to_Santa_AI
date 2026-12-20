@@ -66,22 +66,22 @@ Top-level `config.yaml` is a YAML mapping organized into capitalized top-level s
 
 - `ToyExtraction`: `name` (str, the toy description as written by the child) and `quantity` (int | None, the optional quantity mentioned).
 - `GeoCoord`: `latitude` (float) and `longitude` (float).
-- `LetterState`: `raw_input` (str), `is_letter_to_santa` (bool, default False), `toys` (list of `ToyExtraction`, default empty), `address` (str | None, default None), `child_name` (str, default "Santa's Fun"), `rejection_message` (str | None, default None), `product_matches` (list of `ProductMatch`, default empty), `geocoded_address` (`GeoCoord` | None, default None), `route_geometry` (dict | None, default None), and `ui_progress` (str, default "").
+- `LetterState`: `raw_input` (str), `is_letter_to_santa` (bool, default False), `toys` (list of `ToyExtraction`, default empty), `address` (str | None, default None), `geocoding_address` (str | None, default None), `child_name` (str, default "Santa's Fun"), `rejection_message` (str | None, default None), `product_matches` (list of `ProductMatch`, default empty), `geocoded_address` (`GeoCoord` | None, default None), `route_geometry` (dict | None, default None), and `ui_progress` (str, default "").
 - `ProductMatch`: `id` (str, required) and `title` (str, required), with the optional Channel3 product fields: `description`, `brands`, `images`, `category`, `gender`, `age`, `materials`, `key_features`, `colors`, `sticker_url`, `offers`, `variants`, `structured_attributes`, `ratings`.
 - `Offer`: `url` (the buy link, hosted on buy.trychannel3.com), `domain`, `price` (a `Price`), `availability` (InStock | OutOfStock), `condition` (new | used | null), `max_commission_rate`, `shipping_policy`, and `return_policy`.
 - `Price`: `price` (float), `compare_at_price` (float), and `currency` (ISO-4217 code).
 - `Channel3SearchResponse`: `products` (list of `ProductMatch`) and `next_page_token` (str | None).
-- `ExtractionResult` (the OpenRouter structured output for one Letter): `is_letter_to_santa` (bool), `child_name` (str), `toys` (list of `ToyExtraction`), and `address` (str | None).
+- `ExtractionResult` (the OpenRouter structured output for one Letter): `is_letter_to_santa` (bool), `child_name` (str), `toys` (list of `ToyExtraction`), `address` (str | None), and `geocoding_address` (str | None, the same address rewritten for a map search).
 
 ### LangGraph workflow
 
 Nodes are pure functions over the typed state. The graph is:
 
 1. `validate_input`: preflight per Letter — text length (max 4000 characters) and image rules (one image max; formats PNG, JPEG, WebP only; at most 10 MB; at most 25 megapixels checked from the image header before decoding; accepted images are decoded, downscaled to a 1,568 px longest side, re-encoded, and stripped of EXIF metadata). A preflight rejection rejects only the offending Letter, before any API spend, with its specific reason; sibling Letters still process.
-2. `extract`: multimodal extraction of toys and address from the Letter (text or processed image) via the extraction client and the model ladder; the structured output must validate as `ExtractionResult`; escalation to the next tier happens only on validation failure or an unusable result.
+2. `extract`: multimodal extraction of toys, the address, and its geocoding address from the Letter (text or processed image) via the extraction client and the model ladder; the structured output must validate as `ExtractionResult`; escalation to the next tier happens only on validation failure or an unusable result.
 3. `santa_check`: if no toys were extracted, decide whether the Letter is a letter to Santa from the entire Letter. If it is a letter to Santa but has no physical toy requests (only emotional wishes), set `is_letter_to_santa=True` and `rejection_message` to the warm magic text; otherwise set `is_letter_to_santa=False` and `rejection_message=None`. If toys were extracted, proceed regardless of emotional content.
 4. `find_products`: search distinct Toys — identical Toys (same words after trimming, collapsing whitespace, and case-folding) are searched once and reused; toys beyond 5 per Letter are still named in that Letter's Shopping list but are not searched (the Letter shows the 5-wish message); distinct searches are capped at 20 per Submission (Toys beyond are listed by name, unsearched, under the catalogue notice). Each Toy yields at most one ProductMatch: the first product returned for that Toy's search.
-5. `geocode_addresses`: geocode extracted addresses and the Base of Operations via the geocoding client.
+5. `geocode_addresses`: geocode each letter's geocoding address, falling back to its verbatim address, and the Base of Operations via the geocoding client.
 6. `route`: choose the mode once per route from the farthest geocoded stop from the Base (all stops under 50 km => Xmas Car; any stop at or above 50 km => Sleigh Mode for the whole route), compute the travel-optimized stop order, and produce the route geometry (one continuous route from the Base to the last stop, no return).
 7. `assemble`: assemble the final result; handle the no-address fan-out (no geocoded address means no route and no map, while the shopping list still renders).
 

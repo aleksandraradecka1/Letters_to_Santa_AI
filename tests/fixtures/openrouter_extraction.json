@@ -7,5 +7,6 @@
       "quantity": null
     }
   ],
-  "address": "Kluuvisi, Rovaniemi, Finland"
+  "address": "Kluuvisi, Rovaniemi, Finland",
+  "geocoding_address": "Kluuvisi, Rovaniemi, Finland"
 }

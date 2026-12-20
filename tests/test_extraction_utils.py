@@ -19,6 +19,7 @@ def test_build_response_format_marks_every_field_required() -> None:
         "child_name",
         "toys",
         "address",
+        "geocoding_address",
     ]
     assert schema["$defs"]["ToyExtraction"]["required"] == ["name", "quantity"]
 

@@ -158,6 +158,7 @@ def test_extraction_result_validates_structured_extraction_fixture() -> None:
     assert result.is_letter_to_santa is True
     assert result.child_name == "Joonas"
     assert result.address == "Kluuvisi, Rovaniemi, Finland"
+    assert result.geocoding_address == "Kluuvisi, Rovaniemi, Finland"
     assert result.toys == [ToyExtraction(name="a storybook to read before bed")]
 
 
@@ -170,6 +171,18 @@ def test_extraction_result_allows_null_address() -> None:
         address=None,
     )
     assert result.address is None
+    assert result.geocoding_address is None
+
+
+def test_extraction_result_defaults_a_missing_geocoding_address() -> None:
+    """Fall back to no geocoding address when the model omits the field."""
+    result = ExtractionResult(
+        is_letter_to_santa=True,
+        child_name="Santa's Fun",
+        toys=[ToyExtraction(name="a big teddy bear")],
+        address="Kluuvisi, Rovaniemi, Finland",
+    )
+    assert result.geocoding_address is None
 
 
 def test_extraction_result_rejects_invalid_field_types() -> None:

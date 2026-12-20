@@ -11,5 +11,6 @@
       "quantity": null
     }
   ],
-  "address": "123 Main Street, New York, NY, USA"
+  "address": "123 Main Street, New York, NY, USA",
+  "geocoding_address": "123 Main Street, New York, NY, USA"
 }

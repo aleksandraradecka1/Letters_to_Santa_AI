@@ -47,7 +47,7 @@ def _stops(artifacts: DemoArtifacts) -> list[GeoCoord]:
     """Collect the demo's geocoded stops in letter order."""
     stops: list[GeoCoord] = []
     for letter in artifacts.letters:
-        address = letter.extraction.address
+        address = letter.extraction.geocoding_address or letter.extraction.address
         if address is None:
             continue
         coordinate = artifacts.geocodes.get(normalize_address(address))
@@ -134,12 +134,14 @@ def test_sleigh_route_matches_the_rebuilt_geometry() -> None:
 
 @pytest.mark.parametrize("demo_id", sorted(EXPECTED_COUNTS))
 def test_geocodes_cover_every_letter_address(demo_id: str) -> None:
-    """Index every letter address of a demo that has geocodes."""
+    """Index every letter's geocoding address of a demo that has geocodes."""
     artifacts = _catalog().load(demo_id)
     for letter in artifacts.letters:
-        address = letter.extraction.address
-        if address is not None:
-            assert normalize_address(address) in artifacts.geocodes
+        if letter.extraction.address is None:
+            continue
+        geocoding = letter.extraction.geocoding_address
+        assert geocoding is not None
+        assert normalize_address(geocoding) in artifacts.geocodes
 
 
 @pytest.mark.parametrize("demo_id", sorted(EXPECTED_COUNTS))

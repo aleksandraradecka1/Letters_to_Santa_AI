@@ -7,5 +7,6 @@
       "quantity": null
     }
   ],
-  "address": null
+  "address": null,
+  "geocoding_address": null
 }

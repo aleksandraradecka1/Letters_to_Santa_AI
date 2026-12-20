@@ -204,6 +204,25 @@ def test_unavailable_error_carries_the_exact_notice() -> None:
     assert error.value.notice == config.notices.demo_unavailable
 
 
+def test_stop_count_follows_the_geocoding_address(tmp_path: Path) -> None:
+    """Count a demo stop from the map-search address when it differs."""
+    root = _copy_demo(tmp_path, "car-single")
+    config = _config()
+    snapshot = (
+        root
+        / "car-single"
+        / config.demos.extraction_dir
+        / f"01{config.demos.extraction_suffix}"
+    )
+    payload = json.loads(snapshot.read_text(encoding="utf-8"))
+    payload["address"] = "A roundabout way of saying the same place"
+    payload["geocoding_address"] = "Kairatie 50, Rovaniemi, Finland"
+    snapshot.write_text(json.dumps(payload), encoding="utf-8")
+    artifacts = _catalog(root).load("car-single")
+    assert len(artifacts.geocodes) == 1
+    assert artifacts.route is not None
+
+
 def test_missing_route_is_unavailable(tmp_path: Path) -> None:
     """Report a demo with geocoded addresses but no route as unavailable."""
     root = _copy_demo(tmp_path, "car-single")

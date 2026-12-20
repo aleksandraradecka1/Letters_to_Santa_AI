@@ -7,5 +7,6 @@
       "quantity": null
     }
   ],
-  "address": "Kairatie 50, Rovaniemi, Finland"
+  "address": "Kairatie 50, Rovaniemi, Finland",
+  "geocoding_address": "Kairatie 50, Rovaniemi, Finland"
 }

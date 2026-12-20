@@ -74,6 +74,26 @@ def test_resolves_address_to_coordinate() -> None:
     assert geocoder.queries == ["Kluuvisi, Rovaniemi, Finland"]
 
 
+def test_prefers_the_geocoding_address() -> None:
+    """Geocode the map-search address rather than the verbatim one."""
+    geocoder = FakeGeocoder(GeoCoord(latitude=1.0, longitude=2.0))
+    state = _state(
+        address="I live at Rovakatu 1 in Rovaniemi, Finland",
+        geocoding_address="Rovakatu 1, Rovaniemi, Finland",
+    )
+    _node(geocoder)(state)
+    assert geocoder.queries == ["Rovakatu 1, Rovaniemi, Finland"]
+
+
+def test_geocodes_a_letter_with_only_a_geocoding_address() -> None:
+    """Geocode a letter that carries only the map-search address."""
+    geocoder = FakeGeocoder(GeoCoord(latitude=1.0, longitude=2.0))
+    state = _state(address=None, geocoding_address="Rovaniemi, Finland")
+    result = _node(geocoder)(state)
+    assert result.geocoded_address == GeoCoord(latitude=1.0, longitude=2.0)
+    assert geocoder.queries == ["Rovaniemi, Finland"]
+
+
 def test_unmatched_address_leaves_no_coordinate() -> None:
     """Leave the coordinate empty when the address cannot be matched."""
     geocoder = FakeGeocoder(None)

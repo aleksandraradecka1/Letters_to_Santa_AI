@@ -1,0 +1,87 @@
+# 16: Normalize the extracted address for geocoding
+
+Type: task
+Status: resolved
+
+## What to build
+
+Make geocoding more robust by having the extraction model also return the
+delivery address rewritten for a map search, while the verbatim address keeps
+powering the letter card highlight and the route stop labels.
+
+## Intent and why
+
+Nominatim resolves an address well only when it is written in a clear order.
+Live letters often wrap the address in prose, so the routed address is
+occasionally malformed. Asking the model for a second, ordered form fixes that
+without losing the highlight of the address inside the letter.
+
+## Goals
+
+- The model returns a second field, `geocoding_address`, ordered as
+  `street, city, [postal code or region,] country`, or `city, country` when the
+  letter names no street. The street name and number stay in the order the
+  letter writes them (`Koskikatu 20` or `12 Oak Lane`).
+- Geocoding geocodes `geocoding_address`, falling back to the verbatim
+  `address` when the model leaves it null.
+- The letter card keeps highlighting the verbatim `address`; stop labels keep
+  showing it.
+
+## Non-goals
+
+- No address parsing in Python; only the model normalizes.
+- No change to the Nominatim client policy, the OSRM/routing client, or the
+  routing mode rules.
+- No change to the letter card layout or its highlight matching.
+
+## Anti-goals
+
+- Silently dropping the address highlight on the letter card.
+- Inventing address parts the letter does not contain.
+- Blocking or rejecting a letter that has an address.
+
+## Constraints
+
+- All domain values live in config; the new prompt line belongs in
+  `MODEL.system_prompt` in `config.yaml`.
+- Committed demo artifacts and the recorded extraction fixture must stay valid.
+
+## Approaches
+
+**A. A second model field (chosen).** Keep `address` verbatim; add
+`geocoding_address`. Geocoding reads the new field, the UI keeps the old one.
+Trades a schema field and artifact updates for keeping every existing behavior.
+
+**B. Reformat `address` in place.** One prompt line, no schema change, but the
+letter card loses the address highlight whenever the model's wording no longer
+matches the letter (the presenter only highlights an exact substring).
+Rejected.
+
+**C. Normalize in Python.** Rejected: a deterministic parser cannot reliably
+pull city and country out of prose; that is what the model is for.
+
+## The how, as decided
+
+- `config.yaml` `MODEL.system_prompt`: after the existing address line, add
+  `Also return that address in \`geocoding_address\`, written for a map search: the street with its name and number as the letter writes them, then the city, then any postal code or region, then the country, joined with commas — or just the city and country when the letter names no street.`
+- `schemas.py`: `ExtractionResult.geocoding_address: str | None = None` and
+  `LetterState.geocoding_address: str | None = None`.
+- `workflow/extract.py`: map the stripped `result.geocoding_address` (or `None`)
+  into the state beside `address`.
+- `workflow/geocode_addresses.py`: geocode `state.geocoding_address or
+  state.address`; no address at all still means no geocode.
+- `services/demo_catalog.py`: count demo geocodes with the same
+  `geocoding_address or address` expression so the stop-count check stays true.
+- `tests/fixtures/openrouter_extraction.json` and the demo extraction snapshots
+  gain `geocoding_address` equal to their `address`, so the artifacts stay
+  faithful to what the model now returns.
+- `GLOSSARY.md`: add the term **Geocoding address**.
+- `.scratch/santa-app/spec.md`: add the field to the `ExtractionResult` and
+  `LetterState` field lists and note the node behavior.
+
+## Left to the builder
+
+- Exact wording and placement of the new prompt line.
+- Whether `geocoding_address` keeps a default so older snapshots still parse
+  (decided: yes, default `None`, with the verbatim-address fallback).
+- Which unit tests to extend for the extract mapping and the geocode fallback.

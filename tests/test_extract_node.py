@@ -115,6 +115,39 @@ def test_blank_address_becomes_none() -> None:
     assert result.address is None
 
 
+def test_maps_the_geocoding_address() -> None:
+    """Keep the verbatim address and map the map-search address separately."""
+    config = _config()
+    extraction = ExtractionResult(
+        is_letter_to_santa=True,
+        child_name="Joonas",
+        toys=[],
+        address="I live at Rovakatu 1 in Rovaniemi, Finland",
+        geocoding_address="Rovakatu 1, Rovaniemi, Finland",
+    )
+    result = _node(FakeClient(outcome=_outcome(extraction)), config)(
+        LetterState(raw_input="a letter")
+    )
+    assert result.address == "I live at Rovakatu 1 in Rovaniemi, Finland"
+    assert result.geocoding_address == "Rovakatu 1, Rovaniemi, Finland"
+
+
+def test_blank_geocoding_address_becomes_none() -> None:
+    """Treat a blank map-search address as no geocoding address."""
+    config = _config()
+    extraction = ExtractionResult(
+        is_letter_to_santa=True,
+        child_name="Joonas",
+        toys=[],
+        address="Rovaniemi, Finland",
+        geocoding_address="   ",
+    )
+    result = _node(FakeClient(outcome=_outcome(extraction)), config)(
+        LetterState(raw_input="a letter")
+    )
+    assert result.geocoding_address is None
+
+
 def test_failure_sets_the_fallback_notice_without_fabricating() -> None:
     """Show the fallback notice and leave toys and address empty on failure."""
     config = _config()

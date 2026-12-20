@@ -7,8 +7,12 @@ A playful public demo in which a child's letter to Santa is validated, toys and 
 ### Letters
 
 **Address**:
-A postal delivery address extracted from a **Letter**.
+A postal delivery address extracted from a **Letter**, copied as the child wrote it.
 _Avoid_: Location
+
+**Geocoding address**:
+The same **Address** rewritten for a map search as street, city, any postal code or region, and country, or just the city and country when no street is named; kept apart from the verbatim **Address** so the **Letter** still highlights the words the child wrote.
+_Avoid_: Normalized address, formatted address
 
 **Demo Letter**:
 One of the authored example letters, runnable end-to-end with zero live API calls.
@@ -70,7 +74,7 @@ Santa's starting point, defaulting to Rovaniemi, Finland, and changeable via a s
 _Avoid_: Starting point
 
 **Geocoding**:
-Resolving an **Address** into map coordinates.
+Resolving a **Geocoding address** into map coordinates.
 _Avoid_: Lookup
 
 **Route**:
