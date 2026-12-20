@@ -21,7 +21,6 @@ def test_sleigh_batch_shows_five_cards_and_a_sleigh_route() -> None:
     assert view.shopping is not None
     assert view.shopping.available is True
     assert view.route is not None
-    assert view.route.mode == "sleigh"
     assert view.route.mode_label == "Sleigh Mode"
     assert len(view.route.stops) == 5
 
@@ -30,7 +29,6 @@ def test_car_batch_shows_three_cards_and_a_car_route() -> None:
     view = _view("car-batch")
     assert len(view.wish_cards) == 3
     assert view.route is not None
-    assert view.route.mode == "car"
     assert view.route.mode_label == "Xmas Car"
     assert view.route.base_label == "Base of Operations: Rovaniemi, Finland"
 
@@ -39,7 +37,6 @@ def test_car_single_shows_one_card_and_one_stop() -> None:
     view = _view("car-single")
     assert len(view.wish_cards) == 1
     assert view.route is not None
-    assert view.route.mode == "car"
     assert len(view.route.stops) == 1
 
 

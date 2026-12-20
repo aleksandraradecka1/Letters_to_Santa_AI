@@ -146,7 +146,6 @@ def test_reading_plan_walks_all_five_steps_for_a_wish_letter():
 
     assert plan.heading == "Santa is reading…"
     assert len(plan.steps) == 5
-    assert plan.stopped is False
     assert plan.delay_seconds == 0.65
 
 
@@ -157,7 +156,6 @@ def test_reading_plan_stops_at_the_santa_check_for_a_non_letter():
     plan = _presenter().reading_plan(result)
 
     assert len(plan.steps) == 2
-    assert plan.stopped is True
     assert plan.steps[1] == "Hmm — is this really for Santa? 🤔"
 
 
@@ -168,7 +166,15 @@ def test_reading_plan_stops_early_when_a_letter_cannot_be_read():
     plan = _presenter().reading_plan(result)
 
     assert len(plan.steps) == 1
-    assert plan.stopped is True
+
+
+def test_reading_plan_keeps_reading_when_only_one_batch_letter_is_off_topic():
+    """A batch with one off-topic letter still walks the full reading steps."""
+    result = _result((_letter(to_santa=False), _letter(toys=("wooden train",))))
+
+    plan = _presenter().reading_plan(result)
+
+    assert len(plan.steps) == 5
 
 
 def test_result_view_marks_a_non_letter_with_the_stamp():
@@ -257,6 +263,7 @@ def test_result_view_uses_the_workshop_shelf_when_the_catalogue_is_down():
     assert view.shopping.available is False
     assert view.shopping.rows == ()
     assert view.shopping.shelf_names == ("wooden train", "train tracks")
+    assert view.shopping.notice == NOTICES.catalogue_unavailable
     assert view.shopping.shelf_badge == "🏭 FROM THE WORKSHOP SHELF"
 
 

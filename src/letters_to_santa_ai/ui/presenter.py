@@ -1,4 +1,4 @@
-"""Turns configuration and submission results into visitor-facing views."""
+"""Turn configuration and submission results into visitor-facing views."""
 
 import logging
 
@@ -20,13 +20,13 @@ from letters_to_santa_ai.ui.views import (
     WishCardView,
 )
 from letters_to_santa_ai.workflow.assemble import SubmissionResult
-from letters_to_santa_ai.workflow.route import RouteMode
+from letters_to_santa_ai.workflow.route import RouteMode, RouteResult
 
 LOGGER = logging.getLogger(__name__)
 
 
 class UiPresenter:
-    """Builds every visitor-facing view from configuration and a submission result."""
+    """Build every visitor-facing view from configuration and a submission result."""
 
     def __init__(self, config: AppConfig) -> None:
         """Store the configuration whose UI copy every view is built from."""
@@ -80,25 +80,23 @@ class UiPresenter:
         """Build the reading substeps, stopping early on the rejected paths."""
         ui = self._config.ui
         steps = ui.reading_steps
-        if not result.letters or all(self._unreadable(letter) for letter in result.letters):
+        letters = result.letters
+        if not letters or all(self._unreadable(letter) for letter in letters):
             return ReadingPlan(
                 heading=ui.reading_heading,
                 steps=steps[:1],
                 delay_seconds=ui.reading_step_delay_seconds,
-                stopped=True,
             )
-        if any(self._not_a_letter(letter) for letter in result.letters):
+        if all(self._rejected(letter) for letter in letters):
             return ReadingPlan(
                 heading=ui.reading_heading,
                 steps=(steps[0], ui.reading_step_stopped),
                 delay_seconds=ui.reading_step_delay_seconds,
-                stopped=True,
             )
         return ReadingPlan(
             heading=ui.reading_heading,
             steps=steps,
             delay_seconds=ui.reading_step_delay_seconds,
-            stopped=False,
         )
 
     def result_view(self, result: SubmissionResult) -> ResultView:
@@ -113,7 +111,9 @@ class UiPresenter:
         catalogue_available = notices.catalogue_unavailable not in result.notices
         wish_cards = tuple(self._wish_card(letter) for letter in wishes)
         shopping = self._shopping(letters, catalogue_available) if has_toys else None
-        route = self._route(result) if result.route is not None else None
+        route = (
+            self._route(result.route, letters) if result.route is not None else None
+        )
         no_address_notice = (
             notices.no_address if result.route is None and has_toys else None
         )
@@ -203,6 +203,10 @@ class UiPresenter:
         """Tell whether the letter is not addressed to Santa at all."""
         return letter.rejection_message is None and not letter.is_letter_to_santa
 
+    def _rejected(self, letter: LetterState) -> bool:
+        """Tell whether the letter was rejected as not-for-Santa or unreadable."""
+        return self._not_a_letter(letter) or self._unreadable(letter)
+
     def _emotional(self, letter: LetterState) -> bool:
         """Tell whether the letter carries only emotional wishes."""
         return letter.rejection_message == self._config.notices.emotional_wish
@@ -252,6 +256,7 @@ class UiPresenter:
             heading=ui.shopping_heading,
             hint=ui.shopping_hint,
             available=available,
+            notice=None if available else self._config.notices.catalogue_unavailable,
             rows=rows,
             shelf_names=shelf_names,
             shelf_badge=ui.shelf_badge,
@@ -264,12 +269,6 @@ class UiPresenter:
         """Build one shopping row from a matched product."""
         ui = self._config.ui
         offer = product.offers[0] if product.offers else None
-        images = product.images or []
-        main = next(
-            (image for image in images if image.is_main_image),
-            images[0] if images else None,
-        )
-        image_url = (main.cleaned_url or main.url) if main is not None else None
         return ProductRowView(
             title=product.title,
             buy_url=offer.url if offer is not None else None,
@@ -286,31 +285,40 @@ class UiPresenter:
                 if offer is not None and offer.price.compare_at_price is not None
                 else None
             ),
-            image_url=image_url,
             view_label=ui.view_toy,
         )
 
-    def _route(self, result: SubmissionResult) -> RouteView:
+    def _route(
+        self, route: RouteResult, letters: tuple[LetterState, ...]
+    ) -> RouteView:
         """Build the route section with its mode, note and ordered stop addresses."""
         ui = self._config.ui
-        assert result.route is not None
-        route = result.route
         is_car = route.mode is RouteMode.XMAS_CAR
-        addresses = {
-            self._coord_key(letter.geocoded_address): letter.address
-            for letter in result.letters
-            if letter.geocoded_address is not None
-        }
-        stops = tuple(addresses.get(self._coord_key(stop), "") for stop in route.stops)
+        addresses = self._address_lookup(letters)
+        stops = tuple(
+            address
+            for stop in route.stops
+            if (address := addresses.get(self._coord_key(stop))) is not None
+        )
         return RouteView(
             heading=ui.route_heading,
-            mode=route.mode.value,
             mode_label=ui.route_mode_car if is_car else ui.route_mode_sleigh,
             note=ui.route_note_car if is_car else ui.route_note_sleigh,
             base_label=f"{ui.route_base_prefix}{self._config.routing.default_base.name}",
             stops=stops,
             fallback_notice=route.fallback_notice,
         )
+
+    def _address_lookup(
+        self, letters: tuple[LetterState, ...]
+    ) -> dict[tuple[float, float], str]:
+        """Map rounded coordinates back to the addresses of the letters."""
+        lookup: dict[tuple[float, float], str] = {}
+        for letter in letters:
+            key = self._coord_key(letter.geocoded_address)
+            if key is not None and letter.address is not None:
+                lookup.setdefault(key, letter.address)
+        return lookup
 
     def _format_price(self, amount: float, currency: str) -> str:
         """Format a price as its currency code and amount."""

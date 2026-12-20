@@ -1,4 +1,4 @@
-"""Frozen view models the Streamlit layer renders for each flow stage."""
+"""Define frozen view models the Streamlit layer renders for each flow stage."""
 
 import logging
 from dataclasses import dataclass
@@ -8,7 +8,7 @@ LOGGER = logging.getLogger(__name__)
 
 
 class HighlightRole(str, Enum):
-    """Role of a text segment inside a highlighted letter."""
+    """Label the role a text segment plays inside a highlighted letter."""
 
     PLAIN = "plain"
     NAME = "name"
@@ -18,7 +18,7 @@ class HighlightRole(str, Enum):
 
 @dataclass(frozen=True)
 class SegmentView:
-    """One piece of a letter carrying the colour role it is drawn with."""
+    """Represent one piece of a letter with the colour role it is drawn in."""
 
     text: str
     role: HighlightRole
@@ -26,7 +26,7 @@ class SegmentView:
 
 @dataclass(frozen=True)
 class ChoiceView:
-    """One landing choice with its key, label and one-line detail."""
+    """Represent one landing choice with its key, label and one-line detail."""
 
     key: str
     label: str
@@ -35,7 +35,7 @@ class ChoiceView:
 
 @dataclass(frozen=True)
 class LandingView:
-    """The hero landing screen with the title, tagline and the three choices."""
+    """Represent the hero landing screen with title, tagline and choices."""
 
     santa_mark: str
     title: str
@@ -46,7 +46,7 @@ class LandingView:
 
 @dataclass(frozen=True)
 class ComposeView:
-    """The letter-writing screen for single or batch mode."""
+    """Represent the letter-writing screen for single or batch mode."""
 
     mode: str
     heading: str
@@ -65,7 +65,7 @@ class ComposeView:
 
 @dataclass(frozen=True)
 class DemoChoiceView:
-    """One demo envelope the visitor can open."""
+    """Represent one demo envelope the visitor can open."""
 
     id: str
     name: str
@@ -73,7 +73,7 @@ class DemoChoiceView:
 
 @dataclass(frozen=True)
 class DemoPickerView:
-    """The demo picker listing the theme names of the available letters."""
+    """Represent the demo picker listing the theme names of the letters."""
 
     heading: str
     hint: str
@@ -82,17 +82,16 @@ class DemoPickerView:
 
 @dataclass(frozen=True)
 class ReadingPlan:
-    """The substeps shown while Santa reads a submission."""
+    """Represent the substeps shown while Santa reads a submission."""
 
     heading: str
     steps: tuple[str, ...]
     delay_seconds: float
-    stopped: bool
 
 
 @dataclass(frozen=True)
 class WishCardView:
-    """One letter drawn as a paper card with its highlights and toys."""
+    """Represent one letter drawn as a paper card with highlights and toys."""
 
     child_name: str
     address: str | None
@@ -103,24 +102,24 @@ class WishCardView:
 
 @dataclass(frozen=True)
 class ProductRowView:
-    """One matched product drawn as a row on the shopping list."""
+    """Represent one matched product drawn as a row on the shopping list."""
 
     title: str
     buy_url: str | None
     domain: str | None
     price: str | None
     compare_at_price: str | None
-    image_url: str | None
     view_label: str
 
 
 @dataclass(frozen=True)
 class ShoppingView:
-    """The shopping list, either from the catalogue or the workshop shelf."""
+    """Represent the shopping list from the catalogue or the workshop shelf."""
 
     heading: str
     hint: str
     available: bool
+    notice: str | None
     rows: tuple[ProductRowView, ...]
     shelf_names: tuple[str, ...]
     shelf_badge: str
@@ -131,10 +130,9 @@ class ShoppingView:
 
 @dataclass(frozen=True)
 class RouteView:
-    """Santa's route as an ordered list of stops with its mode and note."""
+    """Represent Santa's route as an ordered stop list with mode and note."""
 
     heading: str
-    mode: str
     mode_label: str
     note: str
     base_label: str
@@ -144,7 +142,7 @@ class RouteView:
 
 @dataclass(frozen=True)
 class ResultView:
-    """Every section of a submission result, revealed only when it has news."""
+    """Represent every result section, revealed only when it carries news."""
 
     banners: tuple[str, ...]
     letter_heading: str

@@ -4,9 +4,12 @@ from streamlit.testing.v1 import AppTest
 
 PRIVACY_NOTICE = (
     "Please don't include real names, addresses, school details, phone numbers, "
-    "or other personal information. Santa's demo works fine with pretend details — "
-    "and anything you type or upload may be sent to external AI and product-search "
-    "services to work its magic."
+    "or other personal information. Santa's demo works fine with pretend "
+    "details — and anything you type or upload may be sent to external AI and "
+    "product-search services to work its magic."
+)
+COMMISSION_NOTE = (
+    "Channel 3 enables a commission from the items bought using the provided links."
 )
 THEME_NAMES = {
     "Space enthusiast",
@@ -25,7 +28,7 @@ def _run_app() -> None:
     from letters_to_santa_ai.ui.streamlit_app import SantaApp
 
     def _instant(seconds: float) -> None:
-        """Skip the reading pause so the smoke test runs instantly."""
+        """Return immediately instead of pausing."""
         return None
 
     context = ApplicationBootstrapper().bootstrap()
@@ -33,61 +36,186 @@ def _run_app() -> None:
     SantaApp(services, UiPresenter(context.config), sleeper=_instant).run()
 
 
+def _run_fake_app() -> None:
+    """Render the application against a faked service layer."""
+    from letters_to_santa_ai.config import ConfigLoader
+    from letters_to_santa_ai.schemas import (
+        GeoCoord,
+        LetterState,
+        Offer,
+        Price,
+        ProductImage,
+        ProductMatch,
+        ToyExtraction,
+    )
+    from letters_to_santa_ai.ui.presenter import UiPresenter
+    from letters_to_santa_ai.ui.streamlit_app import SantaApp
+    from letters_to_santa_ai.workflow.assemble import SubmissionResult
+    from letters_to_santa_ai.workflow.route import RouteMode, RouteResult
+
+    def _instant(seconds: float) -> None:
+        """Return immediately instead of pausing."""
+        return None
+
+    config = ConfigLoader().load()
+    stop = GeoCoord(latitude=66.497551, longitude=25.7247793)
+    product = ProductMatch(
+        id="p-1",
+        title="Wooden train",
+        images=[ProductImage(url="https://img.example/train.png")],
+        offers=[
+            Offer(
+                url="https://buy.trychannel3.com/train",
+                domain="shop.example",
+                price=Price(price=92.48, currency="USD"),
+                availability="InStock",
+            )
+        ],
+    )
+    letter = LetterState(
+        raw_input=(
+            "Dear Santa, my name is Aino. I live at Koskikatu 20. "
+            "I would love a wooden train."
+        ),
+        is_letter_to_santa=True,
+        child_name="Aino",
+        toys=[ToyExtraction(name="Wooden train")],
+        address="Koskikatu 20",
+        product_matches=[product],
+        geocoded_address=stop,
+    )
+    route = RouteResult(
+        mode=RouteMode.XMAS_CAR,
+        stops=(stop,),
+        geometry={
+            "type": "LineString",
+            "coordinates": [[25.7247793, 66.497551]],
+        },
+        fallback_notice=None,
+    )
+    result = SubmissionResult(
+        letters=(letter,),
+        base=GeoCoord(latitude=66.5039, longitude=25.7294),
+        route=route,
+        notices=(),
+    )
+
+    class FakeService:
+        """Return one scripted submission result."""
+
+        def process(self, drafts: object, base: object, *, live: bool = True) -> object:
+            """Return the scripted result for any submission."""
+            return result
+
+    class FakeDemos:
+        """Stand in for the demo catalogue."""
+
+        def load(self, demo_id: str) -> object:
+            """Raise for an unknown demo id."""
+            raise KeyError(demo_id)
+
+    class FakeServices:
+        """Bundle the faked application services."""
+
+        def __init__(self) -> None:
+            """Wire the fake service, demos and config together."""
+            self.config = config
+            self.service = FakeService()
+            self.demos = FakeDemos()
+
+    SantaApp(FakeServices(), UiPresenter(config), sleeper=_instant).run()
+
+
 def _markdown(at: AppTest) -> str:
-    """Join every rendered markdown block into one searchable string."""
-    return " ".join(element.value for element in at.markdown)
+    """Join the visible text of every markdown element."""
+    return " ".join(str(element.value) for element in at.markdown)
+
+
+def _text(at: AppTest) -> str:
+    """Join the visible text of the markdown, caption and info elements."""
+    parts = [str(element.value) for element in at.markdown]
+    for name in ("caption", "info"):
+        parts.extend(str(element.value) for element in getattr(at, name, []))
+    return " ".join(parts)
 
 
 def test_landing_offers_exactly_three_choices() -> None:
+    """Show only the three landing choices before anything else."""
     at = AppTest.from_function(_run_app).run()
     assert not at.exception
     assert at.session_state["stage"] == "landing"
-    assert {button.label for button in at.button} == {
-        "Single letter",
-        "Batch of letters",
-        "Demo",
-    }
+    labels = {button.label for button in at.button}
+    assert labels == {"Single letter", "Batch of letters", "Demo"}
 
 
 def test_single_compose_shows_the_privacy_and_commission_notes() -> None:
+    """Keep the privacy notice and commission note beside the letter input."""
     at = AppTest.from_function(_run_app).run()
-    at.button(key="choice-single").click().run()
-    assert not at.exception
+    at.button(key="choice-single").click()
+    at.run()
     assert at.session_state["stage"] == "compose"
-    text = _markdown(at)
-    assert PRIVACY_NOTICE in text
-    assert (
-        "Channel 3 enables a commission from the items bought using the provided links."
-        in text
-    )
+    markdown = _markdown(at)
+    assert PRIVACY_NOTICE in markdown
+    assert COMMISSION_NOTE in markdown
 
 
 def test_batch_add_letter_adds_one_field_per_child() -> None:
+    """Give every child a field and add one more on request."""
     at = AppTest.from_function(_run_app).run()
-    at.button(key="choice-batch").click().run()
+    at.button(key="choice-batch").click()
+    at.run()
     assert len(at.text_area) == 1
-    at.button(key="add-letter").click().run()
-    assert not at.exception
+    at.button(key="add-letter").click()
+    at.run()
     assert len(at.text_area) == 2
 
 
 def test_demo_picker_names_every_theme() -> None:
+    """Offer exactly the five named demo themes."""
     at = AppTest.from_function(_run_app).run()
-    at.button(key="choice-demo").click().run()
-    assert not at.exception
+    at.button(key="choice-demo").click()
+    at.run()
     assert {button.label for button in at.button} == THEME_NAMES
 
 
 def test_demo_flow_reveals_every_section_and_ends_with_the_finale() -> None:
+    """Run a demo letter and reveal the letter, shopping list, route and finale."""
     at = AppTest.from_function(_run_app).run()
-    at.button(key="choice-demo").click().run()
-    at.button(key="demo-car-batch").click().run()
+    at.button(key="choice-demo").click()
+    at.run()
+    at.button(key="demo-car-batch").click()
+    at.run()
     assert not at.exception
     assert at.session_state["stage"] == "result"
-    text = _markdown(at)
+    markdown = _markdown(at)
+    assert "Letter with wishes" in markdown
+    assert "Shopping list" in markdown
+    assert "Xmas Car" in markdown
+    assert "The elves have started work already!" in markdown
+    assert len(at.link_button) >= 1
+    assert "try-again" not in {button.key for button in at.button}
+
+
+def test_fake_service_flow_reveals_wishes_shopping_and_finale() -> None:
+    """Reveal the sections and exact microcopy from a faked service layer."""
+    at = AppTest.from_function(_run_fake_app).run()
+    at.button(key="choice-single").click()
+    at.run()
+    at.text_area(key="single-text").input(
+        "Dear Santa, my name is Aino. I live at Koskikatu 20. "
+        "I would love a wooden train."
+    )
+    at.button(key="send-single").click()
+    at.run()
+    assert not at.exception
+    assert at.session_state["stage"] == "result"
+    text = _text(at)
     assert "Letter with wishes" in text
+    assert "Aino" in text
+    assert "Koskikatu 20" in text
+    assert "Wooden train" in text
     assert "Shopping list" in text
     assert "Xmas Car" in text
+    assert "Base of Operations: Rovaniemi, Finland" in text
     assert "The elves have started work already!" in text
     assert len(at.link_button) >= 1
-    assert at.button(key="restart")

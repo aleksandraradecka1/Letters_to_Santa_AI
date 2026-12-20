@@ -183,7 +183,7 @@ class SantaApp:
                 f"<p>{view.finale_copy}</p></div>",
                 unsafe_allow_html=True,
             )
-        self._render_restart(view)
+        self._render_try_again(view)
 
     def _render_stamp(self, view: ResultView) -> None:
         """Render the not-a-letter stamp when it is present."""
@@ -211,10 +211,14 @@ class SantaApp:
             return
         st.markdown(f"<h2>{view.letter_heading}</h2>", unsafe_allow_html=True)
         st.caption(view.letter_hint)
-        for card in view.wish_cards:
-            self._render_wish_card(card)
+        st.markdown(
+            "<div class='cards'>"
+            + "".join(self._wish_card_html(card) for card in view.wish_cards)
+            + "</div>",
+            unsafe_allow_html=True,
+        )
 
-    def _render_wish_card(self, card: WishCardView) -> None:
+    def _wish_card_html(self, card: WishCardView) -> str:
         """Render one letter as a paper card with its coloured highlights."""
         ui = self._services.config.ui
         colours = {
@@ -230,9 +234,12 @@ class SantaApp:
             )
             for segment in card.segments
         )
-        st.markdown(f"<div class='wishcard'>{body}</div>", unsafe_allow_html=True)
-        if card.toy_cap_notice is not None:
-            st.info(card.toy_cap_notice)
+        cap = (
+            f"<p class='cap'>{escape(card.toy_cap_notice)}</p>"
+            if card.toy_cap_notice is not None
+            else ""
+        )
+        return f"<div class='wishcard'>{body}{cap}</div>"
 
     def _render_shopping(self, view: ShoppingView) -> None:
         """Render the shopping list from the catalogue or the workshop shelf."""
@@ -240,6 +247,8 @@ class SantaApp:
         st.caption(view.hint)
         st.markdown("<div class='belt'></div>", unsafe_allow_html=True)
         if not view.available:
+            if view.notice is not None:
+                st.warning(view.notice)
             st.markdown(
                 f"<div class='badge'>{view.shelf_badge}</div>", unsafe_allow_html=True
             )
@@ -269,10 +278,11 @@ class SantaApp:
         if view.fallback_notice is not None:
             st.info(view.fallback_notice)
 
-    def _render_restart(self, view: ResultView) -> None:
-        """Render the try-again or start-over control that resets the session."""
-        label = view.try_again or self._services.config.ui.restart
-        if st.button(label, key="restart"):
+    def _render_try_again(self, view: ResultView) -> None:
+        """Render the try-again control that resets the session after a stamp."""
+        if view.try_again is None:
+            return
+        if st.button(view.try_again, key="try-again"):
             st.session_state.clear()
             st.rerun()
 

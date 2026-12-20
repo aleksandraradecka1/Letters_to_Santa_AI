@@ -1,4 +1,4 @@
-"""Visitor-facing views and presenter for the Streamlit application."""
+"""Provide visitor-facing views and presenter for the Streamlit application."""
 
 import logging
 

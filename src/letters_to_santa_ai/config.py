@@ -297,7 +297,6 @@ class UiConfig:
     try_again: str
     magic_heading: str
     magic_copy: str
-    restart: str
     highlight_name_color: str
     highlight_address_color: str
     highlight_wish_color: str
@@ -1118,7 +1117,6 @@ class ConfigLoader:
                 "try_again",
                 "magic_heading",
                 "magic_copy",
-                "restart",
                 "highlight_name_color",
                 "highlight_address_color",
                 "highlight_wish_color",
@@ -1286,9 +1284,6 @@ class ConfigLoader:
             ),
             magic_copy=self._expect_non_empty_str(
                 section["magic_copy"], "UI.magic_copy"
-            ),
-            restart=self._expect_non_empty_str(
-                section["restart"], "UI.restart"
             ),
             highlight_name_color=self._expect_non_empty_str(
                 section["highlight_name_color"], "UI.highlight_name_color"
